@@ -1,5 +1,5 @@
 import { ChevronRight } from './ui/ControlIcons';
-import { ENERGY_AD_REWARD, ENERGY_REGEN_MS } from '../constants';
+import { ENERGY_AD_REWARD } from '../constants';
 
 type Props = {
   energy: number;
@@ -40,7 +40,7 @@ export const EnergyShopContent = ({
         <div className="energy-shop-summary-heading">
           <img src="/icons/stat/icon-energy.svg" alt="" width={24} height={24} data-stat-icon="energy" />
           <div className="energy-shop-balance"><p><strong>{energy}</strong><span>/ {energyMax}</span></p></div>
-          {!full && <span className="energy-shop-state">{formatEnergyLeft(energyLeft)} 후 +1</span>}
+          {!full && <span className="energy-shop-state">{formatEnergyLeft(energyLeft)} 후 가득</span>}
         </div>
         <div role="progressbar" aria-label="에너지 충전 진행률" aria-valuemin={0} aria-valuemax={energyMax} aria-valuenow={energy} className="energy-shop-progress" data-full={full}>
           <span style={{ width: `${energyPercent}%` }} />
@@ -51,11 +51,11 @@ export const EnergyShopContent = ({
         <button type="button" onClick={onEnergyAd} disabled={full || adDisabled} className="energy-shop-option" data-energy-option="ad">
           <img src="/icons/stat/icon-energy-ad.svg" alt="" width={24} height={24} data-stat-icon="energy-ad" />
           <span className="energy-shop-option-body"><strong>광고 보고 +{ENERGY_AD_REWARD}</strong></span>
-          <span className="energy-shop-option-state">{full ? '가득 찼어요' : adHint}{!(full || adDisabled) && <ChevronRight size={16} />}</span>
+          <span className="energy-shop-option-state">{full ? '충전 완료!' : adHint}{!(full || adDisabled) && <ChevronRight size={16} />}</span>
         </button>
       </section>
 
-      <p className="energy-shop-info">새 학습·퀴즈를 시작할 때 1씩 써요. 이어하기와 복습은 무료, {ENERGY_REGEN_MS / (60 * 60 * 1000)}시간마다 1씩 차요.</p>
+      <p className="energy-shop-info">새 학습·퀴즈를 시작할 때 1씩 써. 이어하기와 복습은 무료고, 매일 자정에 가득 충전돼.</p>
     </div>
   );
 };

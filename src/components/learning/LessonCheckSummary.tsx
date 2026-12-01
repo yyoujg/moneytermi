@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { ArrowRight, RotateCcw } from '../ui/ControlIcons';
 import { praiseForQuiz } from '../../lib/praise';
 import { ActionButton } from '../ui/ActionButton';
+import { EnergyAdPrompt } from './EnergyAdPrompt';
 
 export type LessonCheckRoundResult = { correct: number; total: number };
 const accuracyFor = ({ correct, total }: LessonCheckRoundResult) => total > 0 ? Math.round(correct / total * 100) : 0;
@@ -21,7 +22,7 @@ export const LessonCheckSummary = ({ results, reviewCount, onRetry, onBack }: {
   const { correct, total } = currentResult;
   const accuracy = accuracyFor(currentResult);
   const currentLabel = retryRound > 0 ? '다시 풀기' : '첫 풀이';
-  const title = reviewCount > 0 ? '틀린 문제를 다시 풀어볼까요?' : accuracy === 100 ? (retryRound > 0 ? '틀린 문제를 모두 맞혔어요!' : '모두 맞혔어요!') : '이해 확인을 마쳤어요';
+  const title = reviewCount > 0 ? '헷갈린 문제, 한 번 더?' : accuracy === 100 ? (retryRound > 0 ? '헷갈린 문제까지 올클!' : '전부 정답! 깔끔했다') : '상황 문제 한 판 끝!';
   return (
     <div data-lesson-check-complete className="lesson-check-screen lesson-complete-screen app-soft-screen">
       <main className="lesson-complete-content">
@@ -48,7 +49,10 @@ export const LessonCheckSummary = ({ results, reviewCount, onRetry, onBack }: {
         {reviewCount > 0 ? <>
           <ActionButton fullWidth onClick={onRetry}><RotateCcw size={20} aria-hidden="true" />틀린 문제 다시 풀기</ActionButton>
           <ActionButton tone="soft" fullWidth onClick={onBack}>코스로 돌아가기<ArrowRight size={20} aria-hidden="true" /></ActionButton>
-        </> : <ActionButton fullWidth onClick={onBack}>코스에서 이어 하기<ArrowRight size={20} aria-hidden="true" /></ActionButton>}
+        </> : <>
+          <ActionButton fullWidth onClick={onBack}>코스에서 이어 하기<ArrowRight size={20} aria-hidden="true" /></ActionButton>
+          <EnergyAdPrompt from="lesson_check" />
+        </>}
       </footer>
     </div>
   );

@@ -1,3 +1,5 @@
+import { isGeneratedNickname } from './lib/nickname';
+
 // 프로필 생성 시 서버/클라가 넣는 기본 닉네임. 이 값이면 사용자가 아직 직접 정하지 않은 것으로 보고
 // 앱 진입 시 설정을 강제한다(App.tsx NicknameGate).
 export const DEFAULT_NICKNAME = '새친구';
@@ -5,7 +7,7 @@ export const DEFAULT_NICKNAME = '새친구';
 const LEGACY_DEFAULT_NICKNAMES = ['예비슈퍼개미'];
 export const isDefaultNickname = (n?: string | null) => {
   const v = n?.trim();
-  return !v || v === DEFAULT_NICKNAME || LEGACY_DEFAULT_NICKNAMES.includes(v);
+  return !v || v === DEFAULT_NICKNAME || LEGACY_DEFAULT_NICKNAMES.includes(v) || isGeneratedNickname(v);
 };
 
 // 코스 난이도: 데이터 값(기초·중급·고급·심화)은 그대로 두고 화면에 보이는 이름만 바꾼다
@@ -18,7 +20,7 @@ export type GrowthStage = {
   emoji: string;
 };
 
-// 리그 티어. 서버가 매주 지난주 주간 순위로 정한다(profiles.league_stage, supabase/content/league-weekly-promotion).
+// 리그 티어. 서버가 매주 지난주 등급별 주간 순위로 정한다(profiles.league_stage, supabase/content/league-per-stage).
 // 상위 3명 승급, 참여자 7명 이상인 주의 하위 3명 강등.
 export const LEAGUE_PROMOTE_TOP = 3;
 export const LEAGUE_DEMOTE_BOTTOM = 3;
@@ -28,8 +30,7 @@ export const LESSON_COST = 10;
 export const XP_BONUS_STEP = 50;
 export const XP_BONUS_POINTS = 50;
 export const ENERGY_MAX = 25;
-// 참고 이미지의 3/25, 완충까지 21시간 53분 표기를 기준으로 1칸당 약 1시간 회복.
-export const ENERGY_REGEN_MS = 60 * 60 * 1000;
+// 1시간에 1칸 회복이면 아무도 바닥나지 않아 충전 시트·광고가 열리지 않았다(2026-11 콘솔 energy_blocked 0건). 회복은 하루 한 번 풀충전(src/lib/energy.ts).
 export const ENERGY_ACTION_COST = 1;
 export const ENERGY_AD_REWARD = 5;
 export const ENERGY_REFILL_COST = 600;
