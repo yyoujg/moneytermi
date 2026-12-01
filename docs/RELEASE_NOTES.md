@@ -1,3 +1,28 @@
+## 2026-12-01 PR 준비 · 검토 필요 (PR #78) - TESAT 교재 반영(새 용어 305개·코스 재편·상황 문제)
+
+상태: 머지 전, **운영 DB 적용 전**. 머지는 DB 적용·검증 뒤에 한다(번들 콘텐츠를 빌드 때 DB에서 만들기 때문). 전체 79개 파일·2,096개 테스트(Supabase 환경변수 없이), `npx tsc -b`, eslint(커밋 대상 오류 0, 기존 경고 1) 통과. deploymentId는 머지 후 기입.
+
+| 항목 | 내용 | 파일 |
+|---|---|---|
+| 새 용어 | TESAT 193개(id 1346~1538) + 경영 112개(id 1234~1345). 검수 결정 23건 반영, 시점·제도 민감 용어 38개 사람 검수 OK | `supabase/content/tesat-reflection-20261127/`, `supabase/content/maekyung-management-20261127/`, `docs/TESAT_HUMAN_REVIEW.md` |
+| 코스 재편(A+B안) | 일반 코스 103개(흩어진 용어 98개를 교재 사슬 기준으로 이동), TESAT 코스 11개(`tesat_d01`~`d12`, 교재 일차 순서), 빈 코스 `l3_t01_3` 삭제. 코스-용어 연결 1,860행 | `courses_new.json`, `b_moves.json` |
+| 기존 용어 | 할당관세제도(id 649) 뜻을 관세할당(TRQ)과 구별되는 국내 제도로 | `existing_word_fixes.json` |
+| 상황 문제 | 레슨 108개(TESAT 81 + 경영 27). 레슨 확인 화면에서 연속 문제 | `src/content/scenarios.json`, `src/components/learning/ScenarioQuiz.tsx`, `src/pages/LessonCheckScreen.tsx` |
+| 코스 화면 | 단계 탭에 TESAT, 좁은 화면 탭 가로 스크롤. 잠금을 전체 순서에서 주제 안 순서로(재편 뒤 입문으로 되돌아가는 문제 방지) | `src/constants.ts`, `src/pages/CourseScreen.tsx` |
+| DB 적용 SQL | `sql/00_backup` -> `01_words_1~8` -> `02_word_649` -> `03_courses` -> `04_course_words` -> `verify`, 되돌리기 `rollback`. 생성 `build_sql.py` | `supabase/content/tesat-reflection-20261127/sql/` |
+
+기존 사용자 영향: 레슨 완료(용어 단위)는 유지. 코스가 바뀐 곳의 퀴즈·복습 완료 표시(기기 저장)는 사라진다.
+
+미해결: 운영 DB 적용과 `verify.sql` 확인. 바뀐 코스 짧은 이름(`COURSE_NAMES`)과 TESAT·새 코스 그림(없으면 첫 글자 썸네일). 토스 앱 실기기 확인.
+
+### 토스 콘솔 출시노트 (사용자 노출용)
+
+```
+- TESAT 교재 순서대로 공부할 수 있는 TESAT 코스 11개가 생겼어요.
+- 시사·경영 용어 300여 개를 새로 담았어요.
+- 레슨을 마치면 한 가지 상황으로 이어지는 문제로 개념을 확인해요.
+```
+
 ## 2026-11-30 운영 DB 적용 (앱 배포 없음) - 프로모션 리워드 RPC
 
 상태: 운영 DB(`money-termi`)에 Supabase SQL Editor로 적용. 앱 번들 변경 없음. 앱의 프로모션은 여전히 꺼져 있다(`VITE_PROMOTION_CODE` 저장소 시크릿 없음, `deploy.yml` 빌드 env에 없음).
@@ -279,6 +304,7 @@
 
 | 번들 | 콘솔 출시일시 (KST) | 기능 도달일(D0 기준) | 주요 기능 |
 |------|--------------------|--------------------|-----------|
+| 콘솔 확인 후 기입 (deploymentId 머지 후 기입) | 검토 필요 (PR #78) | — (출시 후 기입) | TESAT 코스 11개, 새 용어 305개, 코스 재편, 상황 문제. **검토 요청은 이 번들로** |
 | 20261106-179 (deploymentId `01a1ac66`) | 생성 2026-11-06 00:50 · **검토 중**(11-06 검토 요청, AI 스크린샷 채우기 끔) (main 직접 푸시 `91ea348`, 코드 `80c43cf`) | — (출시 후 기입) | 좁은 화면 마이 학습 기록 잘림 수정 |
 | 20261105-178 (deploymentId `01a1ac27`) | 생성 2026-11-05 23:41 · **출시 준비됨**(검토 통과, 11-06 콘솔 확인, 아직 출시 안 함) (main 직접 푸시 `df93dd8`) | — (출시 후 기입) | 목록 행 직접 그리기(iOS 폭), 스플래시 양옆 색, 퀴즈 결과 단순화·공유 버튼 하단, MZ 말투, 새 공유 이미지, Motion 애니메이션. **검토 요청은 이 번들로** |
 | 20261105-177 (deploymentId `01a1abd7`) | 생성 2026-11-05 · `01a1ac27` 번들로 대체 (main 직접 푸시 `3bd8efd`) | — | 스플래시 양옆 색, iOS 목록 폭 CSS 수정(효과 없음) |
