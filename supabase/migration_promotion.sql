@@ -48,3 +48,6 @@ END;
 $$;
 
 GRANT EXECUTE ON FUNCTION public.claim_promotion_reward(INTEGER) TO anon, authenticated;
+
+-- security-hardening-20261105 기준: SECURITY DEFINER 함수는 search_path 고정
+ALTER FUNCTION public.claim_promotion_reward(INTEGER) SET search_path = public, extensions, pg_temp;
