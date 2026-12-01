@@ -10,13 +10,14 @@
 | 상황 문제 | 레슨 108개(TESAT 81 + 경영 27). 레슨 확인 화면에서 연속 문제 | `src/content/scenarios.json`, `src/components/learning/ScenarioQuiz.tsx`, `src/pages/LessonCheckScreen.tsx` |
 | 코스 화면 | 단계 탭에 TESAT, 좁은 화면 탭 가로 스크롤. 잠금을 전체 순서에서 주제 안 순서로(재편 뒤 입문으로 되돌아가는 문제 방지) | `src/constants.ts`, `src/pages/CourseScreen.tsx` |
 | 학습 자료 | 새 용어의 문제용 `blank`·`numeric` 자료를 학습 화면 카드에서 제외(앱이 그리는 유형만 카드로). 없으면 제목 없는 빈 "그래프로 보기" 카드가 뜬다 | `src/components/WordVisuals.tsx`, `src/lib/wordLesson.ts` |
+| 코스 이름 | 재편으로 내용이 바뀐 16개 이름 변경(예: 효용과 시장균형 -> 시장구조와 게임이론), 새 일반 코스 26개 이름 추가, 삭제된 `l3_t01_3` 이름·그림 제거. TESAT 분야에 주제 장면 연결. 쓰지 않던 `TopicThumb`의 코스 그림 경로 제거 | `src/lib/topicImages.ts`, `src/components/TopicThumb.tsx` |
 | DB 적용 SQL | `sql/00_backup` -> `01_words_1~8` -> `02_word_649` -> `03_courses` -> `04_course_words` -> `verify`, 되돌리기 `rollback`. 생성 `build_sql.py` | `supabase/content/tesat-reflection-20261127/sql/` |
 
 기존 사용자 영향: 레슨 완료(용어 단위)는 유지. 코스가 바뀐 곳의 퀴즈·복습 완료 표시(기기 저장)는 사라진다.
 
 주의: DB가 이미 바뀌었으므로 이 PR보다 먼저 다른 PR(#77 등)을 머지해 배포하면 새 용어 학습 화면에 빈 카드가 뜬다. 이 PR을 먼저 머지한다.
 
-미해결: 새 용어의 `blank`·`numeric` 문제는 아직 앱 어디에서도 쓰지 않는다. 바뀐 코스 짧은 이름(`COURSE_NAMES`)과 TESAT·새 코스 그림(없으면 첫 글자 썸네일). 토스 앱 실기기 확인.
+미해결: 새 용어의 `blank`·`numeric` 문제는 아직 앱 어디에서도 쓰지 않는다. `public/courses` 코스 그림 77장은 화면 어디에서도 쓰지 않는다(11-04 홈 카드 개편 이후). 토스 앱 실기기 확인.
 
 ### 토스 콘솔 출시노트 (사용자 노출용)
 
