@@ -11,6 +11,7 @@
 | 코스 화면 | 단계 탭에 TESAT, 좁은 화면 탭 가로 스크롤. 잠금을 전체 순서에서 주제 안 순서로(재편 뒤 입문으로 되돌아가는 문제 방지) | `src/constants.ts`, `src/pages/CourseScreen.tsx` |
 | 학습 자료 | 새 용어의 문제용 `blank`·`numeric` 자료를 학습 화면 카드에서 제외(앱이 그리는 유형만 카드로). 없으면 제목 없는 빈 "그래프로 보기" 카드가 뜬다 | `src/components/WordVisuals.tsx`, `src/lib/wordLesson.ts` |
 | 코스 이름 | 재편으로 내용이 바뀐 16개 이름 변경(예: 효용과 시장균형 -> 시장구조와 게임이론), 새 일반 코스 26개 이름 추가, 삭제된 `l3_t01_3` 이름·그림 제거. TESAT 분야에 주제 장면 연결. 쓰지 않던 `TopicThumb`의 코스 그림 경로 제거 | `src/lib/topicImages.ts`, `src/components/TopicThumb.tsx` |
+| 빈칸 문제 문구 | 상황 문제·새 용어 빈칸 문제 끝의 "(아래 문장의) 빈칸을 채워 줘." 883곳 제거, 운영 DB는 `sql/05_remove_blank_prompt.sql`로 반영(남은 곳 0) | `src/content/scenarios.json`, 원본 JSON |
 | DB 적용 SQL | `sql/00_backup` -> `01_words_1~8` -> `02_word_649` -> `03_courses` -> `04_course_words` -> `verify`, 되돌리기 `rollback`. 생성 `build_sql.py` | `supabase/content/tesat-reflection-20261127/sql/` |
 
 기존 사용자 영향: 레슨 완료(용어 단위)는 유지. 코스가 바뀐 곳의 퀴즈·복습 완료 표시(기기 저장)는 사라진다.
