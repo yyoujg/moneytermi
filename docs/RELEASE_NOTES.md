@@ -1,3 +1,13 @@
+## 2026-11-30 운영 DB 적용 (앱 배포 없음) - 프로모션 리워드 RPC
+
+상태: 운영 DB(`money-termi`)에 Supabase SQL Editor로 적용. 앱 번들 변경 없음. 앱의 프로모션은 여전히 꺼져 있다(`VITE_PROMOTION_CODE` 저장소 시크릿 없음, `deploy.yml` 빌드 env에 없음).
+
+| 항목 | 내용 | 파일 |
+|---|---|---|
+| 운영 DB(적용 완료) | `promotion_rewards` 테이블(RLS 켜짐, anon 권한 없음)과 `claim_promotion_reward(INTEGER)` 함수(SECURITY DEFINER, anon 실행 가능). 11-05 보안 강화 기준에 맞춰 `ALTER FUNCTION ... SET search_path = public, extensions, pg_temp`를 덧붙였다 | `supabase/migration_promotion.sql` |
+| 검증 | `pg_proc`에서 함수·search_path·anon 실행 권한, 테이블 존재·RLS 확인. 앱 REST로 읽기 전용 GET 호출 시 404(함수 없음)에서 400 `profile not found`로 바뀜 | |
+| 미해결 | 앱이 꺼져 있어도 RPC를 직접 부르면 프로필당 최대 100P를 받을 수 있다(토스 지급 여부를 확인하지 않음). 프로모션을 켜려면 시크릿 등록과 `deploy.yml` 빌드 env 추가가 필요하다 | |
+
 ## 2026-11-27 PR 준비 - 학습 완료 화면 광고 충전 버튼, 에너지 하루 한 번 풀충전
 
 상태: 머지 전. 전체 77개 파일·2,087개 테스트(Supabase 환경변수 없이), 타입 검사, 바꾼 파일 코드 규칙 검사 통과. DB 변경 없음. deploymentId는 머지 후 기입.
@@ -730,7 +740,7 @@ naver-news 함수 배포, `18_words_new.sql`(54개), `migration_words_800_801.sq
 
 ### 발견
 - `npx tsc --noEmit -p .`는 프로젝트 참조만 있는 루트 tsconfig라 **앱 코드를 검사하지 않는다**. `-p tsconfig.app.json`으로 검사할 것(이번에 CircleHelp import 누락을 이걸로 잡음).
-- `promotion_rewards` 테이블·`claim_promotion_reward` 함수가 DB에 없음. `VITE_PROMOTION_CODE` 미설정이라 현재 호출 안 됨 — 프로모션 켤 때 `migration_promotion.sql` 먼저.
+- `promotion_rewards` 테이블·`claim_promotion_reward` 함수가 DB에 없음. `VITE_PROMOTION_CODE` 미설정이라 현재 호출 안 됨 — 프로모션 켤 때 `migration_promotion.sql` 먼저. (2026-11-30 운영 DB 적용 완료)
 - Pretendard는 외부 CDN 로드 — 토스 앱 실기기에서 로드 확인 필요.
 
 ### 검증
