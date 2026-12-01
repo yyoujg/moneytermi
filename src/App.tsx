@@ -52,8 +52,8 @@ class ErrorBoundary extends Component<{ children: ReactNode }, { error: Error | 
     if (this.state.error) {
       return (
         <div className="flex flex-col items-center justify-center h-full gap-4 px-6 text-center">
-          <p className="text-lg font-bold text-[var(--color-ink)]">앗, 문제가 생겼어요</p>
-          <p className="text-sm text-[var(--color-ink-3)]">앱을 다시 시작해 주세요.</p>
+          <p className="text-lg font-bold text-[var(--color-ink)]">앗, 문제가 생겼어</p>
+          <p className="text-sm text-[var(--color-ink-3)]">앱을 다시 시작해 줘.</p>
           <button
             onClick={() => closeView()}
             className="mt-2 px-5 py-2 rounded-button bg-brand-500 text-sm font-bold text-white active:opacity-80"
@@ -73,10 +73,10 @@ const LoadingScreen = SplashScreen;
 const WELCOME_KEY = 'welcome_seen_v1';
 // 소개 문구 대신 첫 화면에서 바로 한 문제를 풀어 본다. 기록·XP와 무관한 체험용 문제다
 const WELCOME_QUIZ = {
-  question: '월급명세서에서 세금과 4대 보험료를 빼고 실제로 통장에 들어오는 돈을 뭐라고 할까요?',
+  question: '월급명세서에서 세금과 4대 보험료를 빼고 실제로 통장에 들어오는 돈을 뭐라고 할까?',
   options: ['연봉', '실수령액', '통상임금'],
   answer: '실수령액',
-  explain: '연봉은 세금을 빼기 전 1년 치 금액이에요. 실제로 받는 돈은 실수령액이라고 해요.',
+  explain: '연봉은 세금을 빼기 전 1년 치 금액이야. 실제로 받는 돈은 실수령액이라고 해.',
 };
 
 const WelcomeScreen = () => {
