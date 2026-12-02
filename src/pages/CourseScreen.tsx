@@ -24,7 +24,7 @@ const STEP_BUDDIES = [
   '/league/v3/league-01-empty.svg', '/league/v3/league-03-saver.svg', '/league/v3/league-05-routine.svg', '/league/v3/league-08-holder.svg',
   '/league/v3/league-09-rich.svg', '/league/v3/league-10-master.svg',
 ];
-const LEVEL_TABS = ['전체', '기초', '중급', '고급', '심화'];
+const LEVEL_TABS = ['전체', '기초', '중급', '고급', '심화', 'TESAT'];
 
 // 노드를 누르면 브랜드색 원이 화면 가득 퍼지고 로고를 보여준 뒤 다음 화면으로 넘어간다.
 // 오버레이를 body에 붙여 화면 전환 뒤에도 남게 한다. 동작 줄이기·WAAPI 미지원이면 바로 넘어간다.
@@ -110,10 +110,10 @@ const CourseScreen = () => {
     return () => { cancelled = true; };
   }, [profileId]);
 
-  // 필수 단계(학습·퀴즈)는 전체 학습 순서(기초의 모든 주제 → 중급 …, courses의 sort_order)대로만 연다.
-  // 안 끝낸 첫 단계 하나만 열고 그 뒤의 미완료 단계는 다른 주제·다음 난이도까지 모두 잠근다. 복습은 선택이라 잠그지 않는다
+  // 주제(난이도 x 분야)는 자유롭게 고른다. 주제 안의 필수 단계(학습·퀴즈)만 순서대로: 주제마다 안 끝낸 첫 단계 하나를 열고
+  // 그 주제의 뒤 단계는 잠근다. 복습은 선택이라 잠그지 않는다 (2026-11-27 전체 순서 잠금 해제)
   const sections = useMemo(() => {
-    let opened = false;
+    const opened = new Set<string>();
     const path = buildPath(courses, knownIds);
     // 퀴즈 완료는 기기에만 남아 재설치·기기 변경 때 사라진다. 같은 코스에서 그 뒤 학습을 서버 기록으로 이미 끝냈다면 앞 퀴즈도 끝낸 것으로 본다
     // (다른 코스까지 보면 다른 주제에서 익힌 단어 때문에 아직 안 푼 퀴즈가 건너뛰어진다)
@@ -122,12 +122,13 @@ const CourseScreen = () => {
       return sec.nodes.slice(0, Math.max(0, lastServerDone)).map(node => node.id);
     }));
     return path.map(sec => {
+      const track = `${sec.course.level}|${sec.course.category}`;
       return { ...sec, nodes: sec.nodes.map(node => {
         if (node.type === 'review') return node;
         if (node.state === 'available' && !doneNodes.has(node.id) && passedIds.has(node.id)) return { ...node, state: 'done' as const };
         const done = node.state === 'done' || (doneNodes.has(node.id) && node.state === 'available');
         if (done) return node;
-        if (!opened) { opened = true; return node; }
+        if (!opened.has(track)) { opened.add(track); return node; }
         return { ...node, state: 'locked' as const };
       }) };
     });

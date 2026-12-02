@@ -210,31 +210,31 @@ describe('필수 단계 순차 잠금', () => {
     expect(container.querySelector('[data-node-id="c1-l3"]')).not.toBeDisabled();
   });
 
-  it('주제 둘러보기 목록에서 잠긴 주제는 눌러도 열리지 않는다', async () => {
+  it('주제는 자유롭게 고른다: 앞 주제를 덜 끝냈어도 다른 주제가 열린다', async () => {
     baseContext({ courses: [course({ id: 'c1', category: '경제 기초 개념' }), course({ id: 'c2', category: '가계', startId: 101 })], knownIds: new Set() });
     state.doneNodes = new Set();
     const { container } = await mount('/course/topics');
-    const lockedRow = container.querySelector<HTMLButtonElement>('[data-topic-index="1"]')!;
-    expect(lockedRow).toHaveAttribute('aria-disabled', 'true');
-    await act(async () => lockedRow.click());
-    expect(container.querySelector('[data-node-id="c2-l0"]')).toBeNull();
-    expect(container.querySelector('[data-topic-index="1"]')).toBeInTheDocument();
+    const row = container.querySelector<HTMLButtonElement>('[data-topic-index="1"]')!;
+    expect(row).not.toHaveAttribute('aria-disabled');
+    await act(async () => row.click());
+    expect(container.querySelector('[data-node-id="c2-l0"]')).not.toBeDisabled();
   });
 
-  it('앞 주제를 덜 끝냈으면 다른 주제의 코스도 잠근다', async () => {
-    baseContext({ courses: [course({ id: 'c1', category: '경제 기초 개념' }), course({ id: 'c2', category: '가계', startId: 101 })], knownIds: new Set() });
-    state.doneNodes = new Set();
-    const { container } = await mount('/course?topic=1');
-    expect(container.querySelector('[data-node-id="c2-l0"]')).toBeDisabled();
-  });
-
-  it('같은 주제의 다음 난이도 코스는 앞 코스를 끝낼 때까지 잠근다', async () => {
+  it('같은 분야의 다음 난이도도 다른 주제라 바로 열린다', async () => {
     const basic = course({ id: 'c1', wordCount: 4 });
     const mid = { ...course({ id: 'c2', wordCount: 4, startId: 101 }), level: '중급' };
     baseContext({ courses: [basic, mid], knownIds: new Set() });
     state.doneNodes = new Set();
     const { container } = await mount('/course?topic=1&course=c2');
-    expect(container.querySelector('[data-node-id="c2-l0"]')).toBeDisabled();
+    expect(container.querySelector('[data-node-id="c2-l0"]')).not.toBeDisabled();
+  });
+
+  it('같은 주제 안에서는 앞 코스를 끝낼 때까지 다음 코스를 잠근다', async () => {
+    baseContext({ courses: [course({ id: 'c1' }), course({ id: 'c3', startId: 101 })], knownIds: new Set() });
+    state.doneNodes = new Set();
+    const { container } = await mount('/course?topic=0&course=c3');
+    expect(container.querySelector('[data-node-id="c1-l0"]')).not.toBeDisabled();
+    expect(container.querySelector('[data-node-id="c3-l0"]')).toBeDisabled();
   });
 });
 
@@ -260,7 +260,7 @@ describe('CourseScreen energy gates', () => {
     expect(container.querySelector('[data-location]')).toHaveTextContent('/course/topics');
     expect(container.querySelector('.course-home-hero')).toBeNull();
     expect(container.querySelector('.course-home-more')).toBeNull();
-    expect(container.querySelectorAll('[role="tab"]')).toHaveLength(5);
+    expect(container.querySelectorAll('[role="tab"]')).toHaveLength(6);
     expect(document.activeElement).toBe(container.querySelector('#course-catalog-title'));
     expect(container.querySelectorAll('.course-home-topic')).toHaveLength(2);
     expect(container.querySelector('.course-topic-index')).toBeNull();
@@ -289,7 +289,7 @@ describe('CourseScreen energy gates', () => {
     state.doneNodes = new Set(['c1-q1']);
     const { container } = await mount('/course/topics');
     const filters = [...container.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
-    expect(filters.map(button => button.textContent?.trim())).toEqual(['전체', '입문', '기본', '응용', '전문']);
+    expect(filters.map(button => button.textContent?.trim())).toEqual(['전체', '입문', '기본', '응용', '전문', 'TESAT']);
     const intermediate = filters.find(button => button.textContent?.trim() === '기본');
     expect(intermediate).toBeDefined();
     await act(async () => intermediate!.click());
@@ -318,13 +318,13 @@ describe('CourseScreen energy gates', () => {
     expect(tabs[1]).toHaveAttribute('aria-selected', 'true');
     expect(tabs.filter(tab => tab.tabIndex === 0)).toEqual([tabs[1]]);
     await press(1, 'End');
-    expect(document.activeElement).toBe(tabs[4]);
+    expect(document.activeElement).toBe(tabs[5]);
     expect(container.querySelector('[role="tabpanel"]')).toHaveTextContent('이 난이도는 준비 중이야. 다른 주제부터 만나자!');
-    await press(4, 'ArrowRight');
+    await press(5, 'ArrowRight');
     expect(document.activeElement).toBe(tabs[0]);
     await press(0, 'ArrowLeft');
-    expect(document.activeElement).toBe(tabs[4]);
-    await press(4, 'Home');
+    expect(document.activeElement).toBe(tabs[5]);
+    await press(5, 'Home');
     expect(document.activeElement).toBe(tabs[0]);
     expect(container.querySelectorAll('.course-home-topic')).toHaveLength(1);
   });
@@ -646,5 +646,15 @@ describe('홈 화면 없음', () => {
     expect(container.querySelector('.course-home-hero')).toBeNull();
     expect(container.querySelector('.course-home-rail')).toBeNull();
     expect(state.rpc).not.toHaveBeenCalled();
+  });
+});
+
+describe('TESAT 트랙', () => {
+  it('일반 코스를 덜 끝냈어도 TESAT 코스의 첫 단계는 열린다', async () => {
+    baseContext({ courses: [course(), { ...course({ id: 'tesat_d01', startId: 5 }), level: 'TESAT', category: '1일차 경제학의 기초와 합리적 선택' }] });
+    const { container } = await mount('/course/topics');
+    const tesat = [...container.querySelectorAll<HTMLButtonElement>('.course-home-topic')].find(button => button.textContent?.includes('1일차'));
+    expect(tesat).toBeDefined();
+    expect(tesat).not.toBeDisabled();
   });
 });

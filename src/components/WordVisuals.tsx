@@ -388,9 +388,11 @@ const VisualCard = ({ v, className = '', terms, emphasisWord, showTitle }: { v: 
   </Card>
 );
 
+const CARD_TYPES: string[] = ['line', 'table', 'ecos', 'flow', 'text'];
+
 export const WordVisuals = memo(({ visuals, terms, emphasisWord, showTitle = true }: { visuals: WordVisual[]; terms?: Terms; emphasisWord?: string; showTitle?: boolean }) => {
-  // quiz는 출시 이후 생긴 이해 확인 문제라 카드로 그리지 않는다
-  const list = visuals.filter((v): v is Exclude<WordVisual, { type: 'quiz' }> => v.type !== 'quiz' && (v.type !== 'ecos' || !ecosDown));
+  // 그릴 수 있는 유형만 카드로 그린다. quiz와 문제용 blank·numeric(2026-12 새 용어)은 제외
+  const list = visuals.filter((v): v is Exclude<WordVisual, { type: 'quiz' }> => CARD_TYPES.includes(v.type) && (v.type !== 'ecos' || !ecosDown));
   const demandIndex = list.findIndex(v => v.type === 'table' && v.title === '햄버거 수요는 어떻게 움직일까');
   const comparisonIndex = list.findIndex(v => v.type === 'table' && v.title === '보완재와 대체재');
   if (demandIndex >= 0 && comparisonIndex > demandIndex) {

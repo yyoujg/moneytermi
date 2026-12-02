@@ -3,7 +3,8 @@ import { buildCustomQuizItem, buildQuizItem, lessonChecks } from './quiz';
 
 export const wordLessonVisuals = (word: Word) => {
   const visuals = (word.visuals ?? [])
-    .filter((visual): visual is Exclude<WordVisual, { type: 'text' | 'quiz' }> => visual.type !== 'text' && visual.type !== 'quiz')
+    // 문제용 blank·numeric(2026-12 새 용어)도 학습 자료가 아니라 제외한다
+    .filter((visual): visual is Exclude<WordVisual, { type: 'text' | 'quiz' }> => ['line', 'table', 'ecos', 'flow'].includes(visual.type))
     .map(visual => visual.type === 'table' && visual.title.endsWith('비슷한 개념') ? {
       ...visual,
       title: '비슷한 개념',

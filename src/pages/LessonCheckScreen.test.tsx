@@ -300,3 +300,12 @@ it('결과 보기를 연속 눌러도 첫 풀이를 가짜 재도전으로 중�
  expect(container.querySelector('[data-lesson-check-first-result]')).toBeNull();
  expect(vi.mocked(logClick).mock.calls.filter(([name])=>name==='lesson_check_complete')).toHaveLength(1);
 });
+
+describe('연속 상황 문제가 있는 레슨', () => {
+  it('노드에 상황 문제가 있으면 4지선다 대신 상황 문제로 확인한다', () => {
+    const { container } = mount({ pathname: '/lesson-check', state: { words: [word(1, [check])], nodeId: 'l1_t18_1-l0', courseId: 'l1_t18_1' } });
+    expect(container.querySelector('[data-scenario-quiz]')).not.toBeNull();
+    expect(container).toHaveTextContent('상황 문제');
+    expect(container).not.toHaveTextContent(check.q);
+  });
+});
