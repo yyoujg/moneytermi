@@ -55,7 +55,7 @@ export const createAchievementImage = async (card: AchievementCard): Promise<Ach
   canvas.width = 1080;
   canvas.height = 1920;
   const ctx = canvas.getContext('2d');
-  if (!ctx) throw new Error('이미지를 만들 수 없어요.');
+  if (!ctx) throw new Error('이미지를 만들 수 없어.');
   ctx.drawImage(art, 0, 0, 1080, 1920);
   ctx.fillStyle = bg;
   ctx.fillRect(0, 596, 1080, 152);
@@ -72,7 +72,7 @@ export const createAchievementImage = async (card: AchievementCard): Promise<Ach
   // 한 줄에 다 들어가게 글자를 줄인다(최소 36px, 그래도 넘치면 fillText가 가로로 압축)
   while (ctx.measureText(value).width > 948 && size > 36) ctx.font = `800 ${--size}px ${font}`;
   ctx.fillText(value, 66, 668 + (60 - size) / 2, 948);
-  const blob = await new Promise<Blob>((resolve, reject) => canvas.toBlob(result => result ? resolve(result) : reject(new Error('이미지 저장 준비에 실패했어요.')), 'image/png'));
+  const blob = await new Promise<Blob>((resolve, reject) => canvas.toBlob(result => result ? resolve(result) : reject(new Error('이미지 저장 준비에 실패했어.')), 'image/png'));
   return {
     dataUrl: canvas.toDataURL('image/png'),
     file: new File([blob], `moneytermi-${card.kind}-${toDateStr()}-${Date.now()}.png`, { type: 'image/png' }),

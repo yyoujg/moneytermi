@@ -47,7 +47,7 @@ describe('이미지 공유 미리보기', () => {
     parentClick.mockClear();
     await act(async () => save.click());
     expect(saveAchievementImage).toHaveBeenCalledWith(prepared);
-    expect(dialog).toHaveTextContent('이미지를 다운로드했어요');
+    expect(dialog).toHaveTextContent('이미지를 다운로드했어');
     // 파일 공유가 안 되는 환경(토스 포함)은 종류별 링크 공유로 대신한다
     await act(async () => share.click());
     expect(shareAchievementImage).toHaveBeenCalledWith(prepared, '퀘스트 메시지');
@@ -77,14 +77,14 @@ describe('이미지 공유 미리보기', () => {
     await act(async () => button.click());
     const save = document.querySelector<HTMLButtonElement>('dialog .achievement-share-actions .action-button')!;
     await act(async () => save.click());
-    expect(document.querySelector('[role="alert"]')).toHaveTextContent('토스 앱을 업데이트해 주세요');
-    expect(document.querySelector('dialog')).not.toHaveTextContent('저장했어요');
+    expect(document.querySelector('[role="alert"]')).toHaveTextContent('토스 앱을 업데이트해 줘');
+    expect(document.querySelector('dialog')).not.toHaveTextContent('저장했어');
   });
   it('생성 오류를 안내하고 다시 만들 수 있다', async () => {
     vi.mocked(createAchievementImage).mockRejectedValueOnce(new Error('image failed')).mockResolvedValueOnce(prepared);
     const { button } = mount();
     await act(async () => button.click());
-    expect(document.querySelector('[role="alert"]')).toHaveTextContent('이미지를 만들지 못했어요');
+    expect(document.querySelector('[role="alert"]')).toHaveTextContent('이미지를 만들지 못했어');
     await act(async () => document.querySelector<HTMLButtonElement>('dialog .action-button')!.click());
     expect(document.querySelector('dialog img')).toHaveAttribute('src', prepared.dataUrl);
     expect(document.querySelector('[role="alert"]')).toBeNull();
@@ -101,7 +101,7 @@ describe('이미지 공유 미리보기', () => {
     expect(action).toBeDisabled();
     expect(shareTossLink).not.toHaveBeenCalled();
     await act(async () => reject(new Error('share failed')));
-    expect(document.querySelector('[role="alert"]')).toHaveTextContent('처리하지 못했어요');
+    expect(document.querySelector('[role="alert"]')).toHaveTextContent('처리하지 못했어');
     expect(action).toBeEnabled();
     await act(async () => action.click());
     expect(document.querySelector('[role="alert"]')).toBeNull();
