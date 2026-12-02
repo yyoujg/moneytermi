@@ -1,3 +1,33 @@
+## 2026-12-01 PR 준비 · 검토 필요 (PR #78) - TESAT 교재 반영(새 용어 305개·코스 재편·상황 문제)
+
+상태: 머지 전. **운영 DB 적용 완료(2026-12-01, SQL Editor로 `sql/00`~`04` 실행, `verify.sql` 기대값 전부 일치: words 1538·새 용어 305·코스 114·TESAT 11·연결 1,860·누락 0·순서 중복 0).** 백업 테이블 `*_backup_20261201`. 운영 DB에서 다시 받은 `content.json`(용어 1,538·연결 1,860·코스 114)으로 전체 79개 파일·2,401개 테스트(Supabase 환경변수 없이), `npx tsc -b`, eslint(커밋 대상 오류 0, 기존 경고 1) 통과. deploymentId는 머지 후 기입.
+
+| 항목 | 내용 | 파일 |
+|---|---|---|
+| 새 용어 | TESAT 193개(id 1346~1538) + 경영 112개(id 1234~1345). 검수 결정 23건 반영, 시점·제도 민감 용어 38개 사람 검수 OK | `supabase/content/tesat-reflection-20261127/`, `supabase/content/maekyung-management-20261127/`, `docs/TESAT_HUMAN_REVIEW.md` |
+| 코스 재편(A+B안) | 일반 코스 103개(흩어진 용어 98개를 교재 사슬 기준으로 이동), TESAT 코스 11개(`tesat_d01`~`d12`, 교재 일차 순서), 빈 코스 `l3_t01_3` 삭제. 코스-용어 연결 1,860행 | `courses_new.json`, `b_moves.json` |
+| 기존 용어 | 할당관세제도(id 649) 뜻을 관세할당(TRQ)과 구별되는 국내 제도로 | `existing_word_fixes.json` |
+| 상황 문제 | 레슨 108개(TESAT 81 + 경영 27). 레슨 확인 화면에서 연속 문제 | `src/content/scenarios.json`, `src/components/learning/ScenarioQuiz.tsx`, `src/pages/LessonCheckScreen.tsx` |
+| 코스 화면 | 단계 탭에 TESAT, 좁은 화면 탭 가로 스크롤. 잠금을 전체 순서에서 주제 안 순서로(재편 뒤 입문으로 되돌아가는 문제 방지) | `src/constants.ts`, `src/pages/CourseScreen.tsx` |
+| 학습 자료 | 새 용어의 문제용 `blank`·`numeric` 자료를 학습 화면 카드에서 제외(앱이 그리는 유형만 카드로). 없으면 제목 없는 빈 "그래프로 보기" 카드가 뜬다 | `src/components/WordVisuals.tsx`, `src/lib/wordLesson.ts` |
+| 코스 이름 | 재편으로 내용이 바뀐 16개 이름 변경(예: 효용과 시장균형 -> 시장구조와 게임이론), 새 일반 코스 26개 이름 추가, 삭제된 `l3_t01_3` 이름·그림 제거. TESAT 분야에 주제 장면 연결. 쓰지 않던 `TopicThumb`의 코스 그림 경로 제거 | `src/lib/topicImages.ts`, `src/components/TopicThumb.tsx` |
+| 빈칸 문제 문구 | 상황 문제·새 용어 빈칸 문제 끝의 "(아래 문장의) 빈칸을 채워 줘." 883곳 제거, 운영 DB는 `sql/05_remove_blank_prompt.sql`로 반영(남은 곳 0) | `src/content/scenarios.json`, 원본 JSON |
+| DB 적용 SQL | `sql/00_backup` -> `01_words_1~8` -> `02_word_649` -> `03_courses` -> `04_course_words` -> `verify`, 되돌리기 `rollback`. 생성 `build_sql.py` | `supabase/content/tesat-reflection-20261127/sql/` |
+
+기존 사용자 영향: 레슨 완료(용어 단위)는 유지. 코스가 바뀐 곳의 퀴즈·복습 완료 표시(기기 저장)는 사라진다.
+
+주의: DB가 이미 바뀌었으므로 이 PR보다 먼저 다른 PR(#77 등)을 머지해 배포하면 새 용어 학습 화면에 빈 카드가 뜬다. 이 PR을 먼저 머지한다.
+
+미해결: 새 용어의 `blank`·`numeric` 문제는 아직 앱 어디에서도 쓰지 않는다. `public/courses` 코스 그림 77장은 화면 어디에서도 쓰지 않는다(11-04 홈 카드 개편 이후). 토스 앱 실기기 확인.
+
+### 토스 콘솔 출시노트 (사용자 노출용)
+
+```
+- TESAT 교재 순서대로 공부할 수 있는 TESAT 코스 11개가 생겼어요.
+- 시사·경영 용어 300여 개를 새로 담았어요.
+- 레슨을 마치면 한 가지 상황으로 이어지는 문제로 개념을 확인해요.
+```
+
 ## 2026-11-30 운영 DB 적용 (앱 배포 없음) - 프로모션 리워드 RPC
 
 상태: 운영 DB(`money-termi`)에 Supabase SQL Editor로 적용. 앱 번들 변경 없음. 앱의 프로모션은 여전히 꺼져 있다(`VITE_PROMOTION_CODE` 저장소 시크릿 없음, `deploy.yml` 빌드 env에 없음).
@@ -279,6 +309,7 @@
 
 | 번들 | 콘솔 출시일시 (KST) | 기능 도달일(D0 기준) | 주요 기능 |
 |------|--------------------|--------------------|-----------|
+| 콘솔 확인 후 기입 (deploymentId 머지 후 기입) | 검토 필요 (PR #78) | — (출시 후 기입) | TESAT 코스 11개, 새 용어 305개, 코스 재편, 상황 문제. **검토 요청은 이 번들로** |
 | 20261106-179 (deploymentId `01a1ac66`) | 생성 2026-11-06 00:50 · **검토 중**(11-06 검토 요청, AI 스크린샷 채우기 끔) (main 직접 푸시 `91ea348`, 코드 `80c43cf`) | — (출시 후 기입) | 좁은 화면 마이 학습 기록 잘림 수정 |
 | 20261105-178 (deploymentId `01a1ac27`) | 생성 2026-11-05 23:41 · **출시 준비됨**(검토 통과, 11-06 콘솔 확인, 아직 출시 안 함) (main 직접 푸시 `df93dd8`) | — (출시 후 기입) | 목록 행 직접 그리기(iOS 폭), 스플래시 양옆 색, 퀴즈 결과 단순화·공유 버튼 하단, MZ 말투, 새 공유 이미지, Motion 애니메이션. **검토 요청은 이 번들로** |
 | 20261105-177 (deploymentId `01a1abd7`) | 생성 2026-11-05 · `01a1ac27` 번들로 대체 (main 직접 푸시 `3bd8efd`) | — | 스플래시 양옆 색, iOS 목록 폭 CSS 수정(효과 없음) |

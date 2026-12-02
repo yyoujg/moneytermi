@@ -1,0 +1,2315 @@
+[
+ {
+  "day": 1,
+  "title": "경제학의 기초와 합리적 선택",
+  "concepts": [
+   {
+    "concept": "희소성",
+    "match": "희소성",
+    "course": "l1_t01_1",
+    "level": "기초",
+    "category": "경제 기초 개념"
+   },
+   {
+    "concept": "자유재",
+    "match": "자유재",
+    "course": "l1_t01_1",
+    "level": "기초",
+    "category": "경제 기초 개념"
+   },
+   {
+    "concept": "경제재",
+    "match": null,
+    "course": null,
+    "level": null,
+    "category": null
+   },
+   {
+    "concept": "경제의 기본 문제",
+    "match": null,
+    "course": null,
+    "level": null,
+    "category": null
+   },
+   {
+    "concept": "기회비용",
+    "match": "기회비용",
+    "course": "l1_t01_1",
+    "level": "기초",
+    "category": "경제 기초 개념"
+   },
+   {
+    "concept": "매몰비용",
+    "match": "매몰비용",
+    "course": "l1_t01_1",
+    "level": "기초",
+    "category": "경제 기초 개념"
+   },
+   {
+    "concept": "매몰비용의 오류(콩코드 효과)",
+    "match": null,
+    "course": null,
+    "level": null,
+    "category": null
+   },
+   {
+    "concept": "합리적 선택",
+    "match": null,
+    "course": null,
+    "level": null,
+    "category": null
+   },
+   {
+    "concept": "유보가격",
+    "match": null,
+    "course": null,
+    "level": null,
+    "category": null
+   },
+   {
+    "concept": "순편익",
+    "match": null,
+    "course": null,
+    "level": null,
+    "category": null
+   },
+   {
+    "concept": "명시적 비용",
+    "match": "명시적 비용",
+    "course": "l1_t01_2",
+    "level": "기초",
+    "category": "경제 기초 개념"
+   },
+   {
+    "concept": "암묵적 비용",
+    "match": "암묵적 비용",
+    "course": "l1_t01_2",
+    "level": "기초",
+    "category": "경제 기초 개념"
+   },
+   {
+    "concept": "회계적 이윤",
+    "match": "회계학적 이익",
+    "course": "l2_t17_3",
+    "level": "중급",
+    "category": "기업·산업·회계"
+   },
+   {
+    "concept": "경제적 이윤",
+    "match": "경제학적 이익",
+    "course": "l2_t01_2",
+    "level": "중급",
+    "category": "경제 기초 개념"
+   },
+   {
+    "concept": "경제주체",
+    "match": "경제주체",
+    "course": "l1_t01_2",
+    "level": "기초",
+    "category": "경제 기초 개념"
+   },
+   {
+    "concept": "경제순환(순환도)",
+    "match": null,
+    "course": null,
+    "level": null,
+    "category": null
+   },
+   {
+    "concept": "생산물시장",
+    "match": "생산물 시장",
+    "course": "l1_t01_2",
+    "level": "기초",
+    "category": "경제 기초 개념"
+   },
+   {
+    "concept": "생산요소시장",
+    "match": "생산요소 시장",
+    "course": "l1_t01_2",
+    "level": "기초",
+    "category": "경제 기초 개념"
+   },
+   {
+    "concept": "생산요소",
+    "match": "생산요소",
+    "course": "l1_t01_2",
+    "level": "기초",
+    "category": "경제 기초 개념"
+   },
+   {
+    "concept": "효율성과 형평성",
+    "match": "효율성과 형평성",
+    "course": "l2_t01_3",
+    "level": "중급",
+    "category": "경제 기초 개념"
+   },
+   {
+    "concept": "생산가능곡선",
+    "match": "생산가능곡선",
+    "course": "l2_t01_2",
+    "level": "중급",
+    "category": "경제 기초 개념"
+   },
+   {
+    "concept": "기회비용 체증",
+    "match": "기회비용 체증",
+    "course": "l3_t01_1",
+    "level": "고급",
+    "category": "경제 기초 개념"
+   },
+   {
+    "concept": "실증경제학과 규범경제학",
+    "match": null,
+    "course": null,
+    "level": null,
+    "category": null
+   },
+   {
+    "concept": "미시경제학",
+    "match": null,
+    "course": null,
+    "level": null,
+    "category": null
+   },
+   {
+    "concept": "거시경제학",
+    "match": "거시경제학",
+    "course": "l2_t01_3",
+    "level": "중급",
+    "category": "경제 기초 개념"
+   },
+   {
+    "concept": "보이지 않는 손",
+    "match": null,
+    "course": null,
+    "level": null,
+    "category": null
+   }
+  ]
+ },
+ {
+  "day": 2,
+  "title": "수요와 공급",
+  "concepts": [
+   {
+    "concept": "수요와 공급",
+    "match": "수요와 공급",
+    "course": "l1_t01_1",
+    "level": "기초",
+    "category": "경제 기초 개념"
+   },
+   {
+    "concept": "수요의 법칙",
+    "match": "수요의 법칙",
+    "course": "l1_t01_2",
+    "level": "기초",
+    "category": "경제 기초 개념"
+   },
+   {
+    "concept": "수요곡선",
+    "match": "수요곡선",
+    "course": "l1_t01_2",
+    "level": "기초",
+    "category": "경제 기초 개념"
+   },
+   {
+    "concept": "수요량의 변화",
+    "match": "수요량의 변화",
+    "course": "l2_t01_2",
+    "level": "중급",
+    "category": "경제 기초 개념"
+   },
+   {
+    "concept": "수요의 변화(수요곡선 이동)",
+    "match": "수요의 변화",
+    "course": "l2_t01_2",
+    "level": "중급",
+    "category": "경제 기초 개념"
+   },
+   {
+    "concept": "개별수요곡선",
+    "match": "개별수요곡선",
+    "course": "l2_t01_3",
+    "level": "중급",
+    "category": "경제 기초 개념"
+   },
+   {
+    "concept": "시장수요곡선",
+    "match": "시장수요곡선",
+    "course": "l2_t01_3",
+    "level": "중급",
+    "category": "경제 기초 개념"
+   },
+   {
+    "concept": "정상재",
+    "match": "정상재",
+    "course": "l1_t01_2",
+    "level": "기초",
+    "category": "경제 기초 개념"
+   },
+   {
+    "concept": "열등재",
+    "match": "열등재",
+    "course": "l2_t01_2",
+    "level": "중급",
+    "category": "경제 기초 개념"
+   },
+   {
+    "concept": "대체재",
+    "match": "대체재",
+    "course": "l1_t01_1",
+    "level": "기초",
+    "category": "경제 기초 개념"
+   },
+   {
+    "concept": "보완재",
+    "match": "보완재",
+    "course": "l1_t01_1",
+    "level": "기초",
+    "category": "경제 기초 개념"
+   },
+   {
+    "concept": "공급의 법칙",
+    "match": "공급의 법칙",
+    "course": "l1_t01_2",
+    "level": "기초",
+    "category": "경제 기초 개념"
+   },
+   {
+    "concept": "공급곡선",
+    "match": "공급곡선",
+    "course": "l1_t01_2",
+    "level": "기초",
+    "category": "경제 기초 개념"
+   },
+   {
+    "concept": "공급량의 변화",
+    "match": "공급량의 변화",
+    "course": "l2_t01_3",
+    "level": "중급",
+    "category": "경제 기초 개념"
+   },
+   {
+    "concept": "공급의 변화(공급곡선 이동)",
+    "match": "공급의 변화",
+    "course": "l2_t01_3",
+    "level": "중급",
+    "category": "경제 기초 개념"
+   },
+   {
+    "concept": "보조금",
+    "match": null,
+    "course": null,
+    "level": null,
+    "category": null
+   },
+   {
+    "concept": "시장균형",
+    "match": "시장균형",
+    "course": "l1_t01_2",
+    "level": "기초",
+    "category": "경제 기초 개념"
+   },
+   {
+    "concept": "균형가격",
+    "match": "균형가격",
+    "course": "l1_t01_2",
+    "level": "기초",
+    "category": "경제 기초 개념"
+   },
+   {
+    "concept": "균형거래량",
+    "match": "균형거래량",
+    "course": "l2_t01_3",
+    "level": "중급",
+    "category": "경제 기초 개념"
+   },
+   {
+    "concept": "초과수요",
+    "match": "초과수요",
+    "course": "l1_t01_2",
+    "level": "기초",
+    "category": "경제 기초 개념"
+   },
+   {
+    "concept": "초과공급",
+    "match": "초과공급",
+    "course": "l1_t01_2",
+    "level": "기초",
+    "category": "경제 기초 개념"
+   },
+   {
+    "concept": "가격의 기능(신호·유인·자원배분)",
+    "match": null,
+    "course": null,
+    "level": null,
+    "category": null
+   },
+   {
+    "concept": "완전경쟁시장",
+    "match": "완전경쟁시장",
+    "course": "l2_t17_2",
+    "level": "중급",
+    "category": "기업·산업·회계"
+   }
+  ]
+ },
+ {
+  "day": 3,
+  "title": "탄력성과 총수입",
+  "concepts": [
+   {
+    "concept": "수요의 가격탄력성",
+    "match": "수요탄력성",
+    "course": "l2_t01_1",
+    "level": "중급",
+    "category": "경제 기초 개념"
+   },
+   {
+    "concept": "탄력적 수요",
+    "match": "탄력적 수요",
+    "course": "l2_t01_3",
+    "level": "중급",
+    "category": "경제 기초 개념"
+   },
+   {
+    "concept": "비탄력적 수요",
+    "match": "비탄력적 수요",
+    "course": "l2_t01_3",
+    "level": "중급",
+    "category": "경제 기초 개념"
+   },
+   {
+    "concept": "단위탄력적",
+    "match": "단위탄력적",
+    "course": "l3_t01_1",
+    "level": "고급",
+    "category": "경제 기초 개념"
+   },
+   {
+    "concept": "완전탄력적",
+    "match": "완전탄력적",
+    "course": "l3_t01_1",
+    "level": "고급",
+    "category": "경제 기초 개념"
+   },
+   {
+    "concept": "완전비탄력적",
+    "match": "완전비탄력적",
+    "course": "l3_t01_1",
+    "level": "고급",
+    "category": "경제 기초 개념"
+   },
+   {
+    "concept": "총수입",
+    "match": "총수입",
+    "course": "l2_t17_3",
+    "level": "중급",
+    "category": "기업·산업·회계"
+   },
+   {
+    "concept": "공급의 가격탄력성",
+    "match": "공급탄력성",
+    "course": "l2_t01_1",
+    "level": "중급",
+    "category": "경제 기초 개념"
+   },
+   {
+    "concept": "소득탄력성",
+    "match": "소득탄력성",
+    "course": "l2_t01_2",
+    "level": "중급",
+    "category": "경제 기초 개념"
+   },
+   {
+    "concept": "사치재",
+    "match": "사치재",
+    "course": "l2_t02_1",
+    "level": "중급",
+    "category": "가계·소비·부동산"
+   },
+   {
+    "concept": "필수재",
+    "match": "필수재",
+    "course": "l2_t02_1",
+    "level": "중급",
+    "category": "가계·소비·부동산"
+   },
+   {
+    "concept": "교차탄력성",
+    "match": "교차탄력성",
+    "course": "l2_t01_2",
+    "level": "중급",
+    "category": "경제 기초 개념"
+   },
+   {
+    "concept": "효용",
+    "match": "효용",
+    "course": "l1_t01_2",
+    "level": "기초",
+    "category": "경제 기초 개념"
+   },
+   {
+    "concept": "총효용",
+    "match": "총효용",
+    "course": "l2_t01_3",
+    "level": "중급",
+    "category": "경제 기초 개념"
+   },
+   {
+    "concept": "한계효용",
+    "match": "한계효용",
+    "course": "l1_t01_1",
+    "level": "기초",
+    "category": "경제 기초 개념"
+   },
+   {
+    "concept": "한계효용 체감의 법칙",
+    "match": null,
+    "course": null,
+    "level": null,
+    "category": null
+   },
+   {
+    "concept": "물과 다이아몬드의 역설(가치의 역설)",
+    "match": null,
+    "course": null,
+    "level": null,
+    "category": null
+   },
+   {
+    "concept": "한계효용 균등의 법칙",
+    "match": "한계효용 균등의 법칙",
+    "course": "l3_t01_2",
+    "level": "고급",
+    "category": "경제 기초 개념"
+   },
+   {
+    "concept": "무차별곡선",
+    "match": "무차별곡선",
+    "course": "l3_t01_1",
+    "level": "고급",
+    "category": "경제 기초 개념"
+   },
+   {
+    "concept": "베블런 효과",
+    "match": "베블런효과",
+    "course": "l2_t01_1",
+    "level": "중급",
+    "category": "경제 기초 개념"
+   }
+  ]
+ },
+ {
+  "day": 4,
+  "title": "잉여, 가격통제, 조세와 생산비용",
+  "concepts": [
+   {
+    "concept": "소비자잉여",
+    "match": "소비자잉여",
+    "course": "l2_t01_2",
+    "level": "중급",
+    "category": "경제 기초 개념"
+   },
+   {
+    "concept": "생산자잉여",
+    "match": "생산자잉여",
+    "course": "l2_t01_2",
+    "level": "중급",
+    "category": "경제 기초 개념"
+   },
+   {
+    "concept": "사회적 잉여(총잉여)",
+    "match": "사회후생",
+    "course": "l2_t01_3",
+    "level": "중급",
+    "category": "경제 기초 개념"
+   },
+   {
+    "concept": "최고가격제(가격상한제)",
+    "match": "최고가격제",
+    "course": "l2_t01_2",
+    "level": "중급",
+    "category": "경제 기초 개념"
+   },
+   {
+    "concept": "최저가격제(가격하한제)",
+    "match": "최저가격제",
+    "course": "l2_t01_2",
+    "level": "중급",
+    "category": "경제 기초 개념"
+   },
+   {
+    "concept": "최저임금제",
+    "match": "최저임금제",
+    "course": "l1_t05_1",
+    "level": "기초",
+    "category": "고용·노동·분배"
+   },
+   {
+    "concept": "암시장",
+    "match": null,
+    "course": null,
+    "level": null,
+    "category": null
+   },
+   {
+    "concept": "조세 귀착",
+    "match": "조세 귀착",
+    "course": "l3_t13_1",
+    "level": "고급",
+    "category": "재정·조세·사회보장"
+   },
+   {
+    "concept": "자중손실(사중손실)",
+    "match": "사중손실",
+    "course": "l3_t01_1",
+    "level": "고급",
+    "category": "경제 기초 개념"
+   },
+   {
+    "concept": "누진세",
+    "match": "누진세",
+    "course": "l2_t13_1",
+    "level": "중급",
+    "category": "재정·조세·사회보장"
+   },
+   {
+    "concept": "비례세",
+    "match": null,
+    "course": null,
+    "level": null,
+    "category": null
+   },
+   {
+    "concept": "역진세",
+    "match": "역진세",
+    "course": "l2_t13_1",
+    "level": "중급",
+    "category": "재정·조세·사회보장"
+   },
+   {
+    "concept": "평균세율과 한계세율",
+    "match": null,
+    "course": null,
+    "level": null,
+    "category": null
+   },
+   {
+    "concept": "직접세",
+    "match": "직접세",
+    "course": "l1_t13_1",
+    "level": "기초",
+    "category": "재정·조세·사회보장"
+   },
+   {
+    "concept": "간접세",
+    "match": "간접세",
+    "course": "l1_t13_1",
+    "level": "기초",
+    "category": "재정·조세·사회보장"
+   },
+   {
+    "concept": "국세와 지방세",
+    "match": null,
+    "course": null,
+    "level": null,
+    "category": null
+   },
+   {
+    "concept": "래퍼곡선",
+    "match": "래퍼곡선",
+    "course": "l2_t13_1",
+    "level": "중급",
+    "category": "재정·조세·사회보장"
+   },
+   {
+    "concept": "죄악세",
+    "match": "죄악세",
+    "course": "l1_t13_1",
+    "level": "기초",
+    "category": "재정·조세·사회보장"
+   },
+   {
+    "concept": "횡재세",
+    "match": "횡재세",
+    "course": "l2_t13_1",
+    "level": "중급",
+    "category": "재정·조세·사회보장"
+   },
+   {
+    "concept": "대체효과",
+    "match": "대체효과",
+    "course": "l3_t01_2",
+    "level": "고급",
+    "category": "경제 기초 개념"
+   },
+   {
+    "concept": "소득효과",
+    "match": "소득효과",
+    "course": "l3_t01_2",
+    "level": "고급",
+    "category": "경제 기초 개념"
+   },
+   {
+    "concept": "기펜재",
+    "match": "기펜재",
+    "course": "l2_t01_1",
+    "level": "중급",
+    "category": "경제 기초 개념"
+   },
+   {
+    "concept": "밴드웨건 효과",
+    "match": "밴드웨건효과",
+    "course": "l2_t01_1",
+    "level": "중급",
+    "category": "경제 기초 개념"
+   },
+   {
+    "concept": "스놉 효과",
+    "match": "속물효과(스놉효과)",
+    "course": "l2_t01_1",
+    "level": "중급",
+    "category": "경제 기초 개념"
+   },
+   {
+    "concept": "베블런 효과",
+    "match": "베블런효과",
+    "course": "l2_t01_1",
+    "level": "중급",
+    "category": "경제 기초 개념"
+   },
+   {
+    "concept": "한계생산",
+    "match": "한계생산",
+    "course": "l3_t01_2",
+    "level": "고급",
+    "category": "경제 기초 개념"
+   },
+   {
+    "concept": "수확체감의 법칙",
+    "match": "수확체감의 법칙",
+    "course": "l2_t01_1",
+    "level": "중급",
+    "category": "경제 기초 개념"
+   },
+   {
+    "concept": "한계기술대체율",
+    "match": null,
+    "course": null,
+    "level": null,
+    "category": null
+   },
+   {
+    "concept": "고정비용",
+    "match": "고정비용",
+    "course": "l2_t17_3",
+    "level": "중급",
+    "category": "기업·산업·회계"
+   },
+   {
+    "concept": "가변비용",
+    "match": "가변비용",
+    "course": "l2_t17_3",
+    "level": "중급",
+    "category": "기업·산업·회계"
+   },
+   {
+    "concept": "총비용",
+    "match": "총비용",
+    "course": "l2_t17_3",
+    "level": "중급",
+    "category": "기업·산업·회계"
+   },
+   {
+    "concept": "평균비용",
+    "match": "평균비용",
+    "course": "l2_t17_3",
+    "level": "중급",
+    "category": "기업·산업·회계"
+   },
+   {
+    "concept": "한계비용",
+    "match": "한계비용",
+    "course": "l1_t01_1",
+    "level": "기초",
+    "category": "경제 기초 개념"
+   },
+   {
+    "concept": "규모의 경제",
+    "match": "규모의 경제",
+    "course": "l1_t01_1",
+    "level": "기초",
+    "category": "경제 기초 개념"
+   },
+   {
+    "concept": "규모의 불경제",
+    "match": null,
+    "course": null,
+    "level": null,
+    "category": null
+   },
+   {
+    "concept": "규모에 대한 수익",
+    "match": "규모에 대한 수익",
+    "course": "l3_t01_2",
+    "level": "고급",
+    "category": "경제 기초 개념"
+   },
+   {
+    "concept": "범위의 경제",
+    "match": "범위의 경제",
+    "course": "l2_t01_1",
+    "level": "중급",
+    "category": "경제 기초 개념"
+   },
+   {
+    "concept": "이윤",
+    "match": "이윤",
+    "course": "l2_t17_3",
+    "level": "중급",
+    "category": "기업·산업·회계"
+   }
+  ]
+ },
+ {
+  "day": 5,
+  "title": "시장구조와 게임이론",
+  "concepts": [
+   {
+    "concept": "완전경쟁시장",
+    "match": "완전경쟁시장",
+    "course": "l2_t17_2",
+    "level": "중급",
+    "category": "기업·산업·회계"
+   },
+   {
+    "concept": "가격수용자",
+    "match": "가격수용자",
+    "course": "l3_t01_3",
+    "level": "고급",
+    "category": "경제 기초 개념"
+   },
+   {
+    "concept": "총수입",
+    "match": "총수입",
+    "course": "l2_t17_3",
+    "level": "중급",
+    "category": "기업·산업·회계"
+   },
+   {
+    "concept": "한계수입",
+    "match": "한계수입",
+    "course": "l2_t17_2",
+    "level": "중급",
+    "category": "기업·산업·회계"
+   },
+   {
+    "concept": "한계비용",
+    "match": "한계비용",
+    "course": "l1_t01_1",
+    "level": "기초",
+    "category": "경제 기초 개념"
+   },
+   {
+    "concept": "이윤극대화 조건(MR=MC)",
+    "match": "이윤극대화 조건",
+    "course": "l3_t01_3",
+    "level": "고급",
+    "category": "경제 기초 개념"
+   },
+   {
+    "concept": "조업중단점",
+    "match": "조업중단점",
+    "course": "l3_t01_3",
+    "level": "고급",
+    "category": "경제 기초 개념"
+   },
+   {
+    "concept": "장기 퇴출",
+    "match": null,
+    "course": null,
+    "level": null,
+    "category": null
+   },
+   {
+    "concept": "정상이윤",
+    "match": "정상이윤",
+    "course": "l2_t01_2",
+    "level": "중급",
+    "category": "경제 기초 개념"
+   },
+   {
+    "concept": "독점",
+    "match": "독점",
+    "course": "l2_t17_2",
+    "level": "중급",
+    "category": "기업·산업·회계"
+   },
+   {
+    "concept": "진입장벽",
+    "match": "진입장벽",
+    "course": "l2_t17_3",
+    "level": "중급",
+    "category": "기업·산업·회계"
+   },
+   {
+    "concept": "자연독점",
+    "match": "자연독점",
+    "course": "l2_t01_1",
+    "level": "중급",
+    "category": "경제 기초 개념"
+   },
+   {
+    "concept": "가격차별",
+    "match": "가격차별",
+    "course": "l2_t17_2",
+    "level": "중급",
+    "category": "기업·산업·회계"
+   },
+   {
+    "concept": "완전가격차별(1급 가격차별)",
+    "match": null,
+    "course": null,
+    "level": null,
+    "category": null
+   },
+   {
+    "concept": "묶어팔기",
+    "match": "묶음판매(번들링)",
+    "course": "maekyung-management",
+    "level": "경영",
+    "category": "경영(신규)"
+   },
+   {
+    "concept": "종량세",
+    "match": "종량세",
+    "course": "l3_t13_1",
+    "level": "고급",
+    "category": "재정·조세·사회보장"
+   },
+   {
+    "concept": "정액세",
+    "match": "정액세",
+    "course": "l3_t13_1",
+    "level": "고급",
+    "category": "재정·조세·사회보장"
+   },
+   {
+    "concept": "독점적 경쟁",
+    "match": "독점적 경쟁",
+    "course": "l2_t17_2",
+    "level": "중급",
+    "category": "기업·산업·회계"
+   },
+   {
+    "concept": "과점",
+    "match": "과점",
+    "course": "l2_t17_2",
+    "level": "중급",
+    "category": "기업·산업·회계"
+   },
+   {
+    "concept": "불완전경쟁시장",
+    "match": "불완전경쟁시장",
+    "course": "l2_t01_1",
+    "level": "중급",
+    "category": "경제 기초 개념"
+   },
+   {
+    "concept": "러너지수",
+    "match": null,
+    "course": null,
+    "level": null,
+    "category": null
+   },
+   {
+    "concept": "쿠르노 경쟁",
+    "match": null,
+    "course": null,
+    "level": null,
+    "category": null
+   },
+   {
+    "concept": "베르트랑 경쟁",
+    "match": null,
+    "course": null,
+    "level": null,
+    "category": null
+   },
+   {
+    "concept": "담합(카르텔)",
+    "match": "카르텔",
+    "course": "l2_t17_1",
+    "level": "중급",
+    "category": "기업·산업·회계"
+   },
+   {
+    "concept": "게임이론",
+    "match": "게임이론",
+    "course": "l3_t17_1",
+    "level": "고급",
+    "category": "기업·산업·회계"
+   },
+   {
+    "concept": "보수표",
+    "match": "보수표",
+    "course": "l3_t01_3",
+    "level": "고급",
+    "category": "경제 기초 개념"
+   },
+   {
+    "concept": "우월전략",
+    "match": "우월전략",
+    "course": "l3_t01_3",
+    "level": "고급",
+    "category": "경제 기초 개념"
+   },
+   {
+    "concept": "우월전략 균형",
+    "match": "우월전략 균형",
+    "course": "l3_t01_3",
+    "level": "고급",
+    "category": "경제 기초 개념"
+   },
+   {
+    "concept": "내시균형",
+    "match": "내쉬균형",
+    "course": "l3_t17_1",
+    "level": "고급",
+    "category": "기업·산업·회계"
+   },
+   {
+    "concept": "죄수의 딜레마",
+    "match": "죄수의 딜레마",
+    "course": "l3_t01_1",
+    "level": "고급",
+    "category": "경제 기초 개념"
+   },
+   {
+    "concept": "치킨게임",
+    "match": "치킨게임",
+    "course": "l2_t01_1",
+    "level": "중급",
+    "category": "경제 기초 개념"
+   }
+  ]
+ },
+ {
+  "day": 6,
+  "title": "소득분배, 시장실패와 정보경제",
+  "concepts": [
+   {
+    "concept": "로렌츠곡선",
+    "match": "로렌츠곡선",
+    "course": "l2_t05_1",
+    "level": "중급",
+    "category": "고용·노동·분배"
+   },
+   {
+    "concept": "지니계수",
+    "match": "지니계수",
+    "course": "l2_t05_1",
+    "level": "중급",
+    "category": "고용·노동·분배"
+   },
+   {
+    "concept": "십분위분배율",
+    "match": "10분위분배율",
+    "course": "l3_t05_1",
+    "level": "고급",
+    "category": "고용·노동·분배"
+   },
+   {
+    "concept": "소득5분위배율",
+    "match": "소득5분위배율",
+    "course": "l2_t05_1",
+    "level": "중급",
+    "category": "고용·노동·분배"
+   },
+   {
+    "concept": "엥겔계수",
+    "match": "엥겔의 법칙",
+    "course": "l2_t02_1",
+    "level": "중급",
+    "category": "가계·소비·부동산"
+   },
+   {
+    "concept": "이전수입(전용수입)",
+    "match": "이전수입",
+    "course": "l3_t01_3",
+    "level": "고급",
+    "category": "경제 기초 개념"
+   },
+   {
+    "concept": "경제적 지대",
+    "match": "경제적 지대",
+    "course": "l3_t05_1",
+    "level": "고급",
+    "category": "고용·노동·분배"
+   },
+   {
+    "concept": "지대 추구",
+    "match": "지대 추구",
+    "course": "l3_t01_3",
+    "level": "고급",
+    "category": "경제 기초 개념"
+   },
+   {
+    "concept": "보상적 임금격차",
+    "match": null,
+    "course": null,
+    "level": null,
+    "category": null
+   },
+   {
+    "concept": "효율임금이론",
+    "match": "효율임금이론",
+    "course": "l3_t05_1",
+    "level": "고급",
+    "category": "고용·노동·분배"
+   },
+   {
+    "concept": "유리천장",
+    "match": null,
+    "course": null,
+    "level": null,
+    "category": null
+   },
+   {
+    "concept": "시장실패",
+    "match": "시장실패",
+    "course": "l2_t01_2",
+    "level": "중급",
+    "category": "경제 기초 개념"
+   },
+   {
+    "concept": "외부효과",
+    "match": "외부효과",
+    "course": "l2_t01_1",
+    "level": "중급",
+    "category": "경제 기초 개념"
+   },
+   {
+    "concept": "피구세",
+    "match": "피구세",
+    "course": "l3_t13_1",
+    "level": "고급",
+    "category": "재정·조세·사회보장"
+   },
+   {
+    "concept": "탄소배출권",
+    "match": "탄소배출권",
+    "course": "l2_t16_1",
+    "level": "중급",
+    "category": "핀테크·디지털·신산업"
+   },
+   {
+    "concept": "코즈의 정리",
+    "match": "코즈의 정리",
+    "course": "l3_t01_1",
+    "level": "고급",
+    "category": "경제 기초 개념"
+   },
+   {
+    "concept": "님비",
+    "match": "님비",
+    "course": "l1_t13_1",
+    "level": "기초",
+    "category": "재정·조세·사회보장"
+   },
+   {
+    "concept": "사적재",
+    "match": "사적재",
+    "course": "l2_t01_3",
+    "level": "중급",
+    "category": "경제 기초 개념"
+   },
+   {
+    "concept": "클럽재",
+    "match": "클럽재",
+    "course": "l3_t01_3",
+    "level": "고급",
+    "category": "경제 기초 개념"
+   },
+   {
+    "concept": "공유자원",
+    "match": null,
+    "course": null,
+    "level": null,
+    "category": null
+   },
+   {
+    "concept": "공공재",
+    "match": "공공재",
+    "course": "l2_t01_1",
+    "level": "중급",
+    "category": "경제 기초 개념"
+   },
+   {
+    "concept": "경합성과 배제성",
+    "match": "경합성과 배제성",
+    "course": "l2_t01_2",
+    "level": "중급",
+    "category": "경제 기초 개념"
+   },
+   {
+    "concept": "무임승차",
+    "match": "무임승차",
+    "course": "l2_t01_2",
+    "level": "중급",
+    "category": "경제 기초 개념"
+   },
+   {
+    "concept": "공유지의 비극",
+    "match": "공유지의 비극",
+    "course": "l2_t01_2",
+    "level": "중급",
+    "category": "경제 기초 개념"
+   },
+   {
+    "concept": "정부실패",
+    "match": "정부실패",
+    "course": "l2_t01_1",
+    "level": "중급",
+    "category": "경제 기초 개념"
+   },
+   {
+    "concept": "공공선택론",
+    "match": "공공선택이론",
+    "course": "l3_t13_1",
+    "level": "고급",
+    "category": "재정·조세·사회보장"
+   },
+   {
+    "concept": "포퓰리즘",
+    "match": "포퓰리즘",
+    "course": "l2_t13_1",
+    "level": "중급",
+    "category": "재정·조세·사회보장"
+   },
+   {
+    "concept": "일몰제(규제일몰제)",
+    "match": "일몰제",
+    "course": "l2_t13_1",
+    "level": "중급",
+    "category": "재정·조세·사회보장"
+   },
+   {
+    "concept": "정보 비대칭",
+    "match": "정보의 비대칭성",
+    "course": "l2_t01_1",
+    "level": "중급",
+    "category": "경제 기초 개념"
+   },
+   {
+    "concept": "역선택",
+    "match": "역선택",
+    "course": "l3_t01_1",
+    "level": "고급",
+    "category": "경제 기초 개념"
+   },
+   {
+    "concept": "도덕적 해이",
+    "match": "도덕적 해이",
+    "course": "l2_t01_1",
+    "level": "중급",
+    "category": "경제 기초 개념"
+   },
+   {
+    "concept": "신호 발송",
+    "match": "신호 발송",
+    "course": "l3_t01_3",
+    "level": "고급",
+    "category": "경제 기초 개념"
+   },
+   {
+    "concept": "선별",
+    "match": "선별",
+    "course": "l3_t01_3",
+    "level": "고급",
+    "category": "경제 기초 개념"
+   },
+   {
+    "concept": "주인-대리인 문제",
+    "match": "주인-대리인 문제",
+    "course": "l3_t17_1",
+    "level": "고급",
+    "category": "기업·산업·회계"
+   }
+  ]
+ },
+ {
+  "day": 8,
+  "title": "GDP와 국민소득",
+  "concepts": [
+   {
+    "concept": "거시경제학",
+    "match": "거시경제학",
+    "course": "l2_t01_3",
+    "level": "중급",
+    "category": "경제 기초 개념"
+   },
+   {
+    "concept": "고전학파",
+    "match": null,
+    "course": null,
+    "level": null,
+    "category": null
+   },
+   {
+    "concept": "세이의 법칙",
+    "match": "세이의 법칙",
+    "course": "l3_t04_2",
+    "level": "고급",
+    "category": "경기·성장·국민소득"
+   },
+   {
+    "concept": "케인스 경제학(유효수요)",
+    "match": "유효수요",
+    "course": "l2_t04_2",
+    "level": "중급",
+    "category": "경기·성장·국민소득"
+   },
+   {
+    "concept": "케인스 국민소득 결정이론",
+    "match": "케인스 국민소득 결정이론",
+    "course": "l3_t04_2",
+    "level": "고급",
+    "category": "경기·성장·국민소득"
+   },
+   {
+    "concept": "국내총생산(GDP)",
+    "match": "국내총생산(GDP)",
+    "course": "l1_t04_1",
+    "level": "기초",
+    "category": "경기·성장·국민소득"
+   },
+   {
+    "concept": "최종 생산물",
+    "match": "최종 생산물",
+    "course": "l2_t04_2",
+    "level": "중급",
+    "category": "경기·성장·국민소득"
+   },
+   {
+    "concept": "중간재",
+    "match": null,
+    "course": null,
+    "level": null,
+    "category": null
+   },
+   {
+    "concept": "부가가치",
+    "match": "부가가치",
+    "course": "l2_t04_1",
+    "level": "중급",
+    "category": "경기·성장·국민소득"
+   },
+   {
+    "concept": "3면 등가의 법칙",
+    "match": "3면 등가의 법칙",
+    "course": "l2_t04_2",
+    "level": "중급",
+    "category": "경기·성장·국민소득"
+   },
+   {
+    "concept": "총지출(C+I+G+NX)",
+    "match": "총지출",
+    "course": "l3_t04_2",
+    "level": "고급",
+    "category": "경기·성장·국민소득"
+   },
+   {
+    "concept": "이전지출",
+    "match": null,
+    "course": null,
+    "level": null,
+    "category": null
+   },
+   {
+    "concept": "재고투자",
+    "match": null,
+    "course": null,
+    "level": null,
+    "category": null
+   },
+   {
+    "concept": "명목 GDP",
+    "match": "명목국내총생산",
+    "course": "l2_t04_1",
+    "level": "중급",
+    "category": "경기·성장·국민소득"
+   },
+   {
+    "concept": "실질 GDP",
+    "match": "실질국내총생산",
+    "course": "l2_t04_2",
+    "level": "중급",
+    "category": "경기·성장·국민소득"
+   },
+   {
+    "concept": "GDP 디플레이터",
+    "match": "GDP디플레이터",
+    "course": "l2_t03_1",
+    "level": "중급",
+    "category": "물가·인플레이션"
+   },
+   {
+    "concept": "국민총소득(GNI)",
+    "match": "국민총소득(GNI)",
+    "course": "l1_t04_1",
+    "level": "기초",
+    "category": "경기·성장·국민소득"
+   },
+   {
+    "concept": "교역조건",
+    "match": null,
+    "course": null,
+    "level": null,
+    "category": null
+   },
+   {
+    "concept": "국외순수취요소소득",
+    "match": null,
+    "course": null,
+    "level": null,
+    "category": null
+   },
+   {
+    "concept": "경제성장률",
+    "match": "경제성장률",
+    "course": "l1_t04_1",
+    "level": "기초",
+    "category": "경기·성장·국민소득"
+   },
+   {
+    "concept": "잠재성장률",
+    "match": "잠재GDP성장률",
+    "course": "l2_t04_1",
+    "level": "중급",
+    "category": "경기·성장·국민소득"
+   },
+   {
+    "concept": "GDP갭",
+    "match": "GDP갭",
+    "course": "l2_t04_1",
+    "level": "중급",
+    "category": "경기·성장·국민소득"
+   },
+   {
+    "concept": "기저효과",
+    "match": "기저효과",
+    "course": "l2_t03_1",
+    "level": "중급",
+    "category": "물가·인플레이션"
+   },
+   {
+    "concept": "총요소생산성",
+    "match": "총요소생산성(TFP)",
+    "course": "l3_t04_2",
+    "level": "고급",
+    "category": "경기·성장·국민소득"
+   },
+   {
+    "concept": "항상소득가설",
+    "match": "항상소득가설",
+    "course": "l3_t01_3",
+    "level": "고급",
+    "category": "경제 기초 개념"
+   },
+   {
+    "concept": "생애주기가설",
+    "match": null,
+    "course": null,
+    "level": null,
+    "category": null
+   },
+   {
+    "concept": "맬서스 인구론",
+    "match": null,
+    "course": null,
+    "level": null,
+    "category": null
+   },
+   {
+    "concept": "경제후생지표(GDP의 후생 측정 한계)",
+    "match": "경제후생지표",
+    "course": "l3_t04_1",
+    "level": "고급",
+    "category": "경기·성장·국민소득"
+   }
+  ]
+ },
+ {
+  "day": 9,
+  "title": "총수요와 총공급",
+  "concepts": [
+   {
+    "concept": "AD-AS 모형",
+    "match": "AD-AS 모형",
+    "course": "l4_t04_2",
+    "level": "심화",
+    "category": "경기·성장·국민소득"
+   },
+   {
+    "concept": "총수요",
+    "match": "총수요",
+    "course": "l2_t04_2",
+    "level": "중급",
+    "category": "경기·성장·국민소득"
+   },
+   {
+    "concept": "실질잔고효과",
+    "match": "피구 효과",
+    "course": "l3_t06_2",
+    "level": "고급",
+    "category": "금리·통화정책·중앙은행"
+   },
+   {
+    "concept": "이자율효과",
+    "match": "이자율 효과",
+    "course": "l4_t04_2",
+    "level": "심화",
+    "category": "경기·성장·국민소득"
+   },
+   {
+    "concept": "경상수지 효과",
+    "match": "경상수지 효과",
+    "course": "l4_t04_2",
+    "level": "심화",
+    "category": "경기·성장·국민소득"
+   },
+   {
+    "concept": "총공급",
+    "match": "총공급",
+    "course": "l2_t04_2",
+    "level": "중급",
+    "category": "경기·성장·국민소득"
+   },
+   {
+    "concept": "단기 총공급곡선",
+    "match": null,
+    "course": null,
+    "level": null,
+    "category": null
+   },
+   {
+    "concept": "장기 총공급곡선",
+    "match": null,
+    "course": null,
+    "level": null,
+    "category": null
+   },
+   {
+    "concept": "잠재 GDP",
+    "match": null,
+    "course": null,
+    "level": null,
+    "category": null
+   },
+   {
+    "concept": "공급충격",
+    "match": null,
+    "course": null,
+    "level": null,
+    "category": null
+   },
+   {
+    "concept": "스태그플레이션",
+    "match": "스태그플레이션",
+    "course": "l2_t03_1",
+    "level": "중급",
+    "category": "물가·인플레이션"
+   },
+   {
+    "concept": "수요견인 인플레이션",
+    "match": "수요견인 인플레이션",
+    "course": "l2_t03_1",
+    "level": "중급",
+    "category": "물가·인플레이션"
+   },
+   {
+    "concept": "비용인상 인플레이션",
+    "match": "비용인상 인플레이션",
+    "course": "l2_t03_1",
+    "level": "중급",
+    "category": "물가·인플레이션"
+   },
+   {
+    "concept": "절약의 역설",
+    "match": "절약의 역설",
+    "course": "l2_t04_2",
+    "level": "중급",
+    "category": "경기·성장·국민소득"
+   }
+  ]
+ },
+ {
+  "day": 10,
+  "title": "환율",
+  "concepts": [
+   {
+    "concept": "환율",
+    "match": "환율",
+    "course": "l1_t10_1",
+    "level": "기초",
+    "category": "외환·환율"
+   },
+   {
+    "concept": "명목환율",
+    "match": "명목환율",
+    "course": "l2_t10_1",
+    "level": "중급",
+    "category": "외환·환율"
+   },
+   {
+    "concept": "원화 강세",
+    "match": "원화 강세",
+    "course": "l1_t10_1",
+    "level": "기초",
+    "category": "외환·환율"
+   },
+   {
+    "concept": "원화 약세",
+    "match": "원화 약세",
+    "course": "l1_t10_1",
+    "level": "기초",
+    "category": "외환·환율"
+   },
+   {
+    "concept": "평가절상",
+    "match": "평가절상",
+    "course": "l2_t10_1",
+    "level": "중급",
+    "category": "외환·환율"
+   },
+   {
+    "concept": "평가절하",
+    "match": "평가절하",
+    "course": "l2_t10_1",
+    "level": "중급",
+    "category": "외환·환율"
+   },
+   {
+    "concept": "외환시장",
+    "match": "외환시장",
+    "course": "l1_t10_1",
+    "level": "기초",
+    "category": "외환·환율"
+   },
+   {
+    "concept": "환차익",
+    "match": "환차익",
+    "course": "l1_t10_1",
+    "level": "기초",
+    "category": "외환·환율"
+   },
+   {
+    "concept": "환차손",
+    "match": "환차손",
+    "course": "l1_t10_1",
+    "level": "기초",
+    "category": "외환·환율"
+   },
+   {
+    "concept": "환리스크",
+    "match": "환리스크",
+    "course": "l2_t10_1",
+    "level": "중급",
+    "category": "외환·환율"
+   },
+   {
+    "concept": "환헤지",
+    "match": "환리스크 헤지",
+    "course": "l2_t10_1",
+    "level": "중급",
+    "category": "외환·환율"
+   },
+   {
+    "concept": "통화스와프",
+    "match": "통화스왑",
+    "course": "l2_t10_1",
+    "level": "중급",
+    "category": "외환·환율"
+   },
+   {
+    "concept": "J커브 효과",
+    "match": "J커브효과",
+    "course": "l3_t11_1",
+    "level": "고급",
+    "category": "국제수지·무역·통상"
+   },
+   {
+    "concept": "외환보유액",
+    "match": "외환보유액",
+    "course": "l1_t10_1",
+    "level": "기초",
+    "category": "외환·환율"
+   },
+   {
+    "concept": "국제수지",
+    "match": "국제수지(BOP)",
+    "course": "l2_t11_1",
+    "level": "중급",
+    "category": "국제수지·무역·통상"
+   },
+   {
+    "concept": "경상수지",
+    "match": "경상수지",
+    "course": "l1_t11_1",
+    "level": "기초",
+    "category": "국제수지·무역·통상"
+   },
+   {
+    "concept": "자본수지",
+    "match": "자본수지",
+    "course": "l3_t11_2",
+    "level": "고급",
+    "category": "국제수지·무역·통상"
+   },
+   {
+    "concept": "금융계정",
+    "match": "금융계정",
+    "course": "l3_t11_2",
+    "level": "고급",
+    "category": "국제수지·무역·통상"
+   },
+   {
+    "concept": "고정환율제도",
+    "match": "고정환율제도",
+    "course": "l2_t10_1",
+    "level": "중급",
+    "category": "외환·환율"
+   },
+   {
+    "concept": "변동환율제도",
+    "match": "자유변동환율제도",
+    "course": "l2_t10_1",
+    "level": "중급",
+    "category": "외환·환율"
+   },
+   {
+    "concept": "불가능한 삼위일체",
+    "match": "불가능한 삼위일체(트릴레마)",
+    "course": "l3_t10_1",
+    "level": "고급",
+    "category": "외환·환율"
+   },
+   {
+    "concept": "구두개입",
+    "match": null,
+    "course": null,
+    "level": null,
+    "category": null
+   },
+   {
+    "concept": "기축통화",
+    "match": "기축통화",
+    "course": "l2_t10_1",
+    "level": "중급",
+    "category": "외환·환율"
+   },
+   {
+    "concept": "안전자산",
+    "match": "안전자산",
+    "course": "l1_t09_1",
+    "level": "기초",
+    "category": "파생상품·펀드·투자"
+   },
+   {
+    "concept": "특별인출권(SDR)",
+    "match": "특별인출권(SDR)",
+    "course": "l3_t12_2",
+    "level": "고급",
+    "category": "국제기구·세계경제"
+   },
+   {
+    "concept": "페트로달러",
+    "match": null,
+    "course": null,
+    "level": null,
+    "category": null
+   },
+   {
+    "concept": "김치 프리미엄",
+    "match": "김치 프리미엄",
+    "course": "l1_t16_1",
+    "level": "기초",
+    "category": "핀테크·디지털·신산업"
+   },
+   {
+    "concept": "네덜란드병",
+    "match": "네덜란드병",
+    "course": "l2_t12_1",
+    "level": "중급",
+    "category": "국제기구·세계경제"
+   },
+   {
+    "concept": "외국인직접투자(FDI)",
+    "match": "직접투자",
+    "course": "l2_t11_1",
+    "level": "중급",
+    "category": "국제수지·무역·통상"
+   },
+   {
+    "concept": "공적개발원조(ODA)",
+    "match": "공적개발원조(ODA)",
+    "course": "l2_t12_1",
+    "level": "중급",
+    "category": "국제기구·세계경제"
+   },
+   {
+    "concept": "할당관세",
+    "match": "할당관세제도",
+    "course": "l3_t11_1",
+    "level": "고급",
+    "category": "국제수지·무역·통상"
+   },
+   {
+    "concept": "관세",
+    "match": "관세",
+    "course": "l1_t11_1",
+    "level": "기초",
+    "category": "국제수지·무역·통상"
+   },
+   {
+    "concept": "스테이블코인",
+    "match": "스테이블코인",
+    "course": "l2_t16_1",
+    "level": "중급",
+    "category": "핀테크·디지털·신산업"
+   }
+  ]
+ },
+ {
+  "day": 11,
+  "title": "화폐, 이자율과 경제정책",
+  "concepts": [
+   {
+    "concept": "재정정책",
+    "match": "재정정책",
+    "course": "l1_t13_1",
+    "level": "기초",
+    "category": "재정·조세·사회보장"
+   },
+   {
+    "concept": "통화정책",
+    "match": "통화정책",
+    "course": "l1_t06_1",
+    "level": "기초",
+    "category": "금리·통화정책·중앙은행"
+   },
+   {
+    "concept": "화폐의 기능",
+    "match": "화폐의 기능",
+    "course": "l1_t15_1",
+    "level": "기초",
+    "category": "지급결제·화폐"
+   },
+   {
+    "concept": "유동성",
+    "match": "유동성",
+    "course": "l2_t06_2",
+    "level": "중급",
+    "category": "금리·통화정책·중앙은행"
+   },
+   {
+    "concept": "협의통화(M1)",
+    "match": "협의통화(M1)",
+    "course": "l2_t06_2",
+    "level": "중급",
+    "category": "금리·통화정책·중앙은행"
+   },
+   {
+    "concept": "광의통화(M2)",
+    "match": "광의통화(M2)",
+    "course": "l2_t06_1",
+    "level": "중급",
+    "category": "금리·통화정책·중앙은행"
+   },
+   {
+    "concept": "통화지표(Lf·L)",
+    "match": "통화지표",
+    "course": "l3_t06_1",
+    "level": "고급",
+    "category": "금리·통화정책·중앙은행"
+   },
+   {
+    "concept": "화폐수요",
+    "match": "화폐수요",
+    "course": "l3_t06_2",
+    "level": "고급",
+    "category": "금리·통화정책·중앙은행"
+   },
+   {
+    "concept": "화폐공급곡선",
+    "match": "화폐공급곡선",
+    "course": "l3_t06_2",
+    "level": "고급",
+    "category": "금리·통화정책·중앙은행"
+   },
+   {
+    "concept": "화폐시장 균형",
+    "match": "화폐시장 균형",
+    "course": "l3_t06_2",
+    "level": "고급",
+    "category": "금리·통화정책·중앙은행"
+   },
+   {
+    "concept": "채권가격과 시장금리의 관계",
+    "match": null,
+    "course": null,
+    "level": null,
+    "category": null
+   },
+   {
+    "concept": "본원통화",
+    "match": "본원통화",
+    "course": "l3_t06_2",
+    "level": "고급",
+    "category": "금리·통화정책·중앙은행"
+   },
+   {
+    "concept": "지급준비제도",
+    "match": "지급준비제도",
+    "course": "l2_t06_1",
+    "level": "중급",
+    "category": "금리·통화정책·중앙은행"
+   },
+   {
+    "concept": "법정지급준비금",
+    "match": "법정지급준비금",
+    "course": "l3_t06_2",
+    "level": "고급",
+    "category": "금리·통화정책·중앙은행"
+   },
+   {
+    "concept": "초과지급준비금",
+    "match": "초과지급준비금",
+    "course": "l3_t06_2",
+    "level": "고급",
+    "category": "금리·통화정책·중앙은행"
+   },
+   {
+    "concept": "신용창조",
+    "match": "신용창조",
+    "course": "l2_t06_1",
+    "level": "중급",
+    "category": "금리·통화정책·중앙은행"
+   },
+   {
+    "concept": "예금승수",
+    "match": null,
+    "course": null,
+    "level": null,
+    "category": null
+   },
+   {
+    "concept": "통화승수",
+    "match": "통화승수",
+    "course": "l2_t06_2",
+    "level": "중급",
+    "category": "금리·통화정책·중앙은행"
+   },
+   {
+    "concept": "기준금리",
+    "match": "기준금리",
+    "course": "l1_t06_1",
+    "level": "기초",
+    "category": "금리·통화정책·중앙은행"
+   },
+   {
+    "concept": "공개시장운영",
+    "match": "공개시장운영",
+    "course": "l2_t06_1",
+    "level": "중급",
+    "category": "금리·통화정책·중앙은행"
+   },
+   {
+    "concept": "긴축정책",
+    "match": "긴축정책",
+    "course": "l2_t06_1",
+    "level": "중급",
+    "category": "금리·통화정책·중앙은행"
+   },
+   {
+    "concept": "양적완화",
+    "match": "양적완화정책",
+    "course": "l2_t06_1",
+    "level": "중급",
+    "category": "금리·통화정책·중앙은행"
+   },
+   {
+    "concept": "내부시차",
+    "match": "내부시차",
+    "course": "l3_t06_2",
+    "level": "고급",
+    "category": "금리·통화정책·중앙은행"
+   },
+   {
+    "concept": "외부시차",
+    "match": "외부시차",
+    "course": "l3_t06_2",
+    "level": "고급",
+    "category": "금리·통화정책·중앙은행"
+   },
+   {
+    "concept": "통화정책 파급경로",
+    "match": "통화정책 파급경로",
+    "course": "l3_t06_1",
+    "level": "고급",
+    "category": "금리·통화정책·중앙은행"
+   },
+   {
+    "concept": "승수효과",
+    "match": "승수효과",
+    "course": "l2_t13_1",
+    "level": "중급",
+    "category": "재정·조세·사회보장"
+   },
+   {
+    "concept": "구축효과",
+    "match": "구축효과",
+    "course": "l3_t13_1",
+    "level": "고급",
+    "category": "재정·조세·사회보장"
+   },
+   {
+    "concept": "유동성 함정",
+    "match": "유동성 함정",
+    "course": "l3_t06_1",
+    "level": "고급",
+    "category": "금리·통화정책·중앙은행"
+   },
+   {
+    "concept": "리카도 대등정리",
+    "match": "리카도 대등정리",
+    "course": "l4_t12_1",
+    "level": "심화",
+    "category": "국제기구·세계경제"
+   },
+   {
+    "concept": "페이고 원칙",
+    "match": null,
+    "course": null,
+    "level": null,
+    "category": null
+   },
+   {
+    "concept": "예비타당성조사",
+    "match": null,
+    "course": null,
+    "level": null,
+    "category": null
+   },
+   {
+    "concept": "비용편익분석",
+    "match": "비용편익분석",
+    "course": "l2_t13_1",
+    "level": "중급",
+    "category": "재정·조세·사회보장"
+   },
+   {
+    "concept": "금융통화위원회",
+    "match": "금융통화위원회",
+    "course": "l2_t06_1",
+    "level": "중급",
+    "category": "금리·통화정책·중앙은행"
+   },
+   {
+    "concept": "포워드 가이던스",
+    "match": "사전적 정책방향 제시 (Forward Guidance)",
+    "course": "l3_t06_1",
+    "level": "고급",
+    "category": "금리·통화정책·중앙은행"
+   },
+   {
+    "concept": "빅스텝",
+    "match": "빅스텝",
+    "course": "l1_t06_1",
+    "level": "기초",
+    "category": "금리·통화정책·중앙은행"
+   },
+   {
+    "concept": "베이비스텝",
+    "match": null,
+    "course": null,
+    "level": null,
+    "category": null
+   },
+   {
+    "concept": "대출우대금리(LPR)",
+    "match": "대출우대금리(LPR)",
+    "course": "l2_t06_2",
+    "level": "중급",
+    "category": "금리·통화정책·중앙은행"
+   },
+   {
+    "concept": "중앙은행 디지털화폐(CBDC)",
+    "match": "중앙은행 디지털화폐(CBDC)",
+    "course": "l2_t16_1",
+    "level": "중급",
+    "category": "핀테크·디지털·신산업"
+   }
+  ]
+ },
+ {
+  "day": 12,
+  "title": "물가, 실업, 경기와 국제경제",
+  "concepts": [
+   {
+    "concept": "물가지수",
+    "match": "물가지수",
+    "course": "l1_t03_1",
+    "level": "기초",
+    "category": "물가·인플레이션"
+   },
+   {
+    "concept": "소비자물가지수(CPI)",
+    "match": "소비자물가지수(CPI)",
+    "course": "l1_t03_1",
+    "level": "기초",
+    "category": "물가·인플레이션"
+   },
+   {
+    "concept": "생산자물가지수(PPI)",
+    "match": "생산자물가지수(PPI)",
+    "course": "l1_t03_1",
+    "level": "기초",
+    "category": "물가·인플레이션"
+   },
+   {
+    "concept": "근원물가",
+    "match": "근원인플레이션율",
+    "course": "l2_t03_1",
+    "level": "중급",
+    "category": "물가·인플레이션"
+   },
+   {
+    "concept": "GDP 디플레이터",
+    "match": "GDP디플레이터",
+    "course": "l2_t03_1",
+    "level": "중급",
+    "category": "물가·인플레이션"
+   },
+   {
+    "concept": "인플레이션",
+    "match": "인플레이션",
+    "course": "l1_t03_1",
+    "level": "기초",
+    "category": "물가·인플레이션"
+   },
+   {
+    "concept": "디플레이션",
+    "match": "디플레이션",
+    "course": "l1_t03_1",
+    "level": "기초",
+    "category": "물가·인플레이션"
+   },
+   {
+    "concept": "디스인플레이션",
+    "match": "디스인플레이션",
+    "course": "l2_t03_1",
+    "level": "중급",
+    "category": "물가·인플레이션"
+   },
+   {
+    "concept": "수요견인 인플레이션",
+    "match": "수요견인 인플레이션",
+    "course": "l2_t03_1",
+    "level": "중급",
+    "category": "물가·인플레이션"
+   },
+   {
+    "concept": "비용인상 인플레이션",
+    "match": "비용인상 인플레이션",
+    "course": "l2_t03_1",
+    "level": "중급",
+    "category": "물가·인플레이션"
+   },
+   {
+    "concept": "하이퍼인플레이션",
+    "match": "하이퍼인플레이션",
+    "course": "l1_t03_1",
+    "level": "기초",
+    "category": "물가·인플레이션"
+   },
+   {
+    "concept": "애그플레이션",
+    "match": "애그플레이션",
+    "course": "l2_t03_1",
+    "level": "중급",
+    "category": "물가·인플레이션"
+   },
+   {
+    "concept": "슈링크플레이션",
+    "match": "슈링크플레이션",
+    "course": "l1_t03_1",
+    "level": "기초",
+    "category": "물가·인플레이션"
+   },
+   {
+    "concept": "메뉴비용",
+    "match": "메뉴비용",
+    "course": "l2_t03_1",
+    "level": "중급",
+    "category": "물가·인플레이션"
+   },
+   {
+    "concept": "경제활동인구",
+    "match": "경제활동인구",
+    "course": "l1_t05_1",
+    "level": "기초",
+    "category": "고용·노동·분배"
+   },
+   {
+    "concept": "비경제활동인구",
+    "match": "비경제활동인구",
+    "course": "l1_t05_1",
+    "level": "기초",
+    "category": "고용·노동·분배"
+   },
+   {
+    "concept": "실망실업자",
+    "match": "실망실업자",
+    "course": "l2_t05_1",
+    "level": "중급",
+    "category": "고용·노동·분배"
+   },
+   {
+    "concept": "실업률",
+    "match": "실업률",
+    "course": "l1_t05_1",
+    "level": "기초",
+    "category": "고용·노동·분배"
+   },
+   {
+    "concept": "고용률",
+    "match": "고용률",
+    "course": "l1_t05_1",
+    "level": "기초",
+    "category": "고용·노동·분배"
+   },
+   {
+    "concept": "경제활동참가율",
+    "match": "경제활동참가율",
+    "course": "l1_t05_1",
+    "level": "기초",
+    "category": "고용·노동·분배"
+   },
+   {
+    "concept": "마찰적 실업",
+    "match": "마찰적 실업",
+    "course": "l2_t05_1",
+    "level": "중급",
+    "category": "고용·노동·분배"
+   },
+   {
+    "concept": "구조적 실업",
+    "match": "구조적 실업",
+    "course": "l2_t05_1",
+    "level": "중급",
+    "category": "고용·노동·분배"
+   },
+   {
+    "concept": "경기적 실업",
+    "match": "경기적 실업",
+    "course": "l2_t05_1",
+    "level": "중급",
+    "category": "고용·노동·분배"
+   },
+   {
+    "concept": "계절적 실업",
+    "match": null,
+    "course": null,
+    "level": null,
+    "category": null
+   },
+   {
+    "concept": "완전고용",
+    "match": "완전고용",
+    "course": "l2_t05_1",
+    "level": "중급",
+    "category": "고용·노동·분배"
+   },
+   {
+    "concept": "자연실업률",
+    "match": "자연실업률",
+    "course": "l3_t05_1",
+    "level": "고급",
+    "category": "고용·노동·분배"
+   },
+   {
+    "concept": "필립스곡선",
+    "match": "필립스곡선",
+    "course": "l3_t05_1",
+    "level": "고급",
+    "category": "고용·노동·분배"
+   },
+   {
+    "concept": "경제고통지수",
+    "match": "고통지수",
+    "course": "l2_t03_1",
+    "level": "중급",
+    "category": "물가·인플레이션"
+   },
+   {
+    "concept": "경기변동(회복·호황·후퇴·불황)",
+    "match": null,
+    "course": null,
+    "level": null,
+    "category": null
+   },
+   {
+    "concept": "경기종합지수",
+    "match": "경기종합지수",
+    "course": "l2_t04_1",
+    "level": "중급",
+    "category": "경기·성장·국민소득"
+   },
+   {
+    "concept": "기업경기실사지수(BSI)",
+    "match": "기업경기실사지수(BSI)",
+    "course": "l2_t04_1",
+    "level": "중급",
+    "category": "경기·성장·국민소득"
+   },
+   {
+    "concept": "소비자동향지수(CSI)",
+    "match": "소비자동향지수(CSI)",
+    "course": "l2_t02_1",
+    "level": "중급",
+    "category": "가계·소비·부동산"
+   },
+   {
+    "concept": "절대우위",
+    "match": "절대우위",
+    "course": "l2_t11_1",
+    "level": "중급",
+    "category": "국제수지·무역·통상"
+   },
+   {
+    "concept": "비교우위",
+    "match": "비교우위",
+    "course": "l1_t11_1",
+    "level": "기초",
+    "category": "국제수지·무역·통상"
+   },
+   {
+    "concept": "특화",
+    "match": "특화",
+    "course": "l1_t11_1",
+    "level": "기초",
+    "category": "국제수지·무역·통상"
+   },
+   {
+    "concept": "관세",
+    "match": "관세",
+    "course": "l1_t11_1",
+    "level": "기초",
+    "category": "국제수지·무역·통상"
+   }
+  ]
+ }
+]
