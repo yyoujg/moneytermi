@@ -1,6 +1,6 @@
 ## 2026-12-01 PR 준비 · 검토 필요 (PR #77) - 앱 화면 문구 반말 통일
 
-상태: 머지 전. 전체 77개 파일·2,089개 테스트(Supabase 환경변수 없이), `npx tsc -b`, eslint(오류 0, 기존 경고 1) 통과. deploymentId는 머지 후 기입.
+상태: 머지 전. 전체 79개 파일·2,403개 테스트(Supabase 환경변수 없이), `npx tsc -b`, eslint(오류 0, 기존 경고 1) 통과. deploymentId는 머지 후 기입.
 
 배경: 학습 콘텐츠(운영 DB `words` 등)는 2026-11-18 반말로 바꿨고(`supabase/content/casual-tone-20261118`), 11-19 이후 번들은 빌드 때 DB를 가져와 이미 반말이다. 앱 화면 문구는 해요체로 남아 라이브에서 말투가 섞여 있었다. PR #69는 main과 12개 파일이 충돌하고 `src/content/content.json`이 깨져 있어(204,768번째 글자부터 바이너리) main 기준으로 다시 적용했다.
 
@@ -8,7 +8,7 @@
 |---|---|---|
 | 화면 문구 | 안내·오류·빈 상태·퀴즈·복습·리그 규칙·광고·닉네임·로딩 문구를 반말로 | `src/pages/*`, `src/components/*`, `src/lib/learningText.ts` 등 |
 | 축하·공유 | PR #70·#72가 새로 만든 축하 화면·공유 문구는 main 것을 유지하고 남은 해요체만 반말로. PR #69의 `shareCopy.ts`와 OG 이미지 `cheeky-v1`은 PR #70의 공유 디자인으로 대체돼 넣지 않음 | `src/components/AchievementShareButton.tsx`, `src/lib/achievementImage.ts` |
-| 콘텐츠 번들 | `npm run content`로 운영 DB에서 다시 생성(단어 1,233개, 해요체 0). 배포 빌드가 하는 것과 같다 | `src/content/content.json`, `src/content/wordVisualSections.json` |
+| 콘텐츠 번들 | `npm run content`로 운영 DB에서 다시 생성(단어 1,538개, TESAT 반영분 포함). 배포 빌드가 하는 것과 같다 | `src/content/content.json`, `src/content/wordVisualSections.json` |
 | DB 기록 | 11-18 반말 전환 원문 백업·변환 스크립트·검증 결과. DB는 이미 적용됨, 이 PR로 DB를 바꾸지 않음 | `supabase/content/casual-tone-20261118/` |
 
 미해결: 토스 앱 실기기에서 문구 확인 필요. 이 PR을 머지하면 PR #69는 닫는다.
