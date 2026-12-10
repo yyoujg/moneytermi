@@ -1,3 +1,5 @@
+import { isGeneratedNickname } from './lib/nickname';
+
 // 프로필 생성 시 서버/클라가 넣는 기본 닉네임. 이 값이면 사용자가 아직 직접 정하지 않은 것으로 보고
 // 앱 진입 시 설정을 강제한다(App.tsx NicknameGate).
 export const DEFAULT_NICKNAME = '새친구';
@@ -5,7 +7,7 @@ export const DEFAULT_NICKNAME = '새친구';
 const LEGACY_DEFAULT_NICKNAMES = ['예비슈퍼개미'];
 export const isDefaultNickname = (n?: string | null) => {
   const v = n?.trim();
-  return !v || v === DEFAULT_NICKNAME || LEGACY_DEFAULT_NICKNAMES.includes(v);
+  return !v || v === DEFAULT_NICKNAME || LEGACY_DEFAULT_NICKNAMES.includes(v) || isGeneratedNickname(v);
 };
 
 // 코스 난이도: 데이터 값(기초·중급·고급·심화)은 그대로 두고 화면에 보이는 이름만 바꾼다
@@ -18,7 +20,7 @@ export type GrowthStage = {
   emoji: string;
 };
 
-// 리그 티어. 서버가 매주 지난주 주간 순위로 정한다(profiles.league_stage, supabase/content/league-weekly-promotion).
+// 리그 티어. 서버가 매주 지난주 등급별 주간 순위로 정한다(profiles.league_stage, supabase/content/league-per-stage).
 // 상위 3명 승급, 참여자 7명 이상인 주의 하위 3명 강등.
 export const LEAGUE_PROMOTE_TOP = 3;
 export const LEAGUE_DEMOTE_BOTTOM = 3;
