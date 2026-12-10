@@ -5,7 +5,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { LearningCompletionScreen } from './LearningCompletionScreen';
 import { LearningEmptyState } from './LearningEmptyState';
 
-vi.mock('../DailyAlarmPromptCard', () => ({ DailyAlarmPromptCard: () => <div>알림 안내</div> }));
 vi.mock('../StreakCelebration', () => ({ StreakCelebration: () => <div>출석 안내</div> }));
 Object.defineProperty(globalThis, 'IS_REACT_ACT_ENVIRONMENT', { value: true, configurable: true });
 let cleanup = () => {};
@@ -21,36 +20,43 @@ const mount = (element: ReactNode) => {
 };
 
 describe('학습 시작 전과 완료 후 안내', () => {
-  it('빈 화면은 캐릭터 없이 실제 안내와 버튼 동작을 유지한다', () => {
+  it('시작 전 안내에 요청한 캐릭터를 표시하고 버튼 동작을 유지한다', () => {
     const onAction = vi.fn();
-    const container = mount(<LearningEmptyState title="아직 풀 문제가 없어요" description="용어를 먼저 확인해요." actionLabel="시작하러 가기" onAction={onAction} />);
-    expect(container.querySelector('img')).toBeNull();
-    expect(container).toHaveTextContent('아직 풀 문제가 없어요');
+    const container = mount(<LearningEmptyState title="퀴즈 전에 용어부터 만나자" description="용어를 먼저 확인해요." actionLabel="용어 배우러 가기" onAction={onAction} character="quiz" />);
+    expect(container.querySelector('img')).toHaveAttribute('src', '/otter/poses/otter-quiz.svg');
+    expect(container.querySelector('img')).toHaveAttribute('aria-hidden', 'true');
+    expect(container.querySelector('[data-speech-bubble]')).toBeInTheDocument();
+    expect(container).toHaveTextContent('퀴즈 전에 용어부터 만나자');
     expect(container).toHaveTextContent('용어를 먼저 확인해요.');
     const button = container.querySelector('button')!;
-    expect(button).toHaveTextContent('시작하러 가기');
+    expect(button).toHaveTextContent('용어 배우러 가기');
     act(() => button.click());
     expect(onAction).toHaveBeenCalledOnce();
   });
 
-  it('화면 안 버튼 배치를 유지한다', () => {
-    const container = mount(<LearningEmptyState title="확인해 주세요" description="잠시 후 다시 시도해요." actionLabel="다시 시도" onAction={() => {}} actionPlacement="inline" />);
-    expect(container.querySelector('button')?.parentElement).toContainElement(container.querySelector('h2'));
+  it('캐릭터가 없는 안내도 동일한 하단 버튼을 사용한다', () => {
+    const container = mount(<LearningEmptyState title="확인해 주세요" description="잠시 후 다시 시도해요." actionLabel="다시 시도" onAction={() => {}} />);
+    expect(container.querySelector('img')).toBeNull();
+    expect(container.querySelector('[data-speech-bubble]')).toBeNull();
+    expect(container.querySelector('footer')).toContainElement(container.querySelector('button'));
+    expect(container.querySelector('footer')).not.toContainElement(container.querySelector('h2'));
   });
 
   it.each(['bottom', 'inline'] as const)('완료 화면 %s 배치에서도 결과와 동작은 유지하고 보상을 약속하지 않는다', actionPlacement => {
     const onAction = vi.fn();
-    const container = mount(<LearningCompletionScreen title="확인 완료!" subtitle="3문제 완료" actionLabel="주제로 돌아가기" onAction={onAction} actionPlacement={actionPlacement}><div>획득 포인트 +0P · 첫 시도 정답률 67%</div></LearningCompletionScreen>);
-    expect(container).toHaveTextContent('확인 완료!');
+    const container = mount(<LearningCompletionScreen title="퀴즈 한 판 끝!" subtitle="3문제 완료" actionLabel="주제로 돌아가기" onAction={onAction} actionPlacement={actionPlacement}><div>획득 포인트 +0P · 첫 시도 정답률 67%</div></LearningCompletionScreen>);
+    expect(container).toHaveTextContent('퀴즈 한 판 끝!');
     expect(container).toHaveTextContent('3문제 완료');
     expect(container).toHaveTextContent('획득 포인트 +0P · 첫 시도 정답률 67%');
     expect(container).not.toHaveTextContent('수달');
     // 완료 화면 그림은 장식용 기쁨 수달 하나뿐이다
     expect(container.querySelectorAll('img')).toHaveLength(1);
-    expect(container.querySelector('img')).toHaveAttribute('src', '/otter/v5/otter-cheer.svg');
+    expect(container.querySelector('img')).toHaveAttribute('src', '/otter/poses/otter-complete.svg');
     expect(container.querySelector('img')).toHaveAttribute('aria-hidden', 'true');
     expect(container).not.toHaveTextContent('포인트를 받았어요');
-    expect(container).toHaveTextContent('알림 안내');
+    expect(container.querySelector('.learning-completion-character source')).toHaveAttribute('srcset', '/celebration/otter-reward.webp');
+    expect(container.querySelector('.learning-completion-character source')).toHaveAttribute('media', '(prefers-reduced-motion: no-preference)');
+    expect(container).not.toHaveTextContent('꾸준함? 내일도 보여줄까?');
     expect(container).toHaveTextContent('출석 안내');
     const button = container.querySelector('button')!;
     expect(button).toHaveTextContent('주제로 돌아가기');

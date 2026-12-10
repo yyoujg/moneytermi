@@ -1,19 +1,7 @@
-import { Spacing } from '@toss/tds-mobile';
-import { LeagueRules } from '../components/LeagueRules';
+import { Navigate } from 'react-router-dom';
 
-// 딥링크(/league/rules)용. 리그 화면 안에서는 같은 내용을 바텀시트로 띄운다.
 const LeagueRulesScreen = () => (
-  <div className="app-soft-screen flex flex-col h-full">
-    <div className="app-soft-header pt-4 px-5 pb-4">
-      <h2 className="type-page-title">리그 안내</h2>
-    </div>
-    <div className="flex-1 overflow-y-auto [&::-webkit-scrollbar]:hidden">
-      <div className="px-5">
-        <LeagueRules />
-      </div>
-      <Spacing size={40} />
-    </div>
-  </div>
+  <Navigate to="/league" replace state={{ showLeagueRules: true }} />
 );
 
 export default LeagueRulesScreen;

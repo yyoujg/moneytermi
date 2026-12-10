@@ -4,12 +4,10 @@ import type { Word } from '../types';
 import { buildCustomQuizItem, lessonChecks } from '../lib/quiz';
 import { feedbackCorrect, feedbackWrong } from '../lib/feedback';
 import { logClick } from '../lib/analytics';
-import { Card } from '../components/ui/Card';
-import { ActionButton } from '../components/ui/ActionButton';
 import { LessonCheckFeedback } from '../components/learning/LessonCheckFeedback';
-import { LessonCheckSummary, type LessonCheckRoundResult } from '../components/learning/LessonCheckSummary';
+import { LessonCheckSummary } from '../components/learning/LessonCheckSummary';
+import { LearningEmptyState } from '../components/learning/LearningEmptyState';
 import { keepShortUnitsTogether } from '../lib/formatText';
-import { shuffle } from '../lib/random';
 
 const LessonCheckScreen = () => {
   const navigate = useNavigate();
@@ -17,10 +15,11 @@ const LessonCheckScreen = () => {
   const state = location.state as { words?: Word[]; backPath?: string; courseId?: string; nodeId?: string } | null;
   const backPath = state?.backPath ?? '/course';
   const [questions, setQuestions] = useState(() => lessonChecks(state?.words ?? []).map(({ word, quiz }) => ({ ...buildCustomQuizItem(quiz), wordId: word.id })));
-  const [attempt, setAttempt] = useState(1);
-  const [roundResults, setRoundResults] = useState<LessonCheckRoundResult[]>([]);
+  const [initialTotal] = useState(questions.length);
+  const [firstCorrect, setFirstCorrect] = useState(0);
+  const answerLock = useRef(false);
   const startedRef = useRef(false);
-  const advancedQuestionRef = useRef<string | null>(null);
+  const advancedQuestionRef = useRef<number | null>(null);
   useEffect(() => {
     if (startedRef.current || questions.length === 0) return;
     startedRef.current = true;
@@ -28,71 +27,71 @@ const LessonCheckScreen = () => {
   }, [questions.length, state?.courseId, state?.nodeId]);
   const [index, setIndex] = useState(0);
   const [selected, setSelected] = useState<number | null>(null);
-  const [mistakes, setMistakes] = useState<typeof questions>([]);
   const question = questions[index];
+  const attempt = questions.slice(0, index).filter(item => item.wordId === question?.wordId).length + 1;
+  const completesNode = Boolean(state?.nodeId);
 
   if (questions.length === 0) {
     const hasLesson = Boolean(state?.words?.length);
     return (
-      <div className="lesson-check-screen app-soft-screen flex h-full flex-col items-center justify-center gap-4 px-5 text-center">
-        <h1 className="mt-1 text-xl font-bold text-[var(--color-ink)]">{hasLesson ? '이번 레슨에는 이해 확인 문제가 없어요' : '자주 마주치는 용어부터 시작해요'}</h1>
-        <p className="text-sm text-[var(--color-ink-2)] break-keep">{hasLesson ? '다음 학습을 선택할 수 있어요.' : '용어를 하나 익히면 이해 확인 문제를 풀 수 있어요.'}</p>
-        <ActionButton fullWidth onClick={() => navigate(backPath, { replace: true })} className="mt-3">
-          {hasLesson ? '다음 학습 선택하기' : '학습 시작하기'}
-        </ActionButton>
-      </div>
+      <LearningEmptyState
+        title={hasLesson ? '이번 레슨? 용어부터 접수!' : '용어 하나쯤, 가볍게 접수하자'}
+        description={hasLesson ? '다음 학습도 내 차례지.' : '용어 하나 배우면 상황 문제도 열려. 실력 좀 보여줄까?'}
+        actionLabel={hasLesson ? '다음 학습 선택하기' : '학습 시작하기'}
+        onAction={() => navigate(backPath, { replace: true })}
+        character="lesson"
+      />
     );
   }
 
   if (!question) {
     return (
       <LessonCheckSummary
-        results={roundResults}
-        reviewCount={mistakes.length}
-        onRetry={() => { setQuestions(mistakes.map(item => ({ ...item, options: shuffle(item.options) }))); setMistakes([]); setIndex(0); setSelected(null); setAttempt(value => value + 1); }}
+        correct={firstCorrect}
+        total={initialTotal}
         onBack={() => navigate(backPath, { replace: true, state: { openFocus: true } })}
       />
     );
   }
 
   const goNext = () => {
-    const questionKey = `${attempt}:${index}`;
+    const questionKey = index;
     if (advancedQuestionRef.current === questionKey) return;
     advancedQuestionRef.current = questionKey;
     if (index === questions.length - 1) {
-      setRoundResults(previous => [...previous, { correct: questions.length - mistakes.length, total: questions.length }]);
-      logClick('lesson_check_complete', { course_id: state?.courseId, node_id: state?.nodeId, total: questions.length, correct: questions.length - mistakes.length, attempt });
+      logClick('lesson_check_complete', { course_id: state?.courseId, node_id: state?.nodeId, total: initialTotal, correct: firstCorrect, attempts: questions.length, attempt });
+      if (!completesNode) {
+        navigate(backPath, { replace: true, state: { openFocus: true } });
+        return;
+      }
     }
+    answerLock.current = false;
     setIndex(index + 1);
     setSelected(null);
   };
 
   if (selected !== null) {
-    return <LessonCheckFeedback question={question} selected={selected} number={index + 1} total={questions.length} onNext={goNext} />;
+    return <LessonCheckFeedback question={question} selected={selected} number={index + 1} total={questions.length} nextLabel={!completesNode && index === questions.length - 1 ? '계속하기' : undefined} onNext={goNext} />;
   }
 
   return (
-    <div className="lesson-check-screen app-soft-screen flex h-full flex-col">
-      <div className="app-soft-header px-5 pb-4 pt-4">
-        <div className="flex items-center gap-3">
-          <div role="progressbar" aria-label="이해 확인 진행률" aria-valuemin={0} aria-valuemax={questions.length} aria-valuenow={index} className="h-2 flex-1 overflow-hidden rounded-full bg-[var(--color-button-secondary)]">
-            <div className="h-full rounded-full bg-[var(--color-progress)]" style={{ width: (index / questions.length * 100) + '%' }} />
-          </div>
-          <p className="text-xs tabular-nums text-[var(--color-ink-3)]">{index + 1}/{questions.length}</p>
+    <div className="lesson-check-screen lesson-question-screen app-soft-screen">
+      <header className="lesson-feedback-header">
+        <div className="lesson-feedback-header-row"><span>이해 확인</span><span>{index + 1}/{questions.length}</span></div>
+        <div role="progressbar" aria-label="이해 확인 진행률" aria-valuemin={0} aria-valuemax={questions.length} aria-valuenow={index} className="lesson-feedback-progress">
+          <span style={{ width: `${index / questions.length * 100}%` }} />
         </div>
-      </div>
-      <div className="flex-1 min-h-0 overflow-y-auto px-5 py-5 [&::-webkit-scrollbar]:hidden">
-        <h1 className="mb-4! text-xs text-[var(--color-ink-3)]">{attempt === 1 ? '상황을 읽고 골라보세요' : '틀린 문제 다시 풀기'}</h1>
-        {/* 문제는 카드 밖 왼쪽 아래 수달이 말하는 말풍선 */}
-        <div className="mb-8 flex items-start gap-2">
-          <img src="/otter/v5/otter-explain.svg" alt="" aria-hidden="true" height={112} className="quiz-question-otter h-[112px] w-auto shrink-0 self-end" data-otter="explain" />
-          <Card pad="sm" className="quiz-bubble min-w-0 flex-1">
-            <h2 className="quiz-prompt-main text-lg font-bold text-[var(--color-ink)] leading-relaxed break-keep">
-              {keepShortUnitsTogether(question.promptMain)}
-            </h2>
-          </Card>
+      </header>
+      <main className="lesson-question-content">
+        <div className="lesson-question-intro">
+          <h1>{index < initialTotal ? '이 상황, 내가 좀 아는데?' : '틀린 문제 다시 풀기'}</h1>
+          <img src="/otter/poses/otter-quiz.svg" alt="" aria-hidden="true" height={64} data-otter="quiz" />
         </div>
-        <div className="flex flex-col gap-3">
+        <section className="lesson-feedback-situation" aria-labelledby="lesson-question-prompt">
+          <p className="lesson-feedback-label">이번 상황</p>
+          <h2 id="lesson-question-prompt" className="lesson-feedback-question">{keepShortUnitsTogether(question.promptMain)}</h2>
+        </section>
+        <div className="lesson-question-options" role="group" aria-label="답 고르기">
           {question.options.map((option, optionIndex) => (
             <button
               key={optionIndex}
@@ -100,22 +99,26 @@ const LessonCheckScreen = () => {
               data-own-sfx
               aria-label={option.label}
               onClick={() => {
+                if (answerLock.current) return;
+                answerLock.current = true;
                 setSelected(optionIndex);
                 logClick('lesson_check_answer', { course_id: state?.courseId, node_id: state?.nodeId, word_id: question.wordId, correct: option.isCorrect, attempt });
-                if (option.isCorrect) feedbackCorrect();
-                else { feedbackWrong(); setMistakes(prev => [...prev, question]); }
+                if (option.isCorrect) {
+                  feedbackCorrect();
+                  if (index < initialTotal) setFirstCorrect(value => value + 1);
+                } else {
+                  feedbackWrong();
+                  if (!questions.slice(index + 1).some(item => item.wordId === question.wordId)) setQuestions(previous => [...previous, question]);
+                }
               }}
-              className="quiz-option w-full flex items-center gap-3 min-h-[64px] border border-transparent bg-[var(--color-surface)] active:opacity-80 px-4 py-4 text-left text-base font-semibold leading-relaxed text-[var(--color-brand-text)] break-keep"
-              style={{ borderRadius: 'var(--shape-button)' }}
+              className="lesson-question-option"
             >
-              {optionIndex < 4
-                ? <img src={`/icons/num/num-${optionIndex + 1}.svg`} alt="" aria-hidden="true" width={28} height={28} className="shrink-0" data-num-icon />
-                : <span aria-hidden="true" className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[var(--color-line-strong)] bg-[var(--color-card)] text-xs font-semibold text-[var(--color-ink-3)]">{optionIndex + 1}</span>}
+              <span aria-hidden="true" className="lesson-question-option-number">{optionIndex + 1}</span>
               <span data-lesson-check-label className="min-w-0 flex-1">{keepShortUnitsTogether(option.label)}</span>
             </button>
           ))}
         </div>
-      </div>
+      </main>
     </div>
   );
 };
