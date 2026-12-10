@@ -5,8 +5,6 @@ import { ChevronLeft, ChevronRight } from '../components/ui/ControlIcons';
 import { showModal } from '../components/AlertModal';
 import type { Word } from '../types';
 import { useAppContext } from '../context/AppContext';
-import { topicOfWord } from '../lib/topicImages';
-import { TopicThumb } from '../components/TopicThumb';
 import { logClick } from '../lib/analytics';
 import { openExternalUrl } from '../lib/external';
 import { claimPromotion } from '../lib/promotion';
@@ -95,9 +93,6 @@ const WordCard = ({
   detailContent?: React.ReactNode;
   section?: 'definition' | 'example' | 'references';
 }) => {
-  // 기사 원문 사진은 언론사 저작물이라 쓰지 않고, 용어가 속한 주제의 Unsplash 사진을 둔다
-  const { courses } = useAppContext();
-  const newsTopic = topicOfWord(word.id, courses);
   const visuals = section === 'references' ? [] : (word.visuals ?? []).filter(visual => visual.type !== 'text');
   if (section === 'definition' || section === 'example') return (
     <div className="word-study-dialogue px-5">
@@ -139,7 +134,6 @@ const WordCard = ({
           onClick={() => { logClick('news_link_click', { word: word.word }); openExternalUrl(item.link); }}
           className="flex items-start gap-3 py-3 border-b border-[var(--color-line)] last:border-0 active:opacity-60 text-left"
         >
-          {newsTopic && <TopicThumb category={newsTopic} />}
           <div className="min-w-0 flex-1">
             <p className="type-item-title break-keep line-clamp-2">
               <Highlight text={stripHtml(item.title)} keyword={keyword} />
