@@ -12,7 +12,8 @@ import type { CustomQuiz } from '../lib/quiz';
 
 vi.mock('../lib/feedback', () => ({ feedbackCorrect: vi.fn(), feedbackWrong: vi.fn() }));
 vi.mock('../lib/analytics', () => ({ logClick: vi.fn() }));
-vi.mock('../context/AppContext', () => ({ useAppContext: () => ({ energy: 10, energyMax: 10, openShop: vi.fn() }) }));
+const energyCtx = vi.hoisted(() => ({ energy: 10, energyMax: 10, openShop: vi.fn(), spendEnergy: vi.fn(async () => true), earnEnergy: vi.fn() }));
+vi.mock('../context/AppContext', () => ({ useAppContext: () => energyCtx }));
 Object.defineProperty(globalThis, 'IS_REACT_ACT_ENVIRONMENT', { value: true, configurable: true });
 
 const word = (id: number, visuals?: Word['visuals']): Word => ({
@@ -76,6 +77,35 @@ describe('레슨 이해 확인', () => {
     expect(logClick).toHaveBeenCalledWith('lesson_check_complete', { course_id: 'example-course', node_id: 'example-node', total: 1, correct: 1, attempt: 2 });
     click('코스에서 이어 하기');
     expect(container.textContent).toContain('코스 화면');
+  });
+
+  it('오답에는 에너지를 쓰지 않고, 결과를 넘길 때 1을 쓴다', () => {
+    const { container, click } = mount({ pathname: '/lesson-check', state: { words: [word(1, [check])] } });
+    click('내린다');
+    expect(energyCtx.spendEnergy).not.toHaveBeenCalled();
+    click('결과 보기');
+    click('틀린 문제 다시 풀기');
+    click('내린다');
+    expect(energyCtx.spendEnergy).not.toHaveBeenCalled();
+    click('결과 보기');
+    click('코스로 돌아가기');
+    expect(energyCtx.spendEnergy).toHaveBeenCalledTimes(1);
+    expect(energyCtx.spendEnergy).toHaveBeenCalledWith(1, 'lesson_check_complete');
+    expect(container.textContent).toContain('코스 화면');
+  });
+
+  it('3문제를 연속으로 맞히면 에너지를 1 채우고, 틀리면 연속 기록이 끊긴다', () => {
+    const { click } = mount({ pathname: '/lesson-check', state: { words: [1, 2, 3, 4].map(id => word(id, [check])) } });
+    const answer = (label: string, last = false) => { click(label); click(last ? '결과 보기' : '다음 문제'); };
+    answer('오른다');
+    answer('내린다');
+    answer('오른다');
+    answer('오른다', true);
+    expect(energyCtx.earnEnergy).not.toHaveBeenCalled();
+    click('틀린 문제 다시 풀기');
+    click('오른다');
+    expect(energyCtx.earnEnergy).toHaveBeenCalledTimes(1);
+    expect(energyCtx.earnEnergy).toHaveBeenCalledWith(1, 'lesson_check_streak');
   });
 
   it.each([0, 1, 2, 173, 220])('신규 문항 %i의 정답과 해설을 표시하고 완료한다', index => {

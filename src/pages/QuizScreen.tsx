@@ -16,6 +16,7 @@ import { shouldScheduleRetry } from '../lib/review';
 import { takeShuffled } from '../lib/random';
 import { LearningCompletionScreen } from '../components/learning/LearningCompletionScreen';
 import { EnergyAdPrompt } from '../components/learning/EnergyAdPrompt';
+import { ENERGY_ACTION_COST, ENERGY_STREAK_TARGET } from '../constants';
 import { LearningEmptyState } from '../components/learning/LearningEmptyState';
 import { QuizProgressHeader } from '../components/learning/QuizProgressHeader';
 import { praiseForAnswer } from '../lib/praise';
@@ -37,7 +38,7 @@ const quizShareMessage = (modeLabel: string, total: number, accuracy: number, ma
 const QuizScreen = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const { xp, allWords, knownWords, courses, submitQuizAnswer, recordReview, refreshWallet } = useAppContext();
+  const { xp, allWords, knownWords, courses, submitQuizAnswer, recordReview, refreshWallet, spendEnergy, earnEnergy } = useAppContext();
   const { user } = useAuth();
 
   // 단어 id → 코스 카테고리 (오답 보기를 같은 주제로 뽑기 위함)
@@ -98,6 +99,7 @@ const QuizScreen = () => {
   const [correctCount, setCorrectCount] = useState(0);
   const [firstCorrect, setFirstCorrect] = useState(0);
   const [shake, setShake] = useState(false);
+  const streakRef = useRef(0);   // 이 세션의 연속 정답 수. ENERGY_STREAK_TARGET마다 에너지 +1
   const { soundOn, vibrationOn } = useSettings();
   const reviewRecordedIds = useRef<Set<number>>(new Set());
   const completedRef = useRef(false);
@@ -165,9 +167,12 @@ const QuizScreen = () => {
         title={completionTitle}
         subtitle={`${baseQueue.length}문제 중 ${firstCorrect}문제를 한 번에 맞혔어!`}
         actionLabel={navState?.nextRoute?.label ?? (backPath.startsWith('/course') ? '주제로 돌아가기' : '퀘스트로')}
-        onAction={() => navState?.nextRoute
-          ? navigate(navState.nextRoute.pathname, { replace: true, state: navState.nextRoute.state })
-          : navigate(backPath, { replace: true, state: { openFocus: true } })}
+        onAction={() => {
+          // 결과 화면을 넘어갈 때 1을 쓴다. 레슨 앞 워밍업은 레슨의 일부라 레슨 끝에서 한 번만 쓴다
+          if (mode !== 'lesson_warmup') void spendEnergy(ENERGY_ACTION_COST, 'quiz_complete');
+          if (navState?.nextRoute) navigate(navState.nextRoute.pathname, { replace: true, state: navState.nextRoute.state });
+          else navigate(backPath, { replace: true, state: { openFocus: true } });
+        }}
       >
         {/* 끝 화면은 한 문장(위)과 보상 한 줄만. 정답률·연속 기록은 문장과 겹쳐 뺐다 */}
         <section className="quiz-result-stats anim-fade-up" role="group" aria-label="퀴즈 결과 요약" style={{ '--i': 2 } as React.CSSProperties}>
@@ -226,8 +231,11 @@ const QuizScreen = () => {
       if (res.correct) {
         feedbackCorrect(soundOn, vibrationOn, res.combo);
         setCorrectCount(value => value + 1);
+        streakRef.current += 1;
+        if (streakRef.current % ENERGY_STREAK_TARGET === 0) earnEnergy(1, 'quiz_streak');
       } else {
         feedbackWrong();
+        streakRef.current = 0;
         setShake(true);
         setTimeout(() => { if (mountedRef.current) setShake(false); }, 500);
         if (shouldScheduleRetry(quizQueue, currentQuizIndex, attempt.wordId)) setRetryQueue(queue => [...queue, currentWord]);

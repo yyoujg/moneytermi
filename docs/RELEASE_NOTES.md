@@ -63,9 +63,9 @@
 | 검증 | `pg_proc`에서 함수·search_path·anon 실행 권한, 테이블 존재·RLS 확인. 앱 REST로 읽기 전용 GET 호출 시 404(함수 없음)에서 400 `profile not found`로 바뀜 | |
 | 미해결 | 앱이 꺼져 있어도 RPC를 직접 부르면 프로필당 최대 100P를 받을 수 있다(토스 지급 여부를 확인하지 않음). 프로모션을 켜려면 시크릿 등록과 `deploy.yml` 빌드 env 추가가 필요하다 | |
 
-## 2026-11-27 PR 준비 - 학습 완료 화면 광고 충전 버튼, 에너지 하루 한 번 풀충전
+## 2026-11-27 PR #74 준비 - 학습 완료 화면 광고 충전 버튼, 에너지 레슨 완료 소모·연속 정답 적립·하루 한 번 풀충전
 
-상태: 머지 전. 전체 77개 파일·2,087개 테스트(Supabase 환경변수 없이), 타입 검사, 바꾼 파일 코드 규칙 검사 통과. DB 변경 없음. deploymentId는 머지 후 기입.
+상태: 머지 전. 전체 77개 파일·2,089개 테스트 모두 통과(Supabase 환경변수 없이), 타입 검사, 바꾼 파일 코드 규칙 검사 통과. DB 변경 없음. deploymentId는 머지 후 기입.
 
 배경: 최근 14일 인앱 광고 요청 2건·노출 0건. 광고는 에너지 시트를 열 때만 불러오는데, 1시간에 1칸 회복이라 에너지가 바닥나는 사용자가 없었다(콘솔 `energy_blocked` 0건, `energy_spend` 34건).
 
@@ -73,7 +73,8 @@
 |------|------|------|
 | 광고 충전 버튼 | 퀴즈 완료·레슨 확인 완료 화면에 "광고 보고 에너지 +5". 에너지가 덜 찼고 광고가 켜져 있을 때만 보이고, 누르면 기존 에너지 시트를 연다(`energy_ad_prompt_click`) | `src/components/learning/EnergyAdPrompt.tsx`, `src/pages/QuizScreen.tsx`, `src/components/learning/LessonCheckSummary.tsx` |
 | 에너지 회복 | 1시간에 1칸 → 매일 한국 시간 자정에 25칸 풀충전. `ENERGY_REGEN_MS` 삭제 | `src/lib/energy.ts`, `src/constants.ts` |
-| 에너지 시트 문구 | "N시간 N분 후 가득", "매일 자정에 가득 충전돼" | `src/components/EnergyShopContent.tsx` |
+| 에너지 소모·적립 | 노드 시작 때 1 → 학습(노드)을 마치고 결과 화면을 넘길 때 1. 레슨 앞 워밍업 퀴즈는 레슨의 일부라 따로 쓰지 않는다. 오답·틀린 문제 다시 풀기는 무료. 퀴즈·레슨 확인에서 3문제 연속 정답마다 +1(`ENERGY_STREAK_TARGET`, 이벤트 `energy_earn`). 노드 시작은 무료이고 에너지 0이면 열지 않는다 | `src/pages/CourseScreen.tsx`, `src/pages/QuizScreen.tsx`, `src/pages/LessonCheckScreen.tsx`, `src/context/AppContext.tsx`(`earnEnergy`) |
+| 에너지 시트 문구 | "N시간 N분 후 가득", "학습을 마칠 때 1씩 써. 문제를 3개 연속으로 맞히면 1 채워지고, 틀린 문제 다시 풀기는 무료야. 매일 자정에 가득 충전돼." | `src/components/EnergyShopContent.tsx` |
 
 미해결: 토스 앱 실기기에서 완료 화면 버튼·광고 표시 확인 필요. 배포 후 콘솔 인앱 광고 요청 수와 `energy_ad_prompt_click`, `energy_blocked` 추이 확인.
 
@@ -81,6 +82,8 @@
 
 ```
 - 학습을 마치면 광고를 보고 에너지를 바로 충전할 수 있어요.
+- 에너지는 학습을 마칠 때 조금씩 쓰고, 문제를 연속으로 맞히면 다시 채워져요.
+- 틀린 문제를 다시 풀 때는 에너지를 쓰지 않아요.
 - 에너지가 매일 자정에 가득 채워져요.
 ```
 
