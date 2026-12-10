@@ -1,0 +1,32 @@
+.achievement-scene { isolation: isolate; }
+.learning-completion-screen.achievement-scene { position: relative; }
+.achievement-scene::before,
+.achievement-scene::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: var(--color-card); mask: url('/celebration/clouds.svg') 0 60% / 720px 180px repeat-x; opacity: 0.72; }
+.achievement-scene::after { background: var(--result-shape); mask-size: 560px 140px; mask-position: 160px 74%; opacity: 0.8; }
+.achievement-scene .celebration-art { margin-top: clamp(var(--space-8), 12dvh, 112px); }
+.achievement-scene .celebration-art::before { content: none; }
+.achievement-scene .celebration-art:has(> picture) { width: min(280px, 100%); height: auto; aspect-ratio: 8 / 9; margin-top: clamp(var(--space-4), 7dvh, 64px); }
+.achievement-scene .celebration-art > picture,
+.achievement-scene .celebration-art > picture > img { width: 100%; height: 100%; }
+.achievement-scene .celebration-art > picture > .stage-glyph { width: 100% !important; height: 100% !important; }
+.achievement-scene .learning-completion-character { display: grid; place-items: center; }
+.learning-completion-character > img { width: 100%; height: 100%; object-fit: contain; }
+.achievement-scene[data-result-theme='quiz'] .learning-completion-character { width: min(280px, 100%); height: auto; aspect-ratio: 8 / 9; margin-top: clamp(var(--space-4), 7dvh, 56px); }
+:is(.word-lesson-complete-screen, .lesson-complete-screen, .review-complete-screen) .character-dialogue[data-layout='stacked'] { --dialogue-character-size: 176px; }
+@media (prefers-reduced-motion: no-preference) {
+  .achievement-scene::before { animation: achievement-cloud-near 12s linear infinite; }
+  .achievement-scene::after { animation: achievement-cloud-far 18s linear infinite; }
+  .achievement-scene .celebration-art > picture,
+  .achievement-scene .learning-completion-character { animation: achievement-float 4s ease-in-out infinite; }
+}
+@keyframes achievement-cloud-near { to { mask-position: 720px 60%; } }
+@keyframes achievement-cloud-far { to { mask-position: -400px 74%; } }
+@keyframes achievement-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-16px); } }
+@media (max-height: 620px) {
+  .achievement-scene .celebration-art { margin-top: var(--space-3); }
+  .achievement-scene .celebration-art:has(> picture) { width: min(184px, 100%); margin-top: var(--space-4); }
+  .achievement-scene .celebration-art:has(> picture) ~ .celebration-description { margin-bottom: var(--space-3); }
+  .achievement-scene .celebration-art:has(> picture) ~ .celebration-actions { margin-top: var(--space-3); }
+  .achievement-scene[data-result-theme='quiz'] .learning-completion-character { width: min(184px, 100%); height: auto; margin-top: var(--space-2); }
+  :is(.word-lesson-complete-screen, .lesson-complete-screen, .review-complete-screen) .character-dialogue[data-layout='stacked'] { --dialogue-character-size: 144px; }
+}
