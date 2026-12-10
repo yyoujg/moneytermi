@@ -1,5 +1,4 @@
-// 배지는 수달과 같은 낙서 그림체 일러스트(public/badges/v3, docs/character/badges/trace_badges.py로 벡터화).
-// 획득은 수달 3색, 미획득은 회색 잠김본. 40px 이하는 선을 굵게 한 단순화본을 쓴다(캐릭터 바이블 규칙).
+// 목표마다 다른 입체 배지. 미획득은 회색, 40px 이하는 작은 그림을 쓴다.
 const STAT: Record<string, string> = { w: 'words', s: 'streak', x: 'xp' };
 const FILE: Record<string, string> = {
   w1: 'word1', w10: 'word10', w50: 'word50', w100: 'word100', w200: 'word200', w500: 'word500', w1000: 'word1000',

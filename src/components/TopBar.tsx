@@ -27,7 +27,7 @@ export const TopBar = () => {
   const [rewardedAdPending, setRewardedAdPending] = useState(false);
   // 학습 중에는 각 화면의 레슨명과 진행 단계에 집중한다. 에너지 시트는 계속 마운트한다.
   const pathname = useLocation().pathname;
-  const hideBar = ['/', '/course', '/course/topics', '/home', '/league', '/league/rules', '/my', '/my/badges', '/welcome', '/word-card', '/quiz', '/lesson-check', '/lesson-intro', '/review'].includes(pathname);
+  const hideBar = ['/', '/course', '/course/topics', '/home', '/league', '/league/rules', '/my', '/my/badges', '/welcome', '/word-card', '/quiz', '/lesson-check', '/lesson-intro', '/review', '/daily-alarm'].includes(pathname);
   const compactBar = pathname === '/course';
   const [tipPos, setTipPos] = useState({ left: 16, tail: 0 });   // 말풍선 위치: 아이콘 아래 가운데, 화면 밖으로 안 나가게 16px 안쪽에서 멈춘다
 
@@ -86,9 +86,9 @@ export const TopBar = () => {
 
   const startRewardedAd = (onReward: (amount: number, unit: string) => void) => {
     if (rewardedAdLockRef.current || rewardedAdPending) return false;
-    if (!isRewardedAdEnabled()) { showModal('지금은 광고를 볼 수 없어요', 'error'); return false; }
+    if (!isRewardedAdEnabled()) { showModal('지금은 광고를 볼 수 없어', 'error'); return false; }
     if (!rewardedAdReady) {
-      showModal('광고를 준비 중이에요. 잠시 후 다시 시도해 주세요', 'error');
+      showModal('광고를 준비 중이야. 잠시 후 다시 눌러줘', 'error');
       prepareRewardedAd();
       return false;
     }
@@ -107,7 +107,7 @@ export const TopBar = () => {
         if (result === 'dismissed') closeShop();
         rewardedAdLockRef.current = false;
         setRewardedAdPending(false);
-        if (result !== 'dismissed') showModal('광고를 열지 못했어요. 잠시 후 다시 시도해 주세요', 'error');
+        if (result !== 'dismissed') showModal('광고를 열지 못했어. 잠시 후 다시 눌러줘', 'error');
         prepareRewardedAd();
       },
     });
@@ -115,7 +115,7 @@ export const TopBar = () => {
       rewardedAdLockRef.current = false;
       setRewardedAdPending(false);
       setRewardedAdReady(false);
-      showModal('광고를 준비 중이에요. 잠시 후 다시 시도해 주세요', 'error');
+      showModal('광고를 준비 중이야. 잠시 후 다시 눌러줘', 'error');
       prepareRewardedAd();
       return false;
     }
@@ -123,7 +123,7 @@ export const TopBar = () => {
   };
 
   const handleEnergyAd = () => {
-    if (energy >= energyMax) { showModal('에너지가 이미 가득 찼어요'); return; }
+    if (energy >= energyMax) { showModal('에너지? 이미 가득 찼어'); return; }
     if (!startRewardedAd(() => {
       claimEnergyAd().then(credited => {
         if (credited) { feedbackClaim(); showModal(`에너지 +${credited}`); }
@@ -159,9 +159,9 @@ export const TopBar = () => {
               {tip === 'streak' ? `연속 학습 ${streak}일` : tip === 'xp' ? `경험치(XP) ${xp.toLocaleString()}` : `익힌 용어 ${knownWords.length}개`}
             </p>
             <p className="relative mt-1 text-2xs text-[var(--color-tooltip-ink)] leading-relaxed break-keep">
-              {tip === 'streak' ? '오늘까지 하루도 빠지지 않고 학습한 날 수예요. 하루라도 쉬면 처음부터 다시 세요.'
-                : tip === 'xp' ? '학습과 퀴즈로 쌓여요. 리그 순위와 성장 단계는 XP로 정해져요.'
-                : '학습을 마친 용어 수예요. 같은 용어를 다시 배워도 늘지 않아요.'}
+              {tip === 'streak' ? '오늘까지 하루도 빠지지 않고 학습한 날 수야. 하루라도 쉬면 처음부터 다시 세. 꾸준함도 실력이지.'
+                : tip === 'xp' ? '학습과 퀴즈로 쌓여. 리그 순위와 성장 단계도 XP로 정해지지. 내 기록이 내 실력이야.'
+                : '학습을 마친 용어 수야. 같은 용어를 다시 배워도 늘지 않아. 하나씩 제대로 접수하자.'}
             </p>
           </div>
         )}

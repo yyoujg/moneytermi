@@ -4,16 +4,15 @@ import { useSafeAreaInsets } from '../hooks/useSafeAreaInsets';
 import { useAppContext } from '../context/AppContext';
 import { Storage } from '../lib/storage';
 import { weekStart } from '../lib/league';
-import { House, ClipboardText, Trophy, User, type Icon } from '@phosphor-icons/react';
 
 // 코스(패스)가 메인. /home은 경로를 그대로 두고 라벨만 퀘스트로 바꾼다 —
 // 딥링크 allowlist와 푸시 랜딩이 /home을 쓰고 있어 경로를 바꾸면 같이 깨진다.
 const NAV_ITEMS = [
-  { path: '/course', icon: House, label: '홈' },
-  { path: '/home', icon: ClipboardText, label: '퀘스트' },
-  { path: '/league', icon: Trophy, label: '리그' },
-  { path: '/my', icon: User, label: '마이' },
-] satisfies { path: string; icon: Icon; label: string }[];
+  { path: '/course', icon: 'home', label: '홈' },
+  { path: '/home', icon: 'quest', label: '퀘스트' },
+  { path: '/league', icon: 'league', label: '리그' },
+  { path: '/my', icon: 'my', label: '마이' },
+] satisfies { path: string; icon: string; label: string }[];
 
 const SEEN_LEAGUE_WEEK_KEY = 'moneytermi_nav_seen_league_week_v1';
 
@@ -25,7 +24,7 @@ const NavBar = () => {
   const { hydrated, missions, xp } = useAppContext();
   const [seenLeagueWeek, setSeenLeagueWeek] = useState<string | null>(null);
 
-  const HIDDEN_PATHS = ['/quiz', '/lesson-check', '/lesson-intro', '/word-card', '/review', '/league/rules', '/welcome'];
+  const HIDDEN_PATHS = ['/quiz', '/lesson-check', '/lesson-intro', '/word-card', '/review', '/league/rules', '/welcome', '/daily-alarm'];
   const hidden = HIDDEN_PATHS.some(p => pathname.startsWith(p));
   const currentLeagueWeek = String(weekStart());
   const hasQuestUpdate = hydrated && Object.values(missions).some(m => !m.isRewarded && m.current >= m.target);
@@ -82,24 +81,21 @@ const NavBar = () => {
         {NAV_ITEMS.map((item) => {
           const isActive = pathname === item.path || pathname.startsWith(`${item.path}/`);
           const hasNew = newByPath[item.path] ?? false;
-          // 활성 탭은 진한 세이지(primary-strong) 채움 아이콘과 메뉴명, 나머지는 연한 회색 선형이다.
           const colorClass = isActive ? 'text-[var(--color-accent-foreground)]' : 'text-[var(--color-icon-inactive)]';
-          const TabIcon = item.icon;
           return (
             <button
               key={item.path}
               onClick={() => navigate(item.path)}
               aria-label={hasNew ? `${item.label}, 새 내용 있음` : item.label}
               aria-current={isActive ? 'page' : undefined}
-              className="flex flex-1 flex-col items-center justify-center gap-1 pt-2 pb-2"
+              className="flex flex-1 items-center justify-center pt-2 pb-2"
             >
               <div className={`relative w-12 h-8 flex items-center justify-center ${colorClass}`}>
-                <TabIcon weight={isActive ? 'fill' : 'regular'} size={24} color="currentColor" aria-hidden="true" focusable="false" data-nav-icon={item.label} />
+                <img src={`/icons/nav/${item.icon}${isActive ? '' : '-inactive'}.svg`} width={28} height={28} alt="" aria-hidden="true" data-nav-icon={item.label} />
                 {hasNew && (
                   <span aria-hidden="true" className="absolute right-2 top-0.5 h-1.5 w-1.5 rounded-full bg-[var(--accent-brand)]" />
                 )}
               </div>
-              <span className={`text-xs leading-none ${isActive ? 'font-bold' : 'font-medium'} ${colorClass}`}>{item.label}</span>
             </button>
           );
         })}

@@ -14,8 +14,8 @@ const BadgesScreen = () => {
   return (
     <div className="my-page-screen flex flex-col h-full pb-nav overflow-y-auto [&::-webkit-scrollbar]:hidden">
       <div className="pt-4 px-5">
-        <h2 className="type-page-title">배지</h2>
-        <p className="type-supporting mt-1!">획득 {earned} / {badges.length}</p>
+        <h2 className="sr-only">배지</h2>
+        <p className="type-supporting">획득 {earned} / {badges.length}</p>
       </div>
       <div className="my-page-sections px-5">
         {BADGE_GROUPS.map(group => (

@@ -62,7 +62,7 @@ const mount = async (entry = '/course') => {
 };
 
 const navButton = (container: HTMLElement, label: string) =>
-  [...container.querySelectorAll('button')].find(el => el.textContent?.includes(label)) as HTMLButtonElement | undefined;
+  [...container.querySelectorAll('button')].find(el => el.getAttribute('aria-label')?.startsWith(label)) as HTMLButtonElement | undefined;
 
 beforeEach(() => {
   state.storage.clear();
@@ -74,16 +74,21 @@ beforeEach(() => {
 });
 
 describe('NavBar new badges', () => {
-  it.each(['/course', '/course/topics', '/home', '/league', '/my'])('%s에서 진한 세이지 채움 아이콘과 메뉴명·현재 페이지로 선택을 구분한다', async path => {
+  it.each(['/course', '/course/topics', '/home', '/league', '/my'])('%s에서 메뉴명 없이 아이콘으로 선택을 구분한다', async path => {
     const container = await mount(path);
     const active = container.querySelector('button[aria-current="page"]');
     expect(active).toBeInTheDocument();
-    expect(active?.querySelector('img')).toBeNull();
-    expect(active?.querySelector('svg[data-nav-icon]')?.parentElement).toHaveClass('text-[var(--color-accent-foreground)]');
-    expect(active?.querySelector(':scope > span')).toHaveClass('text-[var(--color-accent-foreground)]');
+    expect(active?.querySelector('img[data-nav-icon]')).toHaveAttribute('alt', '');
+    expect(active?.querySelector('img[data-nav-icon]')).toHaveAttribute('aria-hidden', 'true');
+    expect(active?.querySelector('img[data-nav-icon]')?.getAttribute('src')).not.toContain('-inactive');
+    expect(active?.querySelector('img[data-nav-icon]')?.parentElement).toHaveClass('text-[var(--color-accent-foreground)]');
+    for (const label of ['홈', '퀘스트', '리그', '마이']) {
+      expect(navButton(container, label)).toHaveAccessibleName(label);
+      expect(navButton(container, label)?.textContent).toBe('');
+    }
     for (const inactive of container.querySelectorAll('button:not([aria-current])')) {
-      expect(inactive.querySelector('svg[data-nav-icon]')?.parentElement).toHaveClass('text-[var(--color-icon-inactive)]');
-      expect(inactive.querySelector(':scope > span')).toHaveClass('text-[var(--color-icon-inactive)]');
+      expect(inactive.querySelector('img[data-nav-icon]')?.getAttribute('src')).toContain('-inactive.svg');
+      expect(inactive.querySelector('img[data-nav-icon]')?.parentElement).toHaveClass('text-[var(--color-icon-inactive)]');
     }
   });
 

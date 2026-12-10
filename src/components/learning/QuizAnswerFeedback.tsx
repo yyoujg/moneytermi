@@ -6,7 +6,7 @@ export const QuizAnswerFeedback = ({ correct, title, answerLabel, word, meaning,
   pending, submissionMessage, combo, nextLabel, onNext }: {
   correct: boolean; title: string; answerLabel: string; word: string; meaning: string;
   explanation?: string; example?: string; pending: boolean; submissionMessage: string | null;
-  combo: number; nextLabel: string; onNext: () => void;
+  combo: number; nextLabel?: string; onNext?: () => void;
 }) => {
   const hypothetical = /^\s*학습용 가정\s*:/.test(example ?? '');
   const exampleText = example?.replace(/^\s*학습용 가정\s*:\s*/, '').trim();
@@ -25,7 +25,7 @@ export const QuizAnswerFeedback = ({ correct, title, answerLabel, word, meaning,
         {exampleText && <details className="quiz-answer-example" onToggle={event => { if (event.currentTarget.open) event.currentTarget.scrollIntoView?.({ block: 'nearest' }); }}><summary>예시로 다시 보기{hypothetical && <span>학습용 가정</span>}</summary><p>{keepShortUnitsTogether(exampleText)}</p></details>}
         {submissionMessage && <p className="quiz-answer-network" role="alert">{submissionMessage}</p>}
       </div>
-      <ActionButton fullWidth onClick={onNext} disabled={pending} aria-busy={pending}>{pending ? '답안 확인 중...' : nextLabel}</ActionButton>
+      {onNext && <ActionButton fullWidth onClick={onNext} disabled={pending} aria-busy={pending}>{pending ? '답안 확인 중...' : nextLabel}</ActionButton>}
     </aside>
   );
 };

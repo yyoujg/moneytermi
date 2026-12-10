@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Flame } from '../ui/OtterIcons';
+import './PracticeScreen.css';
 
 export const QuizProgressHeader = ({
   label,
