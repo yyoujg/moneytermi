@@ -112,13 +112,15 @@ const playFile = (name: Sfx): boolean => {
 type BgmState = {
   master: GainNode;
   timers: number[];
-  voices: Set<OscillatorNode>;
+  voices: Set<OscillatorNode | AudioBufferSourceNode>;
   interval: number;
 };
 let bgmState: BgmState | null = null;
 let bgmStarting = false;
 let bgmPhraseIndex = 0;
 let bgmVisibilityBound = false;
+let celebrationBgmActive = false;
+let celebrationMusic: Promise<AudioBuffer | null> | null = null;
 
 // 음이름 → Hz
 const N = { C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880, B5: 987.77, C6: 1046.5, E6: 1318.5, G6: 1568 };
@@ -176,7 +178,7 @@ const unbindBgmVisibility = () => {
 };
 
 export function startBgm() {
-  if (!bgmPrefs.enabled || bgmState || bgmStarting) return;
+  if (!bgmPrefs.enabled || bgmState || bgmStarting || document.visibilityState === 'hidden') return;
   const c = audio();
   if (!c) return;
   if (c.state === 'suspended') {
@@ -192,12 +194,27 @@ export function startBgm() {
   if (c.state !== 'running') return;
   try {
     const master = c.createGain();
-    master.gain.setValueAtTime(BGM_MASTER_GAIN, c.currentTime);
+    master.gain.setValueAtTime(celebrationBgmActive ? 0.2 : BGM_MASTER_GAIN, c.currentTime);
     master.connect(c.destination);
     const state: BgmState = { master, timers: [], voices: new Set(), interval: 0 };
     bgmState = state;
-    scheduleBgmPhrase(c, state);
-    state.interval = window.setInterval(() => scheduleBgmPhrase(c, state), BGM_LOOP_MS);
+    if (celebrationBgmActive) {
+      celebrationMusic ??= fetch(`${import.meta.env.BASE_URL}celebration/celebration-bgm.mp3`)
+        .then(async response => response.ok ? c.decodeAudioData(await response.arrayBuffer()) : null)
+        .catch(() => null);
+      void celebrationMusic.then(buffer => {
+        if (!buffer || bgmState !== state) return;
+        const source = c.createBufferSource();
+        source.buffer = buffer;
+        source.loop = true;
+        source.connect(master);
+        state.voices.add(source);
+        source.start();
+      }).catch(() => {});
+    } else {
+      scheduleBgmPhrase(c, state);
+      state.interval = window.setInterval(() => scheduleBgmPhrase(c, state), BGM_LOOP_MS);
+    }
     bindBgmVisibility();
     if (import.meta.env.DEV) (window as unknown as { __bgmStarted?: boolean }).__bgmStarted = true;
   } catch {
@@ -223,6 +240,17 @@ export function setBgmEnabled(enabled: boolean) {
   else stopBgm();
 }
 
+export function startCelebrationBgm() {
+  celebrationBgmActive = true;
+  stopBgm();
+  startBgm();
+  return () => {
+    celebrationBgmActive = false;
+    stopBgm();
+    startBgm();
+  };
+}
+
 export const __resetFeedbackForTest = () => {
   stopBgm();
   unbindBgmVisibility();
@@ -235,6 +263,8 @@ export const __resetFeedbackForTest = () => {
   bgmPrefs.enabled = true;
   bgmStarting = false;
   bgmPhraseIndex = 0;
+  celebrationBgmActive = false;
+  celebrationMusic = null;
 };
 
 // ── 이벤트별 조합 ──────────────────────────────────────────────────
