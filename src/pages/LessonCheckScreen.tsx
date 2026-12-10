@@ -9,6 +9,8 @@ import { LessonCheckFeedback } from '../components/learning/LessonCheckFeedback'
 import { LessonCheckSummary, type LessonCheckRoundResult } from '../components/learning/LessonCheckSummary';
 import { keepShortUnitsTogether } from '../lib/formatText';
 import { shuffle } from '../lib/random';
+import { scenarioFor } from '../lib/scenario';
+import { ScenarioQuiz } from '../components/learning/ScenarioQuiz';
 
 const LessonCheckScreen = () => {
   const navigate = useNavigate();
@@ -29,6 +31,32 @@ const LessonCheckScreen = () => {
   const [selected, setSelected] = useState<number | null>(null);
   const [mistakes, setMistakes] = useState<typeof questions>([]);
   const question = questions[index];
+  // 연속 상황 문제가 있는 레슨은 4지선다 대신 그 문제로 확인한다
+  const scenario = scenarioFor(state?.nodeId);
+  const [scenarioResult, setScenarioResult] = useState<LessonCheckRoundResult | null>(null);
+
+  if (scenario) {
+    if (!scenarioResult) {
+      return (
+        <ScenarioQuiz
+          scenario={scenario}
+          onAnswer={(word, correct, tries) => logClick('scenario_answer', { course_id: state?.courseId, node_id: state?.nodeId, word, correct, attempt: tries })}
+          onDone={(correct, total) => {
+            logClick('lesson_check_complete', { course_id: state?.courseId, node_id: state?.nodeId, total, correct, attempt: 1, mode: 'scenario' });
+            setScenarioResult({ correct, total });
+          }}
+        />
+      );
+    }
+    return (
+      <LessonCheckSummary
+        results={[scenarioResult]}
+        reviewCount={0}
+        onRetry={() => {}}
+        onBack={() => navigate(backPath, { replace: true, state: { openFocus: true } })}
+      />
+    );
+  }
 
   if (questions.length === 0) {
     const hasLesson = Boolean(state?.words?.length);

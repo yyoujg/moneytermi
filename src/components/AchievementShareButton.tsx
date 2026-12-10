@@ -50,7 +50,7 @@ const AchievementShareDialog = ({ card, message, onClose }: { card: AchievementC
     let cancelled = false;
     createAchievementImage(card).then(result => {
       if (!cancelled) setImage(result);
-    }).catch(() => { if (!cancelled) setError('이미지를 만들지 못했어요. 다시 시도해 주세요.'); });
+    }).catch(() => { if (!cancelled) setError('이미지를 만들지 못했어. 다시 시도해 줘.'); });
     return () => { cancelled = true; };
   }, [card, attempt]);
   // 저장·공유 중 하나만 돌게 막는다
@@ -58,13 +58,13 @@ const AchievementShareDialog = ({ card, message, onClose }: { card: AchievementC
     if (!image || sharing.current) return;
     sharing.current = true;
     setBusy(true); setError(''); setStatus('');
-    try { await task(); } catch { setError('처리하지 못했어요. 다시 시도해 주세요.'); }
+    try { await task(); } catch { setError('처리하지 못했어. 다시 시도해 줘.'); }
     finally { sharing.current = false; setBusy(false); }
   };
   const save = () => run(async () => {
     const result = await saveAchievementImage(image!);
-    if (result === 'unsupported') { setError('이 토스 앱 버전에서는 이미지를 저장할 수 없어요. 토스 앱을 업데이트해 주세요.'); return; }
-    setStatus(result === 'saved' ? '이미지를 저장했어요.' : '이미지를 다운로드했어요.');
+    if (result === 'unsupported') { setError('이 토스 앱 버전에서는 이미지를 저장할 수 없어. 토스 앱을 업데이트해 줘.'); return; }
+    setStatus(result === 'saved' ? '이미지를 저장했어.' : '이미지를 다운로드했어.');
     logClick('achievement_image_save', { kind: card.kind, method: result });
   });
   const share = () => run(async () => {
@@ -78,7 +78,7 @@ const AchievementShareDialog = ({ card, message, onClose }: { card: AchievementC
     onClick={event => { event.stopPropagation(); if (event.target === event.currentTarget) onClose(); }}>
     <div className="achievement-share-shell">
       <header className="achievement-share-header">
-        <div><h2 id={titleId}>기록 공유하기</h2><p>오늘의 성취를 한 장에 담았어요</p></div>
+        <div><h2 id={titleId}>기록 공유하기</h2><p>오늘의 성취를 한 장에 담았어</p></div>
         <button type="button" className="achievement-share-close" aria-label="공유 미리보기 닫기" onClick={onClose}><X size={22} /></button>
       </header>
       <div className="achievement-share-preview" aria-busy={!image && !error}>

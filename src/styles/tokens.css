@@ -92,6 +92,7 @@
   --font-size-reading: 16px;
   --font-size-result-title: var(--font-size-title-2);
   --font-size-stat: var(--font-size-title-2);
+  --font-weight-light: 300;  /* 입력칸 안내 글자 전용 */
   --font-weight-regular: 400;
   --font-weight-semibold: 600;
   --font-weight-bold: 700;
@@ -133,6 +134,7 @@
   --color-ink-2: var(--gray-720);
   --color-ink-3: var(--gray-600);
   --color-ink-4: var(--color-ink-3);
+  --color-placeholder: var(--gray-400);  /* 입력칸 안내 글자(답·숫자). 입력한 글자보다 확실히 연하게 */
   --color-line: var(--gray-150);
   --color-line-strong: var(--gray-450);
 

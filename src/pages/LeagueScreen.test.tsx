@@ -88,7 +88,7 @@ describe('리그 화면 순위', () => {
     const container = await mount();
     expect(container.querySelector('.league-time-left')).toHaveTextContent(/^(D-\d+|\d+시간 남음)$/);
     expect(container.querySelector('[aria-labelledby="league-my-rank"]')).toBeNull();
-    expect(container).not.toHaveTextContent('리그로 올라가요');
+    expect(container).not.toHaveTextContent('리그로 올라가');
   });
 
   it.each([

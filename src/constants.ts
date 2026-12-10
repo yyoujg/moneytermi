@@ -11,7 +11,8 @@ export const isDefaultNickname = (n?: string | null) => {
 };
 
 // 코스 난이도: 데이터 값(기초·중급·고급·심화)은 그대로 두고 화면에 보이는 이름만 바꾼다
-export const LEVEL_LABELS: Record<string, string> = { 기초: '입문', 중급: '기본', 고급: '응용', 심화: '전문' };
+// TESAT: 교재 일차 순서로 묶은 코스(level='TESAT', 분야 = 'N일차 제목'). 용어는 일반 코스와 겹쳐 연결된다
+export const LEVEL_LABELS: Record<string, string> = { 기초: '입문', 중급: '기본', 고급: '응용', 심화: '전문', TESAT: 'TESAT' };
 export const levelLabel = (level: string) => LEVEL_LABELS[level] ?? level;
 
 export type GrowthStage = {

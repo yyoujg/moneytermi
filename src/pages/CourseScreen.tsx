@@ -24,7 +24,7 @@ const STEP_BUDDIES = [
   '/league/v3/league-01-empty.svg', '/league/v3/league-03-saver.svg', '/league/v3/league-05-routine.svg', '/league/v3/league-08-holder.svg',
   '/league/v3/league-09-rich.svg', '/league/v3/league-10-master.svg',
 ];
-const LEVEL_TABS = ['전체', '기초', '중급', '고급', '심화'];
+const LEVEL_TABS = ['전체', '기초', '중급', '고급', '심화', 'TESAT'];
 
 // 노드를 누르면 브랜드색 원이 화면 가득 퍼지고 로고를 보여준 뒤 다음 화면으로 넘어간다.
 // 오버레이를 body에 붙여 화면 전환 뒤에도 남게 한다. 동작 줄이기·WAAPI 미지원이면 바로 넘어간다.
@@ -81,13 +81,13 @@ const nodeCopy = (node: PathNode) => {
   if (node.type === 'quiz') {
     return {
       kind: '용어 퀴즈',
-      title: '배운 용어, 퀴즈로 체크',
+      title: '배웠다며? 퀴즈로 확인하자.',
     };
   }
   const finalReview = node.id.endsWith('-r');
   return {
     kind: finalReview ? '누적 복습' : '중간 복습',
-    title: finalReview ? '배운 용어 한 번에 복습' : '배운 용어 한 번 더',
+    title: finalReview ? '아직 기억하지? 한 번에 확인.' : '잊기 전에 한 번 더. 내가 다 봐.',
   };
 };
 
@@ -110,10 +110,10 @@ const CourseScreen = () => {
     return () => { cancelled = true; };
   }, [profileId]);
 
-  // 필수 단계(학습·퀴즈)는 전체 학습 순서(기초의 모든 주제 → 중급 …, courses의 sort_order)대로만 연다.
-  // 안 끝낸 첫 단계 하나만 열고 그 뒤의 미완료 단계는 다른 주제·다음 난이도까지 모두 잠근다. 복습은 선택이라 잠그지 않는다
+  // 주제(난이도 x 분야)는 자유롭게 고른다. 주제 안의 필수 단계(학습·퀴즈)만 순서대로: 주제마다 안 끝낸 첫 단계 하나를 열고
+  // 그 주제의 뒤 단계는 잠근다. 복습은 선택이라 잠그지 않는다 (2026-11-27 전체 순서 잠금 해제)
   const sections = useMemo(() => {
-    let opened = false;
+    const opened = new Set<string>();
     const path = buildPath(courses, knownIds);
     // 퀴즈 완료는 기기에만 남아 재설치·기기 변경 때 사라진다. 같은 코스에서 그 뒤 학습을 서버 기록으로 이미 끝냈다면 앞 퀴즈도 끝낸 것으로 본다
     // (다른 코스까지 보면 다른 주제에서 익힌 단어 때문에 아직 안 푼 퀴즈가 건너뛰어진다)
@@ -122,12 +122,13 @@ const CourseScreen = () => {
       return sec.nodes.slice(0, Math.max(0, lastServerDone)).map(node => node.id);
     }));
     return path.map(sec => {
+      const track = `${sec.course.level}|${sec.course.category}`;
       return { ...sec, nodes: sec.nodes.map(node => {
         if (node.type === 'review') return node;
         if (node.state === 'available' && !doneNodes.has(node.id) && passedIds.has(node.id)) return { ...node, state: 'done' as const };
         const done = node.state === 'done' || (doneNodes.has(node.id) && node.state === 'available');
         if (done) return node;
-        if (!opened) { opened = true; return node; }
+        if (!opened.has(track)) { opened.add(track); return node; }
         return { ...node, state: 'locked' as const };
       }) };
     });
@@ -339,8 +340,8 @@ const CourseScreen = () => {
 
   if (contentStatus === 'error' || (contentStatus === 'ready' && courses.length === 0)) return (
     <div className="app-soft-screen flex h-full flex-col items-center justify-center gap-3 px-5 text-center">
-      <h1 className="text-lg font-bold text-[var(--color-ink)]">학습 내용을 불러오지 못했어요</h1>
-      <p className="text-sm text-[var(--color-ink-2)]">연결을 확인하고 다시 시도해 주세요.</p>
+      <h1 className="text-lg font-bold text-[var(--color-ink)]">학습 내용을 불러오지 못했어</h1>
+      <p className="text-sm text-[var(--color-ink-2)]">연결을 확인하고 다시 시도해 줘.</p>
       <ActionButton fullWidth onClick={retryContent} className="mt-3">다시 시도</ActionButton>
     </div>
   );
@@ -349,7 +350,7 @@ const CourseScreen = () => {
   if (contentStatus === 'loading') return (
     // 뼈대는 지금 주제 화면 모양(에너지 칩, 주제·코스 카드, 지그재그 노드)을 그대로 따른다
     <div className="course-screen course-topic-screen flex h-full flex-col overflow-hidden" role="status" aria-live="polite">
-      <span className="sr-only">학습 내용을 불러오는 중이에요</span>
+      <span className="sr-only">학습 내용을 불러오는 중이야</span>
       <div aria-hidden="true" className="flex justify-end px-5 py-2">
         <div className="h-11 w-24 rounded-full bg-[var(--color-card)] animate-pulse" />
       </div>
