@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { Check } from './ui/OtterIcons';
-import { StreakIcon } from './StatIcons';
 import { useAppContext } from '../context/AppContext';
 import { logClick } from '../lib/analytics';
 import { toDateStr } from '../lib/date';
@@ -12,7 +11,7 @@ import { CelebrationScreen } from './CelebrationScreen';
 import { streakShareCard } from '../lib/achievementImage';
 
 // 학습을 끝낸 뒤 하루 1회 뜨는 연속 출석 축하 모달.
-// 완료 화면에서 표시 조건을 자체 판정한다.
+// DailyAlarmPromptCard와 같은 자기완결 패턴 — 완료 화면에 그냥 놓으면 알아서 판단한다.
 const KEY = 'streak_celebrated_date';
 
 export const StreakCelebration = () => {
@@ -39,16 +38,19 @@ export const StreakCelebration = () => {
 
   const streak = calcStreak(attendanceDates);
   const week = weekDays(attendanceDates);
+  // 마일스톤(7·14·30·50·100일)이면 부제를 마일스톤 라벨로 바꾸고 색종이를 더한다
   const milestone = streakMilestone(streak);
 
   return (
     <CelebrationScreen
       label="연속 출석"
-      title={`${streak}일 연속. 이게 나야.`}
-      subtitle={milestone ?? '출석? 오늘도 내가 왔지.'}
-      art={<StreakIcon size={milestone ? 88 : 72} />}
+      title={`${streak}일 연속 출석!`}
+      subtitle={milestone ?? '오늘도 출석 완료!'}
+      confetti={!!milestone}
+      // 퀘스트 완료(만세)와 겹치지 않게 손가락을 든 수달
+      art={<img src="/otter/v5/otter-explain.svg" alt="" aria-hidden="true" width={172} height={192} data-otter="explain" />}
       record={(
-        <div className="celebration-week flex gap-2" role="group" aria-label="이번 주 출석">
+        <div className="flex gap-2" role="group" aria-label="이번 주 출석">
           {week.map(d => (
             <div key={d.label} className="flex flex-col items-center gap-1" aria-label={`${d.label}요일 ${d.attended ? '출석' : '미출석'}`}>
               <div

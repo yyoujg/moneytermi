@@ -10,7 +10,7 @@ import { isDefaultNickname } from './constants';
 import { NicknameSheet } from './components/mypage/NicknameSheet';
 import { parseLandingPath, parseReferrer } from './lib/landing';
 import { logScreen, logClick } from './lib/analytics';
-import { dismissRelatedWordPreview, dismissWordResources, resolveBackEventAction } from './lib/backEvent';
+import { dismissAchievementShare, dismissRelatedWordPreview, dismissWordResources, resolveBackEventAction } from './lib/backEvent';
 import NavBar from './components/NavBar';
 import { TopBar } from './components/TopBar';
 import { BadgeCelebration } from './components/mypage/BadgeCelebration';
@@ -21,7 +21,6 @@ import { SplashScreen } from './components/SplashScreen';
 import { LoadingScreen as StudyLoading } from './components/LoadingScreen';
 import { useTapHaptics } from './hooks/useTapHaptics';
 import { ArrowRight } from './components/ui/OtterIcons';
-import { CharacterDialogue, SpeechBubble } from './components/ui/SpeechBubble';
 import { Storage } from './lib/storage';
 import { LazyMotion, MotionConfig, domMax, m, useReducedMotion } from 'motion/react';
 
@@ -54,8 +53,8 @@ class ErrorBoundary extends Component<{ children: ReactNode }, { error: Error | 
     if (this.state.error) {
       return (
         <div className="flex flex-col items-center justify-center h-full gap-4 px-6 text-center">
-          <p className="text-lg font-bold text-[var(--color-ink)]">앱에 문제가 생겼어</p>
-          <p className="text-sm text-[var(--color-ink-3)]">앱을 다시 시작해 줘.</p>
+          <p className="text-lg font-bold text-[var(--color-ink)]">앗, 문제가 생겼어요</p>
+          <p className="text-sm text-[var(--color-ink-3)]">앱을 다시 시작해 주세요.</p>
           <button
             onClick={() => closeView()}
             className="mt-2 px-5 py-2 rounded-button bg-brand-500 text-sm font-bold text-white active:opacity-80"
@@ -92,16 +91,13 @@ const WelcomeScreen = () => {
   const correct = picked === WELCOME_QUIZ.answer;
 
   return (
-    <div className="welcome-screen start-scene app-soft-screen flex h-full flex-col">
-      <div className="welcome-content flex shrink-0 flex-col px-5 pt-5">
-        <CharacterDialogue pose="welcome" className="welcome-question-row shrink-0">
-          <SpeechBubble className="welcome-question-bubble">
-            <p className="type-supporting">한 문제만 풀고, 아는 척 좀 해볼까?</p>
-            <h1 className="text-xl font-bold leading-snug text-[var(--color-ink)] break-keep">{WELCOME_QUIZ.question}</h1>
-          </SpeechBubble>
-        </CharacterDialogue>
+    <div className="app-soft-screen flex h-full flex-col">
+      <div className="flex flex-1 flex-col overflow-y-auto px-5 pt-8 pb-4 [&::-webkit-scrollbar]:hidden">
+        <img src="/otter/v5/otter-idle.svg" data-otter="idle" alt="" aria-hidden="true" width={96} height={96} className="shrink-0" />
+        <p className="mt-4 text-sm text-[var(--color-ink-3)]">달리랑 한 문제만 풀어 볼래?</p>
+        <h1 className="mt-2 text-xl font-bold leading-snug text-[var(--color-ink)] break-keep">{WELCOME_QUIZ.question}</h1>
 
-        <div className="quiz-options mt-4 flex flex-col">
+        <div className="mt-6 flex flex-col gap-3">
           {WELCOME_QUIZ.options.map(opt => {
             const graded = picked !== null;
             const isAnswer = opt === WELCOME_QUIZ.answer;
@@ -122,24 +118,24 @@ const WelcomeScreen = () => {
 
         {picked && (
           <p role="status" className="mt-5 text-sm leading-relaxed text-[var(--color-ink-2)] break-keep">
-            <strong className="text-[var(--color-ink)]">{correct ? '정답. 내가 괜히 당당하겠어? ' : '첫 판은 몸풀기. 정답은 챙겨 가자. '}</strong>{WELCOME_QUIZ.explain}
+            <strong className="text-[var(--color-ink)]">{correct ? '정답! 시작이 좋은데. ' : '아깝다! 같이 짚어보자. '}</strong>{WELCOME_QUIZ.explain}
           </p>
         )}
       </div>
 
-      <div className="welcome-actions shrink-0 px-5 pb-8 pt-4 text-center">
+      <div className="shrink-0 px-5 pb-8 pt-3 text-center">
         {/* 답하기 전에는 문제가 주행동이라 건너뛰기는 글자 버튼으로 약하게 둔다 */}
         {picked ? (
           <button type="button" onClick={start}
             className="flex w-full items-center justify-center gap-2 rounded-button bg-brand-500 py-4 text-base font-bold active:opacity-90">
-            첫 용어 접수하러 가기<ArrowRight size={20} />
+            첫 용어 만나러 가기<ArrowRight size={20} />
           </button>
         ) : (
           <button type="button" onClick={start} className="min-h-[44px] w-full text-sm font-semibold text-[var(--color-ink-3)] active:opacity-60">
             건너뛰고 시작하기
           </button>
         )}
-        <p className="mt-3! text-xs text-[var(--color-ink-4)]">가입은 생략. 실력은 지금부터!</p>
+        <p className="mt-3! text-xs text-[var(--color-ink-4)]">따로 가입 없이 바로 시작!</p>
       </div>
     </div>
   );
@@ -194,7 +190,7 @@ const BackEventHandler = () => {
     try {
       unsubscription = graniteEvent.addEventListener('backEvent', {
         onEvent: () => {
-          if (dismissRelatedWordPreview() || dismissWordResources()) return;
+          if (dismissAchievementShare() || dismissRelatedWordPreview() || dismissWordResources()) return;
           const action = resolveBackEventAction(typeof window !== 'undefined' ? window.history.state?.idx : 0);
           if (action === 'back') {
             navigate(-1);
@@ -311,7 +307,7 @@ export default function App() {
           <AlertModal />
           {/* 상단 인셋은 더하지 않는다 — 토스 웹뷰는 네이티브 내비게이션 바 아래에서 시작해 상태바와 겹치지 않는다.
               하단 인셋은 NavBar가 직접 처리한다. */}
-          <div data-app-shell className="w-full max-w-md mx-auto bg-[var(--color-canvas)] h-[100dvh] overflow-hidden relative font-sans text-[var(--color-ink)] flex flex-col">
+          <div data-app-shell className="w-full max-w-md mx-auto bg-[var(--color-card)] h-[100dvh] overflow-hidden relative font-sans text-[var(--color-ink)] flex flex-col">
             <ErrorBoundary>
               <Layout />
             </ErrorBoundary>

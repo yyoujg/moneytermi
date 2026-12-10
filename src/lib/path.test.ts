@@ -60,14 +60,14 @@ describe('chunkWords', () => {
 describe('buildPath', () => {
   const course = makeCourse('c1', 16); // 4레슨
 
-  it('중간 복습 없이 레슨과 퀴즈 뒤 유닛 마지막 총복습을 둔다', () => {
+  it('레슨 2개마다 복습, 레슨 3개마다 + 끝에 퀴즈', () => {
     const [sec] = buildPath([course], new Set());
-    expect(sec.nodes.map(n => n.type)).toEqual(['lesson', 'lesson', 'lesson', 'quiz', 'lesson', 'quiz', 'review']);
+    expect(sec.nodes.map(n => n.type)).toEqual(['lesson', 'lesson', 'review', 'lesson', 'quiz', 'lesson', 'quiz', 'review']);
   });
 
-  it('짧은 유닛도 마지막 퀴즈 뒤 총복습 하나를 둔다', () => {
+  it('레슨이 3개 이하면 중간 복습과 끝 퀴즈/복습만 둔다', () => {
     const [sec] = buildPath([makeCourse('c2', 12)], new Set());
-    expect(sec.nodes.map(n => n.type)).toEqual(['lesson', 'lesson', 'lesson', 'quiz', 'review']);
+    expect(sec.nodes.map(n => n.type)).toEqual(['lesson', 'lesson', 'review', 'lesson', 'quiz', 'review']);
   });
 
   it('진도 0: 첫 레슨이 current, 나머지 locked', () => {
@@ -176,24 +176,61 @@ describe('sectionColor', () => {
   });
 });
 
-describe('복습 단계 통합', () => {
-  it.each([4, 8, 12, 16, 32])('%i개 용어는 유닛 마지막에 총복습 하나만 둔다', size => {
-    const [section] = buildPath([makeCourse('course', size)], new Set());
-    expect(section.nodes.filter(node => node.type === 'review')).toHaveLength(1);
-    expect(section.nodes.at(-1)).toMatchObject({ id: 'course-r', type: 'review' });
-    expect(section.nodes.at(-1)?.words).toEqual(section.course.words);
+describe('누적 복습 노드', () => {
+  const a = makeCourse('a', 8);
+  const b = makeCourse('b', 8);
+
+  it('코스마다 끝에 review 노드가 하나씩 붙는다', () => {
+    const secs = buildPath([a, b], new Set());
+    for (const s of secs) {
+      expect(s.nodes.filter(n => n.type === 'review')).toHaveLength(1);
+      expect(s.nodes[s.nodes.length - 1].type).toBe('review');
+    }
   });
 
-  it('앞 유닛의 단어를 섞지 않고 해당 유닛의 전체 단어만 담는다', () => {
-    const a = makeCourse('a', 8);
-    const b = { ...makeCourse('b', 16), words: makeWords(16).map(word => ({ ...word, id: word.id + 100 })) };
-    const [, section] = buildPath([a, b], new Set());
-    expect(section.nodes.at(-1)?.words.map(word => word.id)).toEqual(b.words.map(word => word.id));
-    expect(section.nodes.some(node => node.id === 'b-r2')).toBe(false);
+  it('긴 코스에는 중간 복습 노드가 더 자주 붙는다', () => {
+    const [s] = buildPath([makeCourse('long', 16)], new Set());
+    const reviews = s.nodes.filter(n => n.type === 'review');
+    expect(reviews).toHaveLength(2);
+    expect(reviews[0].words).toHaveLength(8);
+    expect(reviews[1].words).toHaveLength(16);
+    expect(s.nodes[s.nodes.length - 1]).toBe(reviews[1]);
   });
 
-  it('기존 퀴즈 완료 ID를 유지해 저장된 진도를 보존한다', () => {
-    const [section] = buildPath([makeCourse('c1', 16)], new Set());
-    expect(section.nodes.filter(node => node.type === 'quiz').map(node => node.id)).toEqual(['c1-q4', 'c1-q6']);
+  it('중간 복습은 해당 지점까지 배운 뒤 열린다', () => {
+    const long = makeCourse('long', 16);
+    const firstTwoLessons = new Set(long.words.slice(0, 8).map(w => w.id));
+    const [s] = buildPath([long], firstTwoLessons);
+    const reviews = s.nodes.filter(n => n.type === 'review');
+    expect(reviews[0].state).toBe('available');
+    expect(reviews[1].state).toBe('locked');
+  });
+
+  it('앞 코스 단어까지 누적한다', () => {
+    const [s1, s2] = buildPath([a, b], new Set());
+    const r1 = s1.nodes.find(n => n.type === 'review')!;
+    const r2 = s2.nodes.find(n => n.type === 'review')!;
+    expect(r1.words).toHaveLength(8);
+    expect(r2.words).toHaveLength(16);
+    expect(r2.words.slice(0, 8).map(w => w.id)).toEqual(a.words.map(w => w.id));
+  });
+
+  it('앞 코스를 다 끝내지 않으면 다음 코스는 전부 잠긴다', () => {
+    const [, s2] = buildPath([a, b], new Set());
+    expect(s2.nodes.every(n => n.state === 'locked')).toBe(true);
+    // 픽스처 a·b는 같은 단어 id를 쓰므로 a를 다 알면 b도 done이 된다. 잠금이 풀리는지만 본다.
+    const [, open] = buildPath([a, b], new Set(a.words.map(w => w.id)));
+    expect(open.nodes.some(n => n.state !== 'locked')).toBe(true);
+  });
+
+  it('그 코스를 다 끝내야 열린다', () => {
+    const locked = buildPath([a], new Set())[0].nodes.find(n => n.type === 'review')!;
+    expect(locked.state).toBe('locked');
+    const open = buildPath([a], new Set(a.words.map(w => w.id)))[0].nodes.find(n => n.type === 'review')!;
+    expect(open.state).toBe('available');
+  });
+
+  it('단어 없는 코스에는 붙지 않는다', () => {
+    expect(buildPath([makeCourse('empty', 0)], new Set())[0].nodes).toEqual([]);
   });
 });

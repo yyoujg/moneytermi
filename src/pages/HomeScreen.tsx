@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { Flag, Gift } from '@phosphor-icons/react';
 import { MissionRewardStatus } from '../components/home/MissionRewardStatus';
-import { ActionButton } from '../components/ui/ActionButton';
 import { showModal } from '../components/AlertModal';
 import { feedbackClaim, feedbackError } from '../lib/feedback';
 import { MISSION_XP } from '../constants';
@@ -34,8 +34,6 @@ const HomeScreen = () => {
   }, [guestToken]);
   const period = periodMissions(attendanceDates, weeklyXp);
   const maxPeriodXp = Math.max(...period.weekly.map(mission => mission.xp), ...period.monthly.map(mission => mission.xp));
-  const weeklyRewardXp = period.weekly.reduce((sum, mission) => sum + mission.xp, 0);
-  const weeklyRewarded = period.weekly.filter(mission => periodClaimed?.has(`${mission.id}:${mission.periodStart}`)).length;
 
   const missionRank = (m: Mission) => (m.isRewarded ? 2 : m.current >= m.target ? 0 : 1);
   const missionList = Object.values(missions).sort((a, b) => missionRank(a) - missionRank(b) || a.sortOrder - b.sortOrder);
@@ -50,10 +48,10 @@ const HomeScreen = () => {
     if (res === 'pending') return;
     if (res) {
       feedbackClaim();
-      setCelebration({ xp: res.xpGained, title: missions[missionId]?.title });
+      setCelebration({ xp: res.xpGained });
     } else {
       feedbackError();
-      showModal('보상을 받지 못했어. 잠시 후 다시 눌러줘.', 'error');
+      showModal('보상을 받지 못했어요. 잠시 후 다시 받아 주세요.', 'error');
     }
   };
   const resetLabel = `${Math.ceil(msUntilNextSlot() / 3600000)}시간 뒤 새 미션`;
@@ -61,22 +59,6 @@ const HomeScreen = () => {
   return (
     <div ref={screenRef} className="quest-screen flex flex-col h-full pb-nav overflow-y-auto [&::-webkit-scrollbar]:hidden">
       <h2 className="sr-only">퀘스트</h2>
-      {tab === 'rewards' && (
-        <header className="quest-header">
-          <div className="quest-rewards-heading">
-            <div className="quest-rewards-intro">
-              <div>
-                <p className="quest-eyebrow">이번 주 보상</p>
-                <h2>목표를 채우면<br /><strong>최대 {weeklyRewardXp} XP</strong></h2>
-                <p>출석과 XP, 두 가지 목표를 확인해 봐.</p>
-              </div>
-              <img className="quest-intro-character" src="/otter/poses/otter-reward.svg" data-otter="reward" alt="" aria-hidden="true" width={96} height={96} />
-            </div>
-            {periodClaimed && <p className="quest-rewards-collected">이번 주 받은 보상 <strong>{weeklyRewarded}<span> / {period.weekly.length}개</span></strong></p>}
-            {!periodClaimed && <p className="quest-reward-unavailable" role="status">아래는 보상 기준이야. 현재 지급 상태는 확인할 수 없어.</p>}
-          </div>
-        </header>
-      )}
       <div ref={tabsRef} className="quest-tabs" role="tablist" aria-label="미션 종류" onKeyDown={event => {
         if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
         event.preventDefault();
@@ -85,17 +67,26 @@ const HomeScreen = () => {
         tabsRef.current?.querySelector<HTMLButtonElement>(`#quest-tab-${next}`)?.focus();
       }}>
         <button type="button" id="quest-tab-now" role="tab" aria-selected={tab === 'now'} aria-controls="quest-panel-now" tabIndex={tab === 'now' ? 0 : -1} onClick={() => setTab('now')}>
-          <img src={`/icons/nav/quest${tab === 'now' ? '' : '-inactive'}.svg`} width={20} height={20} alt="" aria-hidden="true" />
+          <Flag size={20} weight="regular" aria-hidden="true" />
           <span>지금 미션</span>
           {readyMissions > 0 && <span className="quest-tab-dot" aria-label={`받을 보상 ${readyMissions}개`} />}
         </button>
         <button type="button" id="quest-tab-rewards" role="tab" aria-selected={tab === 'rewards'} aria-controls="quest-panel-rewards" tabIndex={tab === 'rewards' ? 0 : -1} onClick={() => setTab('rewards')}>
-          <img src={`/icons/stat/icon-point${tab === 'rewards' ? '' : '-inactive'}.svg`} width={20} height={20} alt="" aria-hidden="true" />
+          <Gift size={20} weight="regular" aria-hidden="true" />
           <span>큰 보상</span>
         </button>
       </div>
 
       <div id="quest-panel-now" role="tabpanel" aria-labelledby="quest-tab-now" hidden={tab !== 'now'} className="quest-panel">
+        <section className="quest-intro" aria-labelledby="quest-intro-title">
+          <div>
+            <p className="quest-eyebrow">돈 공부, 오늘도 한 판</p>
+            <h2 id="quest-intro-title">미션은 가볍게<br />보상은 차곡차곡</h2>
+            <p className="quest-intro-caption">하나씩 클리어하고 XP 챙겨 가!</p>
+          </div>
+          <img src="/otter/v5/otter-explain.svg" alt="" width={116} height={136} />
+        </section>
+
         {missionList.length > 0 ? <section className="quest-daily-card" aria-labelledby="quest-daily-title">
           <div className="quest-card-heading">
             <h2 id="quest-daily-title">지금 미션</h2>
@@ -105,7 +96,7 @@ const HomeScreen = () => {
             <ProgressBar label="지금 미션 완료" current={doneMissions} target={missionList.length} />
             <span><strong>{doneMissions}</strong> / {missionList.length}</span>
           </div>
-          <p className="quest-daily-caption" aria-live="polite">{allMissionsDone ? '지금 미션 올클. 역시 나지!' : readyMissions > 0 ? `받을 수 있는 보상 ${readyMissions}개` : '미션 하나쯤? 가볍게 접수하지.'}</p>
+          <p className="quest-daily-caption" aria-live="polite">{allMissionsDone ? '지금 미션 올클!' : readyMissions > 0 ? `받을 수 있는 보상 ${readyMissions}개` : '미션 하나 깨고, 보상도 챙기자'}</p>
           <div className="quest-mission-list">
             {missionList.map(mission => {
               const done = mission.current >= mission.target;
@@ -125,51 +116,54 @@ const HomeScreen = () => {
               );
             })}
           </div>
-        </section> : <div className="quest-empty"><p>새 미션은 준비 중. 그동안 실력 좀 쌓아둘까?</p><button type="button" className="quest-go" onClick={() => navigate('/course')}>학습하기</button></div>}
+        </section> : <div className="quest-empty"><p>새 미션 준비 중! 먼저 공부해 볼까?</p><button type="button" className="quest-go" onClick={() => navigate('/course')}>학습하기</button></div>}
 
         <button type="button" className="quest-rewards-link" onClick={() => setTab('rewards')}>
-          <span className="quest-link-icon"><img src="/icons/stat/icon-point.svg" width={20} height={20} alt="" aria-hidden="true" /></span>
-          <span><strong>보상도 큰 게 내 취향이지</strong><span>미션당 최대 {maxPeriodXp} XP · 지금 미션의 {maxPeriodXp / MISSION_XP}배</span></span>
+          <span className="quest-link-icon"><Gift size={20} weight="regular" aria-hidden="true" /></span>
+          <span><strong>꾸준히 하면 보상도 레벨업</strong><span>미션당 최대 {maxPeriodXp} XP · 지금 미션의 {maxPeriodXp / MISSION_XP}배</span></span>
           <ChevronRight size={18} />
         </button>
-        <p className="quest-footnote">지금 미션은 매일 0시·8시·16시에 새 판이 열려</p>
+        <p className="quest-footnote">지금 미션은 매일 0시·8시·16시에 바뀌어요</p>
       </div>
 
       <div id="quest-panel-rewards" role="tabpanel" aria-labelledby="quest-tab-rewards" hidden={tab !== 'rewards'} className="quest-panel">
-        <div className="quest-reward-cards">
-          <section className="quest-reward-group" aria-labelledby="quest-weekly-title">
-            <div className="quest-reward-group-heading"><h2 id="quest-weekly-title">이번 주 미션</h2><span>{daysLeftInWeek()}일 남음</span></div>
-            {period.weekly.map(mission => <PeriodMissionCard key={mission.id} mission={mission} claimed={periodClaimed} period="week" />)}
-          </section>
-          <section className="quest-reward-group" aria-labelledby="quest-monthly-title">
-            <div className="quest-reward-group-heading"><h2 id="quest-monthly-title">이번 달 미션</h2><span>{daysLeftInMonth()}일 남음</span></div>
-            {period.monthly.map(mission => <PeriodMissionCard key={mission.id} mission={mission} claimed={periodClaimed} period="month" />)}
-          </section>
+        <div className="quest-rewards-heading">
+          <p className="quest-eyebrow">지금 미션은 하나당 {MISSION_XP} XP</p>
+          <h2>차곡차곡 쌓으면<br />최대 {maxPeriodXp / MISSION_XP}배의 보상</h2>
+          <p>주간·월간 미션 하나를 달성했을 때의 보상이에요.</p>
+          {!periodClaimed && <p className="quest-reward-unavailable" role="status">아래는 보상 기준이에요. 현재 지급 상태는 확인할 수 없어요.</p>}
         </div>
-        <ActionButton fullWidth className="quest-rewards-continue" onClick={() => navigate('/course')}>학습 이어가기<ChevronRight size={18} aria-hidden="true" /></ActionButton>
+        <div className="quest-reward-cards">
+          {period.weekly.map(mission => <PeriodMissionCard key={mission.id} mission={mission} claimed={periodClaimed} period="week" resetLabel={`${daysLeftInWeek()}일 남음`} onGo={() => navigate('/course')} />)}
+          {period.monthly.map(mission => <PeriodMissionCard key={mission.id} mission={mission} claimed={periodClaimed} period="month" resetLabel={`${daysLeftInMonth()}일 남음`} onGo={() => navigate('/course')} />)}
+        </div>
       </div>
       {celebration && <PointCelebration reward={celebration} onClose={() => setCelebration(null)} />}
     </div>
   );
 };
 
-const PeriodMissionCard = ({ mission, claimed, period }: {
-  mission: PeriodMission; claimed: Set<string> | null; period: 'week' | 'month';
+const PeriodMissionCard = ({ mission, claimed, period, resetLabel, onGo }: {
+  mission: PeriodMission; claimed: Set<string> | null; period: 'week' | 'month'; resetLabel: string; onGo: () => void;
 }) => {
   const done = mission.current >= mission.target;
-  const rewarded = claimed?.has(`${mission.id}:${mission.periodStart}`) ?? false;
+  const rewarded = claimed ? claimed.has(`${mission.id}:${mission.periodStart}`) : done;
+  const illustration = mission.id === 'w-xp' ? 'otter-explain' : period === 'month' ? 'otter-cheer' : 'otter-idle';
   return (
     <section className="quest-reward-card" data-period={period} data-mission={mission.id} aria-labelledby={`reward-${mission.id}`}>
+      <div className="quest-reward-card-top"><span>{period === 'week' ? '이번 주 미션' : '이번 달 미션'}</span><span>{resetLabel}</span></div>
       <div className="quest-reward-card-body">
-        <h3 id={`reward-${mission.id}`}>{mission.title}</h3>
-        <p className="quest-reward-amount" aria-label={`보상 기준 ${mission.xp} XP`}><strong>+{mission.xp}</strong><span>XP</span></p>
+        <div className="quest-reward-detail">
+          <h3 id={`reward-${mission.id}`}>{mission.title}</h3>
+          <p className="quest-reward-amount" aria-label={`보상 기준 ${mission.xp} XP`}><strong>+{mission.xp}</strong><span>XP</span></p>
+          <p className="quest-reward-multiplier">지금 미션 1개 보상의 <strong>{mission.xp / MISSION_XP}배</strong></p>
+        </div>
+        <img className="quest-reward-art" src={`/otter/v5/${illustration}.svg`} alt="" width={80} height={112} />
       </div>
-      <div className="quest-reward-progress"><ProgressBar label={mission.title} current={mission.current} target={mission.target} /><span>{mission.current}/{mission.target}{mission.id === 'w-xp' ? ' XP' : '일'}</span></div>
+      <div className="quest-reward-progress"><ProgressBar label={mission.title} current={mission.current} target={mission.target} /><span>{mission.current}/{mission.target}</span></div>
       <div className="quest-reward-action">
-        <p className="quest-reward-delivery" role="status" data-state={!claimed ? 'unknown' : rewarded ? 'claimed' : done ? 'pending' : 'ongoing'}>
-          {!claimed ? '지급 상태 확인 불가' : rewarded ? <><Check size={14} aria-hidden="true" />보상 적립 완료</> : done ? <span aria-busy="true">적립 중</span> : `${mission.target - mission.current}${mission.id === 'w-xp' ? ' XP 더 모으면' : '일 더 출석하면'} 달성`}
-        </p>
-        {claimed && !rewarded && !done && <span className="quest-reward-auto">달성하면 자동 적립</span>}
+        <span className="quest-reward-delivery">{claimed ? rewarded ? '보상 적립 완료' : '달성하면 자동 적립' : '보상 기준 안내'}</span>
+        {done ? <MissionRewardStatus isRewarded={rewarded} pending onClaim={() => {}} /> : <button type="button" className="quest-go" onClick={onGo}>학습하기<ChevronRight size={14} /></button>}
       </div>
     </section>
   );

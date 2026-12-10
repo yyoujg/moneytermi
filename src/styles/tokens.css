@@ -8,32 +8,10 @@
   --orange-300: #ff9e52;
   --orange-400: #ff9134;
   --orange-450: #ff7910;
-  --orange-500: #f9740e; /* 메인 컬러 고정 */
-  --orange-550: #f56f00;
-  --orange-600: #d04a00;
-  --orange-700: #a93900;
-  --blue-100: #e5edff;
-  --og-quiz-bg: #101e1f;
-  --og-quiz-shape: #203c3d;
-  --og-quiz-ink: #fff7e5;
-  --og-quiz-muted: #d7d4c7;
-  --og-quest-bg: #deeee1;
-  --og-quest-shape: #c8e6ce;
-  --og-quest-ink: #143f32;
-  --og-quest-muted: #396255;
-  --og-league-bg: #2f203f;
-  --og-league-shape: #503268;
-  --og-league-ink: #fff3d0;
-  --og-league-muted: #d9cbe8;
-  --og-badge-bg: #fff2bb;
-  --og-badge-shape: #ffe48b;
-  --og-badge-ink: #25472b;
-  --og-badge-muted: #596840;
-  --og-streak-bg: #fff1d7;
-  --og-streak-shape: #ffe0a9;
-  --og-streak-ink: #4b2b1d;
-  --og-streak-muted: #79604b;
-  /* 수달 캐릭터의 갈색 보조 팔레트. */
+  --orange-500: #f97414;
+  --orange-600: #ea580c;
+  --orange-700: #b84200;
+  /* 메인 갈색(수달 캐릭터 색): 주버튼 배경 전용. 흰 바탕 대비가 낮아 글자·아이콘·진행막대·1px 테두리에는 쓰지 않는다. */
   --brown-25: #fcf8f1;
   --brown-50: #f8efde;
   --brown-75: #f1eae1;
@@ -43,8 +21,8 @@
   --brown-950: #4a4039;
   /* 징검다리 노드 그림(public/path)의 갈색 */
   --otter-brown: #8c7c6d;
-  --neutral-100: #edf2fb;
-  --neutral-900: #142e52;
+  --neutral-100: #f4f1ec;
+  --neutral-900: #1f1a17;
   --amber-50: #fff1e6;
   --amber-100: #ffd9bd;
   --amber-200: #f5d6ae;
@@ -52,29 +30,30 @@
   --amber-500: #d96100;
   --amber-900: #352b23;
 
-  /* OG 이미지의 하늘색 바탕과 남색 타이포그래피. */
+  /* 중성 회색은 수달 캐릭터에 맞춘 따뜻한 회갈색(2026-11-05, 예전 TDS 청회색과 같은 밝기 단계) */
   --gray-0: #ffffff;
-  --gray-50: #f7f9fe;
-  --gray-75: #f1f5fc;
-  --gray-100: #e6edf8;
-  --gray-150: #dfe7f3;
-  --gray-200: #cdd9ea;
-  --gray-300: #acbcd2;
-  --gray-400: #8295b0;
-  --gray-450: #657b99;
-  --gray-500: #607591;
-  --gray-600: #526986;
-  --gray-650: #526986;
-  --gray-700: #526986;
-  --gray-720: #344e70;
-  --gray-750: #344e70;
-  --gray-800: #344e70;
-  --gray-830: #142e52;
-  --gray-850: #142e52;
-  --gray-900: #142e52;
+  --gray-50: #faf8f5;
+  --gray-75: #f4f1ec;
+  --gray-100: #e9e3da;
+  --gray-150: #e9e3da;
+  --gray-200: #d8d0c5;
+  --gray-300: #bcb2a6;
+  --gray-400: #988c80;
+  --gray-450: #7a6e63;
+  --gray-500: #7a6e63;
+  --gray-600: #5a5048;
+  --gray-650: #5a5048;
+  --gray-700: #5a5048;
+  --gray-720: #3d3530;
+  --gray-750: #3d3530;
+  --gray-800: #3d3530;
+  --gray-830: #1f1a17;
+  --gray-850: #1f1a17;
+  --gray-900: #1f1a17;
 
-  --accent-brand: var(--orange-500);
-  --accent-brand-ink: var(--orange-700);
+  /* 메인 보라와 글자용 진한 보라를 구분한다. */
+  --accent-brand: var(--brown-500);
+  --accent-brand-ink: var(--brown-900);
 
   /* 상태색 2개: 정답·완료와 오답·오류 전달에만 쓴다. */
   --accent-green: #3fa67e;
@@ -95,7 +74,8 @@
 
   /* 글자 크기 단계. 화면은 아래 역할 이름만 쓴다. */
   --font-family-sans: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif, Tossface, 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji';
-  --font-family-display: var(--font-family-sans);
+  /* 페이지 제목·결과·축하 제목에만 쓰는 둥근 글꼴(수달 그림의 둥근 윤곽선과 맞춤). 못 받으면 본문 글꼴 */
+  --font-family-display: 'NanumSquareRound', var(--font-family-sans);
   --font-size-caption: 12px;
   --font-size-label: 13px;
   --font-size-body: 15px;
@@ -143,8 +123,9 @@
   --shape-xl: 12px;
   --shape-full: 9999px;
 
-  /* 화면 바탕은 아주 옅은 하늘색, 내용 카드는 흰색으로 구분한다. */
-  --color-canvas: var(--gray-50);
+  /* 2단계 의미 역할: 연회색 바탕과 흰 카드 위에 중성 본문을 사용한다. 글자는 ink > ink-2 > ink-3 세 단계다. */
+  /* 토스·국내 금융 앱처럼 옅은 회색 바탕 위에 흰 섹션을 12px 간격으로 쌓는다. */
+  --color-canvas: var(--gray-75);
   --section-gap: 12px;
   --color-card: var(--gray-0);
   --color-surface: var(--gray-75);
@@ -155,31 +136,29 @@
   --color-line: var(--gray-150);
   --color-line-strong: var(--gray-450);
 
-  /* 주황은 행동과 진행, 하늘색은 캐릭터가 있는 면에 쓴다. */
+  /* 보라가 구조색이다: 강조 글자·선택 면·선은 보라 계열, 중성색도 옅은 보라 기운을 띤다. */
   --color-accent-foreground: var(--accent-brand-ink);
-  --color-accent-soft: var(--amber-50);
-  --color-brand-backdrop: var(--color-canvas);
+  --color-accent-soft: var(--brown-50);
   /* 스플래시 그림(public/splash/splash.svg) 바탕색. 그림이 화면 폭을 다 채우지 못할 때 양옆이 같은 색으로 이어지게 */
-  --color-splash-bg: var(--color-canvas);
-  --color-start-shape: var(--blue-100);
+  --color-splash-bg: var(--brown-75);
   /* 퀴즈·이해 확인 보기 면: 테두리 없이 아주 연한 갈색 */
-  --color-choice: var(--gray-50);
+  --color-choice: var(--brown-25);
   /* 문제 말풍선 테두리: 보기 면(--color-surface)과 같은 계열의 따뜻한 회색 */
   --color-bubble-line: var(--gray-200);
-  --color-accent-line: var(--accent-brand);
-  --color-node-ring: var(--accent-brand);
-  --color-accent-line-strong: var(--accent-brand);
+  --color-accent-line: var(--brown-900);
+  --color-node-ring: var(--otter-brown);
+  --color-accent-line-strong: var(--brown-900);
   --card-border: 1px solid var(--color-line);
   --card-bubble-border-width: 2px;
   /* 탭바: 활성은 보라 채움 아이콘, 비활성은 아이콘·메뉴명 모두 연한 회색이다. */
   --color-icon-inactive: var(--gray-500); /* 흰 바탕 대비 4.8:1(글자 AA) */
-  --color-tab-inactive: var(--gray-500);
+  --color-tab-inactive: var(--gray-200); /* 고르지 않은 글자 탭(17px 굵게): 사용자 요청으로 아주 연하게. 흰 바탕 대비 약 1.5:1이라 큰 글자 기준 3:1에는 못 미침 */
 
-  /* 메인 주황과 그 위 흰 글씨는 고정한다. */
-  --color-brand-action: var(--orange-500);
-  --color-brand-pressed: var(--orange-550);
+  /* 주버튼은 진한 갈색 바탕에 흰 글자(흰 글자 대비 7.6:1) */
+  --color-brand-action: var(--brown-900);
+  --color-brand-pressed: var(--brown-950);
   --color-brand-accent: var(--accent-brand);
-  --color-brand-decoration: var(--accent-brand);
+  --color-brand-decoration: var(--color-accent-foreground);
   --color-brand-text: var(--color-accent-foreground);
   --color-brand-soft: var(--color-accent-soft);
   --color-brand-line: var(--color-accent-line);
@@ -187,18 +166,20 @@
   --color-brand-on-light-surface: var(--color-accent-foreground);
   --color-on-brand: var(--gray-0);
 
-  /* 중성 보조 버튼은 흰 글자를 사용한다. */
+  /* 행동: 주요/보조/비활성을 구분하되 모든 채운 버튼의 글자는 흰색. */
   --color-action-secondary: var(--gray-600);
   --color-action-secondary-pressed: var(--gray-750);
-  --color-action-soft: var(--color-accent-soft);
-  --color-action-soft-pressed: var(--amber-100);
-  --color-on-action-soft: var(--color-accent-foreground);
+  --color-action-soft: var(--gray-100);
+  --color-action-soft-pressed: var(--gray-200);
+  --color-on-action-soft: var(--color-ink-2);
   --color-button-secondary: var(--color-surface);
   --color-button-disabled: var(--gray-500);
   --color-on-action: var(--gray-0);
   --color-action-boundary: var(--color-line-strong);
 
-  --color-progress: var(--color-brand-action);
+  /* 진행은 비문자 대비 3:1, 보상 글자는 4.5:1 이상으로 구분한다. */
+  /* 갈색은 주버튼 배경에만. 링크·현재 탭·선택 테두리는 진한 갈색, 진행 막대는 캐릭터 갈색 */
+  --color-progress: var(--otter-brown);
   /* 스트릭·완료 체크·강조 숫자 */
   --color-neutral-strong: var(--neutral-900);
   --color-neutral-soft: var(--neutral-100);
@@ -218,7 +199,7 @@
   --color-on-progress: var(--gray-0);
   --color-reward-foreground: var(--color-accent-foreground);
   --color-selection-soft: var(--color-accent-soft);
-  --color-selection-ink: var(--color-ink);
+  --color-selection-ink: var(--color-accent-foreground);
   --color-character-stage: var(--color-surface);
   --color-filter-tray: var(--gray-100);
 
@@ -255,11 +236,11 @@
   --color-wash-top: var(--color-canvas);
   --color-wash-soft: var(--color-card);
   --color-wash-mid: var(--color-surface);
-  --color-hero-start: var(--orange-500);
-  --color-hero-end: var(--orange-600);
+  --color-hero-start: var(--brown-500);
+  --color-hero-end: var(--brown-600);
   --color-hero-deep: var(--color-ink-2);
   --color-hero-ink: var(--gray-0);
-  --color-hero-chip: var(--color-accent-soft);
+  --color-hero-chip: var(--brown-50);
   --hero-empty: rgba(255, 255, 255, 0.15);
   --color-hero-chip-line: var(--color-line-strong);
   --color-hero-complete: var(--color-brand-action);
@@ -273,10 +254,11 @@
   --color-league-second: var(--color-surface);
   --color-league-third: var(--color-surface);
 
-  --shape-card: 28px;
-  --shape-button: var(--shape-full);
-  --shape-chip: var(--shape-full);
-  --shape-inset: 20px;
+  /* 모서리는 한 값으로 통일(하단 내비 포함): 카드·버튼·선택지·안쪽 상자·칩 모두 40px. 낮은 칸은 알약처럼 보인다. 원은 50%·--shape-full */
+  --shape-card: 40px;
+  --shape-button: var(--shape-card);
+  --shape-chip: var(--shape-card);
+  --shape-inset: var(--shape-card);
   /* 카드와 선택지의 안쪽 여백: 사방 24px, 좁은 화면에서는 20px */
   --card-padding: var(--space-6);
   --box-pad-y: var(--card-padding);
@@ -294,14 +276,9 @@
   --size-action-large: 56px;
   --size-touch-min: 44px;
   --size-otter-study: 144px;
-  --size-dialogue-character: 80px;
-  --size-dialogue-character-compact: 64px;
-  --size-dialogue-character-stacked: 128px;
-  --size-dialogue-character-stacked-compact: 112px;
-  --size-speech-bubble-max: 400px;
   --font-size-action: var(--font-size-headline);
   --font-size-action-secondary: var(--font-size-body);
-  --font-weight-action: var(--font-weight-bold);
+  --font-weight-action: var(--font-weight-semibold);
 
   /* TDS 바텀시트·리스트도 같은 표면을 따른다. */
   --adaptiveBackground: var(--color-card) !important;

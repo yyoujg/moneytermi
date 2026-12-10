@@ -1,6 +1,6 @@
 import type { Course, Word } from '../types';
 
-// 코스(유닛)를 레슨과 퀴즈로 나누고 마지막에 해당 유닛 총복습을 둔다.
+// 코스의 단어를 3~5개 묶음(레슨)으로 나누고, 중간 복습과 퀴즈 노드를 끼운 패스를 만든다.
 // 진도 판정은 기존 규칙 그대로 — 단어가 knownIds에 있으면 완료, 코스별로 첫 미완료 레슨이 현재 위치.
 export type PathNodeType = 'lesson' | 'quiz' | 'review';
 export type PathNodeState = 'done' | 'current' | 'available' | 'locked';
@@ -95,7 +95,7 @@ const buildSection = (course: Course, knownIds: Set<number>, carried: Word[], ga
       id: final ? `${course.id}-r` : `${course.id}-r${upto + 1}`,
       type: 'review',
       courseId: course.id,
-      words: final ? course.words : [...carried, ...lessons.slice(0, upto + 1).flat()],
+      words: [...carried, ...lessons.slice(0, upto + 1).flat()],
       state: !gated && doneFlags.slice(0, upto + 1).every(Boolean) ? 'available' : 'locked',
     });
   };
@@ -113,13 +113,12 @@ const buildSection = (course: Course, knownIds: Set<number>, carried: Word[], ga
   });
   if (lessons.length > 0) pushQuiz(lessons.length - 1);
 
-  // 유닛 마지막에는 이 유닛의 전체 용어를 복습한다.
+  // 코스를 끝내면 지금까지 배운 것 전체를 한 번 훑는다.
   if (lessons.length > 0) pushReview(lessons.length - 1, true);
 
   return {
     course,
-    // 기존 퀴즈 완료 ID를 유지하면서 마지막 총복습만 노출한다.
-    nodes: nodes.filter(node => node.type !== 'review' || node.id === `${course.id}-r`),
+    nodes,
     knownCount: course.words.filter(w => knownIds.has(w.id)).length,
   };
 };

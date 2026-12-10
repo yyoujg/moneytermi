@@ -1,11 +1,10 @@
 import { act, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { MemoryRouter, Route, Routes, useLocation, type NavigateFunction } from 'react-router-dom';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Course, Word } from '../types';
 import WordCardScreen from './WordCardScreen';
 import { logClick } from '../lib/analytics';
-import { feedbackLearned, feedbackLessonComplete } from '../lib/feedback';
 import { dismissRelatedWordPreview, dismissWordResources } from '../lib/backEvent';
 import { buildCourseContent } from '../lib/courseContent';
 import content from '../content/content.json';
@@ -25,7 +24,7 @@ vi.mock('../lib/promotion', () => ({ claimPromotion: mocks.claimPromotion }));
 vi.mock('../lib/external', () => ({ openExternalUrl: mocks.openExternalUrl }));
 vi.mock('../hooks/useNews', () => ({ useNews: (...args: unknown[]) => mocks.useNews(...args) }));
 vi.mock('@toss/tds-mobile', () => ({ BottomSheet: ({ open, children }: { open: boolean; children: ReactNode }) => open ? <section>{children}</section> : null }));
-vi.mock('../lib/dailyAlarmPrompt', () => ({ navigateAfterLearning: (navigate: NavigateFunction, path: string, state?: unknown) => navigate(path, { replace: true, state }) }));
+vi.mock('../components/DailyAlarmPromptCard', () => ({ DailyAlarmPromptCard: () => null }));
 vi.mock('../components/StreakCelebration', () => ({ StreakCelebration: () => null }));
 vi.mock('../lib/feedback', () => ({ feedbackLearned: vi.fn(), feedbackLessonComplete: vi.fn() }));
 vi.mock('../lib/analytics', () => ({ logClick: vi.fn() }));
@@ -53,12 +52,12 @@ const Destination = () => {
   const location = useLocation();
   return <div>{location.pathname} {JSON.stringify(location.state)}</div>;
 };
-const mount = (visuals: Word['visuals'], initialIndex = 1, node = true) => {
+const mount = (visuals: Word['visuals']) => {
   const word: Word = { id: 1, word: '용어', meaning: '뜻', detailedMeaning: '', newsExample: '', hint: '', difficulty: 1, visuals };
   const container = document.createElement('div');
   document.body.appendChild(container);
   const root = createRoot(container);
-  act(() => root.render(<MemoryRouter initialEntries={[{ pathname: '/word-card', state: { words: [word], index: initialIndex, autoAdvance: true, courseId: 'c1', nodeId: node ? 'c1-l0' : undefined, backPath: '/course?topic=2' } }]}>
+  act(() => root.render(<MemoryRouter initialEntries={[{ pathname: '/word-card', state: { words: [word], index: 1, autoAdvance: true, courseId: 'c1', nodeId: 'c1-l0', backPath: '/course?topic=2' } }]}>
     <Routes>
       <Route path="/word-card" element={<WordCardScreen />} />
       <Route path="/lesson-check" element={<Destination />} />
@@ -76,10 +75,8 @@ const mount = (visuals: Word['visuals'], initialIndex = 1, node = true) => {
 describe('레슨 완료 후 다음 행동', () => {
   it('추가 문제를 강제하지 않고 코스로 돌아간다', () => {
     const { container, click } = mount([{ type: 'quiz', lessonCheck: true, q: '어떤 변화가 생길까요?', options: ['증가', '감소'], answer: 0, explanation: '조건이 같을 때 증가해요.' }]);
-    expect(container.textContent).toContain('오늘 용어? 내가 접수했지.');
+    expect(container.textContent).toContain('오늘 용어, 한 바퀴 끝!');
     expect(container.textContent).not.toContain('이제 할 수 있어요');
-    expect(container.querySelector('.word-lesson-complete-screen [data-otter="complete"]')).toHaveAttribute('aria-hidden', 'true');
-    expect(container.querySelector('.word-lesson-complete-screen .word-character-bubble')).toHaveTextContent('오늘 용어? 내가 접수했지.');
     expect(logClick).toHaveBeenCalledWith('lesson_view_complete', { course_id: 'c1', node_id: 'c1-l0', total: 1 });
     expect(container.querySelector('[data-tone="primary"]')).toHaveTextContent('코스로 돌아가기');
     click('코스로 돌아가기');
@@ -99,7 +96,7 @@ describe('레슨 완료 후 다음 행동', () => {
     const { container, click } = mount([{ type: 'quiz', lessonCheck: true, q: '어떤 변화가 생길까요?', options: ['증가', '감소'], answer: 0, explanation: '조건이 같을 때 증가해요.' }]);
     click('더 연습하기');
     expect(container.textContent).toContain('/lesson-check');
-    expect(container.textContent).not.toContain('nodeId');
+    expect(container.textContent).toContain('c1-l0');
     expect(container.textContent).toContain('/course?topic=2');
   });
 });
@@ -153,6 +150,7 @@ const mountLesson = (autoAdvance = true, example = '', studyWord = makeWord(2, '
     for (let i = 0; i < 3 && !container.querySelector('.word-quick-check'); i++) advancePage();
   };
   const completeWord = () => {
+    if (container.querySelector('.word-complete-screen')) return;
     if (!container.querySelector('[data-study-unit="feedback"]')) {
       reachCheck();
       const option = container.querySelector<HTMLButtonElement>('.word-check-options button:not(:disabled)');
@@ -161,7 +159,7 @@ const mountLesson = (autoAdvance = true, example = '', studyWord = makeWord(2, '
     }
     advancePage();
   };
-  const next = completeWord;
+  const next = () => { completeWord(); click('다음 단어'); };
   const resourcesDialog = () => container.querySelector<HTMLDialogElement>('dialog[data-word-resources-modal]')!;
   const openReferences = () => {
     click('더 알아보기');
@@ -172,30 +170,6 @@ const mountLesson = (autoAdvance = true, example = '', studyWord = makeWord(2, '
 };
 
 describe('단어별 페이지 학습', () => {
-  it('한 단어 레슨은 중간 완료 화면 없이 레슨 완료로 바로 이어진다', () => {
-    vi.useFakeTimers();
-    const { container } = mount([], 0);
-    act(() => container.querySelector<HTMLButtonElement>('[data-word-next]')!.click());
-    act(() => vi.advanceTimersByTime(700));
-    expect(container.querySelector('.word-complete-screen')).toBeNull();
-    expect(container.querySelector('.word-lesson-complete-screen')).toHaveTextContent('오늘 용어? 내가 접수했지.');
-    expect(container).not.toHaveTextContent('학습 마무리');
-    expect(mocks.setKnownWords).toHaveBeenCalledOnce();
-    expect(feedbackLearned).not.toHaveBeenCalled();
-    expect(feedbackLessonComplete).toHaveBeenCalledOnce();
-    expect(logClick).toHaveBeenCalledWith('lesson_view_complete', { course_id: 'c1', node_id: 'c1-l0', total: 1 });
-  });
-
-  it('노드에 속하지 않은 학습은 마지막 용어 뒤에도 결과 없이 복귀한다', () => {
-    vi.useFakeTimers();
-    const { container } = mount([], 0, false);
-    act(() => container.querySelector<HTMLButtonElement>('[data-word-next]')!.click());
-    act(() => vi.advanceTimersByTime(700));
-    expect(container).toHaveTextContent('/course');
-    expect(container.querySelector('.word-lesson-complete-screen')).toBeNull();
-    expect(mocks.setKnownWords).toHaveBeenCalledOnce();
-  });
-
   it('뜻·예시·문제·해설을 각각 한 화면에서 보고 완료할 때만 기록한다', () => {
     vi.useFakeTimers();
     const view = mountLesson(true, '학습용 가정: 물건을 비교하는 예시예요.');
@@ -204,9 +178,7 @@ describe('단어별 페이지 학습', () => {
     expect(counter()).toHaveTextContent('1/4');
     expect(screen().querySelector('[role="progressbar"]')).toHaveAttribute('aria-valuetext', '1/4 뜻');
     expect(screen().querySelector('.word-study-stepper [data-state="current"]')).toHaveTextContent('뜻');
-    expect(screen().querySelector('.word-meaning-card')).toHaveTextContent('첫 용어의 뜻');
-    expect(screen().querySelector('[data-study-unit="meaning"] img[data-otter="lesson"]')).toHaveAttribute('src', '/otter/poses/otter-lesson.svg');
-    expect(screen().querySelector('.word-meaning-card')).toHaveClass('word-character-bubble');
+    expect(screen().querySelector('.quiz-bubble')).toHaveTextContent('첫 용어의 뜻');
     expect(screen().querySelector('.word-meaning-example')).toBeNull();
     expect(screen().querySelector('details')).toBeNull();
     view.advancePage();
@@ -214,14 +186,10 @@ describe('단어별 페이지 학습', () => {
     expect(screen().querySelector('.word-study-stepper [data-state="current"]')).toHaveTextContent('예시');
     expect(screen().querySelectorAll('.word-study-stepper [data-state="done"]')).toHaveLength(1);
     expect(screen()).toHaveTextContent('물건을 비교하는 예시예요.');
-    expect(screen().querySelector('[data-study-unit="example"] img[data-otter="review"]')).toHaveAttribute('src', '/otter/poses/otter-review.svg');
-    expect(screen().querySelector('[data-study-unit="example"] img')).toHaveAttribute('aria-hidden', 'true');
     expect(screen().querySelector('.word-meaning-definition')).toBeNull();
     expect(screen().querySelectorAll('[data-study-unit]')).toHaveLength(1);
     view.advancePage();
     expect(counter()).toHaveTextContent('3/4');
-    expect(screen().querySelector('img[data-otter="quiz"]')).toHaveAttribute('aria-hidden', 'true');
-    expect(screen().querySelector('[data-speech-bubble]')).toHaveTextContent(view.words[0].word);
     expect(screen().querySelector('[data-word-next]')).toBeDisabled();
     expect(mocks.setKnownWords).not.toHaveBeenCalled();
     const answer = maskTerm(view.words[0].meaning, view.words[0].word);
@@ -236,23 +204,22 @@ describe('단어별 페이지 학습', () => {
     expect(counter()).toHaveTextContent('4/4');
     expect(screen().querySelector('.word-study-stepper [data-state="current"]')).toHaveTextContent('해설');
     expect(screen().querySelectorAll('.word-study-stepper [data-state="done"]')).toHaveLength(3);
-    expect(screen().querySelector('.word-check-feedback')).toHaveTextContent('정답. 내가 좀 알지!');
-    expect(screen().querySelector('[data-study-unit="feedback"] img[data-otter="correct"]')).toHaveAttribute('src', '/otter/poses/otter-correct.svg');
-    expect(screen().querySelector('.word-check-feedback')).toHaveClass('word-character-bubble');
+    expect(screen().querySelector('.word-check-feedback')).toHaveTextContent('맞았어요!');
     expect(screen().querySelector('.word-check-options')).toBeNull();
     expect(mocks.setKnownWords).not.toHaveBeenCalled();
     view.click('이전');
     act(() => vi.advanceTimersByTime(700));
     expect(screen().querySelector('.word-check-options button')).toBeDisabled();
     view.advancePage();
-    expect(screen().querySelector('.word-check-feedback')).toHaveTextContent('정답. 내가 좀 알지!');
+    expect(screen().querySelector('.word-check-feedback')).toHaveTextContent('맞았어요!');
     view.completeWord();
     expect(mocks.setKnownWords).toHaveBeenCalledTimes(1);
     const update = mocks.setKnownWords.mock.calls[0][0] as (previous: Word[]) => Word[];
     expect(update([])).toEqual([view.words[0]]);
     expect(update([view.words[0]])).toEqual([view.words[0]]);
-    expect(view.container.querySelector('.word-complete-screen')).toBeNull();
-    expect(view.container.querySelector('.word-lesson-complete-screen')).toBeNull();
+    expect(view.container.querySelector('.word-complete-screen')).toHaveTextContent('단어 하나 클리어!');
+    expect(view.container.querySelector('.word-complete-screen')).not.toHaveTextContent('첫 용어의 뜻');
+    view.click('다음 단어');
     expect(counter()).toHaveTextContent('1/4');
     expect(screen().querySelector('.word-meaning-example')).toBeNull();
     expect(screen().querySelector('[role="progressbar"]')).toHaveAttribute('aria-label', `${view.words[1].word} 페이지 진행률`);
@@ -275,13 +242,12 @@ describe('단어별 페이지 학습', () => {
     const feedback = view.container.querySelector('.word-check-feedback');
     expect(feedback).toHaveTextContent('정답 · 증가');
     expect(feedback).toHaveTextContent('조건이 같을 때 증가해요.');
-    expect(view.container.querySelector('.word-feedback-scene img[data-otter="retry"]')).toHaveAttribute('src', '/otter/poses/otter-retry.svg');
     expect(mocks.setKnownWords).not.toHaveBeenCalled();
     view.completeWord();
     expect(mocks.setKnownWords).toHaveBeenCalledTimes(1);
   });
 
-  it('중간 단어는 다음 단어로 이어지고 마지막 단어는 레슨 완료로 바로 이어진다', () => {
+  it('한 단어를 완료한 뒤 코스로 돌아갈 수 있고 마지막 단어 뒤에는 학습을 마무리한다', () => {
     vi.useFakeTimers();
     const view = mountLesson();
     view.next();
@@ -289,37 +255,22 @@ describe('단어별 페이지 학습', () => {
     view.next();
     view.completeWord();
     expect(mocks.setKnownWords).toHaveBeenCalledTimes(4);
-    expect(view.container.querySelector('.word-complete-screen')).toBeNull();
-    expect(view.container).not.toHaveTextContent('학습 마무리');
-    expect(view.container).toHaveTextContent('오늘 용어? 내가 접수했지.');
-    expect(feedbackLearned).toHaveBeenCalledTimes(3);
-    expect(feedbackLessonComplete).toHaveBeenCalledOnce();
+    view.click('학습 마무리');
+    expect(view.container).toHaveTextContent('오늘 용어, 한 바퀴 끝!');
     expect(logClick).toHaveBeenCalledWith('lesson_view_complete', { course_id: 'c1', node_id: 'c1-l0', total: 4 });
-    expect(vi.mocked(logClick).mock.calls.filter(([event]) => event === 'lesson_view_complete')).toHaveLength(1);
     view.click('코스로 돌아가기');
     expect(view.location()).toContain('/course');
     expect(view.location()).toContain('openFocus');
   });
 
-  it('중간 단어를 완료해도 다음 단어 진도를 미리 기록하지 않는다', () => {
+  it('한 단어만 완료하고 나가면 다른 단어는 기록하지 않는다', () => {
     vi.useFakeTimers();
     const view = mountLesson();
     view.completeWord();
+    view.click('코스로 돌아가기');
     expect(mocks.setKnownWords).toHaveBeenCalledTimes(1);
-    expect(view.container.querySelector('.word-lesson-complete-screen')).toBeNull();
-    expect(view.container.querySelector('[data-study-unit]')).toHaveAttribute('data-study-unit', 'meaning');
-    expect(logClick).not.toHaveBeenCalledWith('lesson_view_complete', expect.anything());
-  });
-
-  it('읽기 전용 마지막 단어는 학습 완료나 진도 기록으로 처리하지 않는다', () => {
-    vi.useFakeTimers();
-    const view = mountLesson(false, '', undefined, 3);
-    view.completeWord();
-    expect(view.container.querySelector('.word-complete-screen')).toBeNull();
     expect(view.location()).toContain('/course');
-    expect(view.container.querySelector('.word-lesson-complete-screen')).toBeNull();
-    expect(mocks.setKnownWords).not.toHaveBeenCalled();
-    expect(feedbackLessonComplete).not.toHaveBeenCalled();
+    expect(view.location()).toContain('topic=2');
     expect(logClick).not.toHaveBeenCalledWith('lesson_view_complete', expect.anything());
   });
 });
@@ -389,8 +340,8 @@ describe('관련 용어 읽기 전용 미리보기', () => {
     expect(mocks.setKnownWords).not.toHaveBeenCalled();
     expect(view.container.querySelector('[data-study-unit]')).toHaveAttribute('data-study-unit', 'concept');
     view.completeWord();
-    expect(view.container.querySelector('.word-complete-screen')).toBeNull();
-    expect(view.container.querySelector('[data-study-unit]')).toHaveAttribute('data-study-unit', 'meaning');
+    expect(view.container.querySelector('.word-complete-screen')).not.toHaveTextContent('비슷한 개념');
+    expect(view.container.querySelector('.word-complete-screen')).not.toHaveTextContent('계산 예시');
   });
 
   it('다른 코스 18개 대신 해당 용어만 열고 실제 2/4 위치와 레슨 상태를 유지한다', () => {
@@ -405,7 +356,7 @@ describe('관련 용어 읽기 전용 미리보기', () => {
     expect(view.dialog()).toHaveAttribute('open');
     expect(view.dialog()).toHaveAttribute('aria-modal', 'true');
     expect(view.dialog().textContent).toContain('다른 코스 미리보기');
-    expect(view.dialog().textContent).toContain('잠깐 알아두면 더 당당해지지. 닫으면 보던 곳으로 돌아가.');
+    expect(view.dialog().textContent).toContain('잠깐 구경하는 용어야. 닫으면 보던 곳으로 돌아가!');
     expect(view.dialog().querySelector('h1')?.textContent).toBe('다른 코스');
     expect(view.dialog().textContent).not.toContain('18/18');
     expect(view.dialog().textContent).not.toContain('살펴보기 완료');

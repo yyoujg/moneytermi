@@ -1,5 +1,4 @@
-import { ArrowRight } from '../ui/ControlIcons';
-import { CelebrationScreen } from '../CelebrationScreen';
+import { ActionButton } from '../ui/ActionButton';
 import { useEffect, useState } from 'react';
 import { useAppContext } from '../../context/AppContext';
 import { useAuth } from '../../hooks/useAuth';
@@ -78,24 +77,39 @@ export const LeagueRankCelebration = () => {
   };
 
   return (
-    <CelebrationScreen
-      label="주간 순위 상승"
-      title="내 순위, 또 올라갔네?"
-      subtitle="주간 순위 상승"
-      theme="league"
-      art={(
-        <img src="/league/icons/league-icon-07-investor.svg" alt="" aria-hidden="true" width={200} height={200} data-icon="rank-up" data-rank-up-icon />
-      )}
-      record={<div className="flex flex-col gap-4">
-        <div role="img" aria-label={`${rankUp.fromRank}위에서 ${rankUp.toRank}위로 상승`} className="celebration-record justify-center gap-4 tabular-nums">
-          <span className="text-[var(--color-ink-3)]">{rankUp.fromRank}위</span>
-          <ArrowRight size={24} aria-hidden="true" className="text-[var(--color-ink-3)]" />
-          <strong className="text-[length:var(--font-size-display)]">{rankUp.toRank}위</strong>
+    <div
+      className="fixed inset-0 z-[72] flex items-center justify-center bg-[var(--color-overlay)] px-6"
+      role="presentation"
+      onClick={close}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="league-rank-up-title"
+        onClick={e => e.stopPropagation()}
+        className="app-card w-full max-w-xs overflow-hidden rounded-card bg-[var(--color-card)] anim-pop-in"
+      >
+        <div className="relative flex flex-col items-center px-5 pb-5 pt-6 text-center">
+          <p className="text-xs text-[var(--color-ink-3)]">주간 순위 상승</p>
+          <h2 id="league-rank-up-title" className="mt-1! text-xl font-bold text-[var(--color-ink)]">
+            순위가 쑥 올라갔어!
+          </h2>
+          <div className="mt-4 flex items-center justify-center gap-3">
+            <span className="text-lg font-semibold text-[var(--color-ink-3)] tabular-nums">
+              {rankUp.fromRank}위
+            </span>
+            <span className="text-lg text-[var(--color-ink-3)]" aria-hidden="true">→</span>
+            <span className="text-2xl font-bold text-[var(--color-ink)] tabular-nums">
+              {rankUp.toRank}위
+            </span>
+          </div>
+          <p className="mt-4! text-sm leading-relaxed text-[var(--color-ink-3)] break-keep">
+            이번 주 {rankUp.points.toLocaleString()}XP로 {rankUp.total.toLocaleString()}명 중 {rankUp.toRank}위예요.
+          </p>
+
+          <ActionButton fullWidth onClick={close} className="mt-5">좋아요</ActionButton>
         </div>
-        <p className="celebration-record">이번 주 {rankUp.points.toLocaleString()} XP</p>
-      </div>}
-      description={`${rankUp.total.toLocaleString()}명 중 ${rankUp.toRank}위. 내 자리, 더 위로 봐뒀어.`}
-      onClose={close}
-    />
+      </div>
+    </div>
   );
 };

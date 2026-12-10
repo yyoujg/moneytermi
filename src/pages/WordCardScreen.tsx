@@ -1,20 +1,21 @@
 import React, { useRef, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { Check, ExternalLink, X } from '../components/ui/OtterIcons';
+import { Check, ExternalLink } from '../components/ui/OtterIcons';
 import { ChevronLeft, ChevronRight } from '../components/ui/ControlIcons';
 import { showModal } from '../components/AlertModal';
 import type { Word } from '../types';
 import { useAppContext } from '../context/AppContext';
+import { topicOfWord } from '../lib/topicImages';
+import { TopicThumb } from '../components/TopicThumb';
 import { logClick } from '../lib/analytics';
 import { openExternalUrl } from '../lib/external';
 import { claimPromotion } from '../lib/promotion';
 import { useNews, type NaverNewsItem } from '../hooks/useNews';
-import { navigateAfterLearning } from '../lib/dailyAlarmPrompt';
+import { DailyAlarmPromptCard } from '../components/DailyAlarmPromptCard';
 import { feedbackLearned, feedbackLessonComplete } from '../lib/feedback';
 import { StreakCelebration } from '../components/StreakCelebration';
 import { Card } from '../components/ui/Card';
 import { ActionButton } from '../components/ui/ActionButton';
-import { CharacterDialogue, SpeechBubble } from '../components/ui/SpeechBubble';
 import { WordMeaningCard } from '../components/learning/WordMeaningCard';
 import { StudyText } from '../components/learning/StudyText';
 import { WordQuickCheck } from '../components/learning/WordQuickCheck';
@@ -94,11 +95,15 @@ const WordCard = ({
   detailContent?: React.ReactNode;
   section?: 'definition' | 'example' | 'references';
 }) => {
+  // 기사 원문 사진은 언론사 저작물이라 쓰지 않고, 용어가 속한 주제의 Unsplash 사진을 둔다
+  const { courses } = useAppContext();
+  const newsTopic = topicOfWord(word.id, courses);
   const visuals = section === 'references' ? [] : (word.visuals ?? []).filter(visual => visual.type !== 'text');
   if (section === 'definition' || section === 'example') return (
-    <CharacterDialogue pose={section === 'definition' ? 'lesson' : 'review'} layout="stacked" className="word-study-dialogue word-character-row word-character-stack">
-      <WordMeaningCard word={word} section={section} onDetail={onDetail} className="word-character-bubble min-w-0 flex-1" />
-    </CharacterDialogue>
+    <div className="word-study-dialogue px-5">
+      <img src="/otter/v5/otter-explain.svg" alt="" aria-hidden="true" width={144} height={144} className="quiz-question-otter w-auto shrink-0 self-end" data-otter="explain" />
+      <WordMeaningCard word={word} section={section} onDetail={onDetail} className="quiz-bubble min-w-0 flex-1" />
+    </div>
   );
   return (
   <div className={`flex flex-col gap-3${section === 'references' ? '' : ' px-5 pb-6'}`}>
@@ -117,7 +122,7 @@ const WordCard = ({
     {/* 뉴스 — '이 용어가 기사에서 어떻게 쓰였는지'가 보이게 제목·요약 목록. 불러온 뒤 기사가 없으면 섹션째 숨긴다 */}
     {(newsLoading || newsItems.length > 0) && (
     <Card pad="md" className="flex flex-col">
-      {section !== 'references' && <h3 className="type-section-title pb-1 break-keep">뉴스에선 이렇게 쓰지. 알아두면 폼 나지.</h3>}
+      {section !== 'references' && <h3 className="type-section-title pb-1 break-keep">뉴스에선 이렇게 쓰여</h3>}
       {newsLoading ? (
         [1, 2, 3].map(i => (
           <div key={i} className="flex gap-3 py-3">
@@ -134,6 +139,7 @@ const WordCard = ({
           onClick={() => { logClick('news_link_click', { word: word.word }); openExternalUrl(item.link); }}
           className="flex items-start gap-3 py-3 border-b border-[var(--color-line)] last:border-0 active:opacity-60 text-left"
         >
+          {newsTopic && <TopicThumb category={newsTopic} />}
           <div className="min-w-0 flex-1">
             <p className="type-item-title break-keep line-clamp-2">
               <Highlight text={stripHtml(item.title)} keyword={keyword} />
@@ -264,9 +270,9 @@ const RelatedWordPreview = ({ initialWord, lookup, onClose }: {
       <header className="sticky top-0 z-10 flex flex-col gap-2 bg-[var(--color-card)] px-5 py-4">
         <div className="flex items-center justify-between gap-3">
           <h2 id={titleId} ref={titleRef} tabIndex={-1} className="type-section-title">{word.word} 미리보기</h2>
-          <button type="button" onClick={onClose} aria-label="미리보기 닫기" className="word-resources-close press-fade"><X size={24} aria-hidden="true" /></button>
+          <button type="button" onClick={onClose} className="action-secondary rounded-button px-4 py-3 text-sm font-semibold">미리보기 닫기</button>
         </div>
-        <p id={descriptionId} className="type-supporting">잠깐 알아두면 더 당당해지지. 닫으면 보던 곳으로 돌아가.</p>
+        <p id={descriptionId} className="type-supporting">잠깐 구경하는 용어야. 닫으면 보던 곳으로 돌아가!</p>
         {stack.length > 1 && <button type="button" onClick={() => setStack(previous => previous.slice(0, -1))} className="self-start py-2 text-sm font-semibold">이전 미리보기</button>}
       </header>
       <div key={stack.length + ':' + word.id} className="pt-4">
@@ -313,6 +319,7 @@ const WordCardScreen = () => {
 
   const [wordIndex, setWordIndex] = React.useState(state?.index ?? 0);
   const [pageIndex, setPageIndex] = React.useState(0);
+  const [completedWord, setCompletedWord] = React.useState<Word | null>(null);
   const [previewWord, setPreviewWord] = React.useState<Word | null>(null);
   const [selectedAnswer, setSelectedAnswer] = React.useState<number | null>(null);
   const [answerRevealed, setAnswerRevealed] = React.useState(false);
@@ -345,8 +352,7 @@ const WordCardScreen = () => {
     completedRef.current = true;
     logClick('lesson_view_complete', { course_id: state?.courseId, node_id: state?.nodeId, total: words.length });
     feedbackLessonComplete();
-    if (!state?.nodeId) navigate(backPath, { replace: true, state: { ...(backState as object | undefined), openFocus: true } });
-  }, [wordIndex, words.length, autoAdvance, state?.courseId, state?.nodeId, navigate, backPath, backState]);
+  }, [wordIndex, words.length, autoAdvance, state?.courseId, state?.nodeId]);
 
   // 설명 글에서 강조할 다른 용어들(지금 단어는 빼고)
   const curName = words[wordIndex]?.word;
@@ -359,7 +365,7 @@ const WordCardScreen = () => {
     const wordName = rawName.replace(/["""'']/g, '').trim();
     const targetWord = words.find(word => word.word === wordName) ?? wordLookup.byName.get(wordName);
     if (!targetWord) {
-      showModal('이 용어는 아직 준비 중이야', 'error');
+      showModal('아직 등록되지 않은 용어예요', 'error');
       return;
     }
     setPreviewWord(targetWord);
@@ -375,18 +381,15 @@ const WordCardScreen = () => {
 
   // autoAdvance 완료 화면
   if (autoAdvance && words.length > 0 && wordIndex >= words.length) {
-    if (!state?.nodeId) return null;
     return (
-      <div className="word-lesson-complete-screen app-soft-screen flex h-full flex-col" data-result-theme="learning">
-        {/* 결과와 축하가 작은 화면에서 넘칠 수 있어 이 영역만 스크롤 */}
+      <div className="app-soft-screen flex h-full flex-col">
+        {/* 카드 + 알림 카드 + 축하가 작은 화면에서 넘칠 수 있어 이 영역만 스크롤 */}
         <div className="flex-1 min-h-0 overflow-y-auto [&::-webkit-scrollbar]:hidden flex flex-col items-center justify-center-safe gap-5 p-8">
-          <CharacterDialogue pose="complete" layout="stacked" className="word-character-row word-character-stack anim-fade-up" style={{ '--i': 1 } as React.CSSProperties}>
-            <SpeechBubble tail="bottom" className="word-character-bubble">
-              <h2 className="text-xl font-bold text-[var(--color-ink)]">오늘 용어? 내가 접수했지.</h2>
-              {/* 끝 화면의 핵심 숫자 하나를 크게(피크엔드) */}
-              <p className="text-4xl font-bold text-[var(--color-ink)] tabular-nums">{words.length}<span className="ml-1 text-base font-semibold text-[var(--color-ink-3)]">개 용어</span></p>
-            </SpeechBubble>
-          </CharacterDialogue>
+          <div className="text-center anim-fade-up" style={{ '--i': 1 } as React.CSSProperties}>
+            <h2 className="text-xl font-bold text-[var(--color-ink)] mb-1!">오늘 용어, 한 바퀴 끝!</h2>
+            {/* 끝 화면의 핵심 숫자 하나를 크게(피크엔드) */}
+            <p className="mt-3! text-4xl font-bold text-[var(--color-ink)] tabular-nums">{words.length}<span className="ml-1 text-base font-semibold text-[var(--color-ink-3)]">개 용어</span></p>
+          </div>
           <div className="w-full text-center anim-fade-up" style={{ '--i': 2 } as React.CSSProperties}>
             <div className="flex flex-wrap justify-center gap-1">
               {words.slice(0, 5).map(w => (
@@ -394,6 +397,7 @@ const WordCardScreen = () => {
               ))}
             </div>
           </div>
+          <DailyAlarmPromptCard />
           <StreakCelebration />
         </div>
         <div className="px-5 pb-12 flex flex-col gap-2">
@@ -406,7 +410,11 @@ const WordCardScreen = () => {
                   onClick={() => {
                     logClick('continue_after_first');
                     const idx = state!.continueWords!.findIndex(w => !knownIds.has(w.id));
-                    void navigateAfterLearning(navigate, '/word-card', { words: state!.continueWords, index: idx, backPath, autoAdvance: true });
+                    setWordIndex(idx);
+                    setPageIndex(0);
+                    setSelectedAnswer(null);
+                    setAnswerRevealed(false);
+                    navigate('/word-card', { replace: true, state: { words: state!.continueWords, index: idx, backPath, autoAdvance: true } });
                   }}
                 >
                   다음 용어 계속 보기 <ChevronRight size={20} />
@@ -416,14 +424,14 @@ const WordCardScreen = () => {
             return (
               <ActionButton
                 fullWidth
-                onClick={() => { void navigateAfterLearning(navigate, backPath, { ...(backState as object | undefined), openFocus: true }); }}
+                onClick={() => navigate(backPath, { replace: true, state: { ...(backState as object | undefined), openFocus: true } })}
               >
                 코스로 돌아가기
               </ActionButton>
             );
           })()}
           <ActionButton tone="soft" fullWidth onClick={() => lessonChecks(words).length > 0
-            ? navigate('/lesson-check', { replace: true, state: { words, backPath, courseId: state?.courseId } })
+            ? navigate('/lesson-check', { replace: true, state: { words, backPath, courseId: state?.courseId, nodeId: state?.nodeId } })
             : navigate('/quiz', { replace: true, state: { quizQueue: lessonQuizWords, backPath, reviewMode: true, mode: 'lesson_recall', courseId: state?.courseId, lessonId: state?.nodeId } })}>
             더 연습하기
           </ActionButton>
@@ -473,17 +481,9 @@ const WordCardScreen = () => {
         claimPromotion().then(amount => { if (amount) claimPromotionReward(amount); });
       }
       setKnownWords(prev => prev.some(w => w.id === word.id) ? prev : [...prev, word]);
-      if (lastWord) { setWordIndex(words.length); return; }
       feedbackLearned();
     }
-    if (lastWord) {
-      navigate(backPath, { replace: true, state: { ...(backState as object | undefined), openFocus: true } });
-      return;
-    }
-    setPageIndex(0);
-    setSelectedAnswer(null);
-    setAnswerRevealed(false);
-    setWordIndex(i => i + 1);
+    setCompletedWord(word);
   };
 
   const goPrev = () => {
@@ -509,6 +509,38 @@ const WordCardScreen = () => {
       requestAnimationFrame(() => requestAnimationFrame(() => settle(0)));
     });
   };
+
+  if (completedWord) return (
+    <>
+    <div className="word-complete-screen app-soft-screen flex h-full flex-col">
+      <div className="word-complete-progress">
+        <div className="type-supporting"><span>{autoAdvance ? '단어 학습' : '단어 살펴보기'}</span><span>{wordIndex + 1} / {words.length}</span></div>
+        <div className="word-complete-progress-track" role="progressbar" aria-label="단어 학습 진행" aria-valuemin={0} aria-valuemax={words.length} aria-valuenow={wordIndex + 1}>
+          <span style={{ width: `${(wordIndex + 1) / words.length * 100}%` }} />
+        </div>
+      </div>
+      <div className="word-complete-content">
+        <header className="word-complete-summary">
+          <div className="word-complete-artwork">
+            <img src="/otter/v5/otter-cheer.svg" alt="" aria-hidden="true" width={144} height={144} />
+          </div>
+          <div className="word-complete-copy">
+            <p className="type-supporting type-emphasis">{autoAdvance ? '단어 하나 클리어!' : '한 번 더 보니까 더 익숙하지?'}</p>
+            <h1 className="type-page-title">{completedWord.word}</h1>
+          </div>
+        </header>
+      </div>
+      <div className="study-action-footer word-complete-footer">
+        {!lastWord && <p className="type-supporting word-complete-next-label">다음 단어 · {words[wordIndex + 1].word}</p>}
+        {(!lastWord || autoAdvance) && <ActionButton className="word-complete-next" onClick={() => { setCompletedWord(null); setPageIndex(0); setSelectedAnswer(null); setAnswerRevealed(false); setWordIndex(i => i + 1); }}>
+          {lastWord ? '학습 마무리' : '다음 단어'}<ChevronRight size={20} />
+        </ActionButton>}
+        <button type="button" className="word-complete-back" onClick={() => navigate(backPath, { replace: true, state: { ...(backState as object | undefined), openFocus: true } })}>코스로 돌아가기</button>
+      </div>
+    </div>
+    {previewWord && <RelatedWordPreview initialWord={previewWord} lookup={wordLookup} onClose={() => setPreviewWord(null)} />}
+    </>
+  );
 
   return (
     <>
@@ -548,17 +580,11 @@ const WordCardScreen = () => {
               keyword={word.word}
               visualTerms={visualTerms}
             />}
-            {page.id === 'concept' && primary && <>
-              <CharacterDialogue pose="lesson" className="mb-4">
-                <SpeechBubble className="word-character-bubble"><h1 className="type-page-title">{word.word}, 한눈에 이해하기</h1></SpeechBubble>
-              </CharacterDialogue>
-              <div className="word-concept-content">
-              <div className="word-concept-body">
+            {page.id === 'concept' && primary && <div className="word-concept-content px-5">
+              <h1 className="sr-only">{word.word}, 한눈에 이해하기</h1>
               <WordVisuals visuals={[primary]} terms={visualTerms} emphasisWord={word.word} />
               {resources.length > 0 && <button type="button" className="word-resource-entry" aria-label="더 알아보기" aria-haspopup="dialog" onClick={() => setResourcesOpen(true)}>더 알아보기<ChevronRight size={16} aria-hidden="true" /></button>}
-              </div>
-              </div>
-            </>}
+            </div>}
             {(page.id === 'check' || page.id === 'feedback') && question && <WordQuickCheck
               question={question}
               meaning={word.meaning}

@@ -44,15 +44,12 @@ export const LeaguePromotionCelebration = () => {
   return (
     <CelebrationScreen
       label="리그 승급"
-      title={`${promotion.to.name} 리그? 나 왔다!`}
+      title={`${promotion.to.name} 리그 입성!`}
       subtitle="리그 승급"
-      art={<picture>
-        <source media="(prefers-reduced-motion: no-preference)" srcSet="/celebration/otter-league.webp" type="image/webp" />
-        <StageGlyph id={promotion.to.id} size={172} />
-      </picture>}
+      art={<StageGlyph id={promotion.to.id} size={172} />}
       record={<p className="celebration-record">누적 {xp.toLocaleString()} XP</p>}
-      description="지난주 내 리그 TOP 3. 올라갈 줄 알았지."
-      shareCard={{ kind: 'league', title: '새 리그? 내가 또 올라왔지.', value: promotion.to.name, unit: '리그 승급', description: '지난주 내 리그 TOP 3 달성!', stats: [{ label: '누적 경험치', value: `${xp.toLocaleString()} XP` }] }}
+      description="지난주 내 리그 TOP 3 달성! 이번 주도 같이 달려보자."
+      shareCard={{ kind: 'league', title: '새로운 리그 입성!', value: promotion.to.name, unit: '리그 승급', description: '지난주 내 리그 TOP 3 달성!', stats: [{ label: '누적 경험치', value: `${xp.toLocaleString()} XP` }] }}
       onClose={close}
     />
   );

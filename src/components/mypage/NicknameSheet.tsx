@@ -28,10 +28,10 @@ export const NicknameSheet = ({
   const introId = useId();
   const saveDisabled = loading || value.trim().length === 0 || (!required && value.trim() === currentNickname);
   const help = value.trim().length === 0
-    ? '리그에 걸 이름부터 적어줘.'
+    ? '닉네임을 입력해주세요.'
     : !required && value.trim() === currentNickname
-      ? '새 닉네임을 적으면 저장할 수 있어.'
-      : '최대 10자까지 쓸 수 있어.';
+      ? '새 닉네임을 입력하면 저장할 수 있어요.'
+      : '최대 10자까지 입력할 수 있어요.';
 
   // 시트는 항상 마운트돼 있고 open만 바뀐다. 열릴 때마다 값을 현재 닉네임으로 되돌리고 포커스를 준다.
   useEffect(() => {
@@ -51,7 +51,7 @@ export const NicknameSheet = ({
       if (result.error) setError(result.error);
       else onClose();
     } catch {
-      setError('닉네임을 바꾸지 못했어. 다시 시도해 줘.');
+      setError('닉네임 변경에 실패했어요');
     } finally {
       setLoading(false);
     }
@@ -62,13 +62,13 @@ export const NicknameSheet = ({
       open={open}
       className="original-modal"
       onDimmerClick={required ? () => {} : onClose}
-      header={<span className="sheet-title">{required ? '리그에 남길 이름, 뭘로 할까?' : '닉네임 변경'}</span>}
+      header={<span className="sheet-title">{required ? '뭐라고 불러줄까?' : '닉네임 변경'}</span>}
       hasTextField
     >
       <div className="nickname-sheet-body">
         <p id={introId} className="nickname-sheet-intro">{required
-          ? '학습 기록과 리그에 걸 이름이야. 좀 당당해도 돼. 나중에 마이페이지에서 바꿀 수 있어.'
-          : '학습 기록과 리그에 이 이름으로 등장하지. 이름도 당당하게.'}</p>
+          ? '학습 기록과 리그에 쓸 이름이야. 나중에 마이페이지에서 바꿔도 돼.'
+          : '학습 기록과 리그에 이 이름으로 등장할 거야.'}</p>
         <div className="nickname-editor">
           <div className="nickname-label-row">
             <label htmlFor={fieldId}>닉네임</label>

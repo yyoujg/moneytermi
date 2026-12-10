@@ -4,10 +4,11 @@ import type { Word } from '../types';
 import { buildCustomQuizItem, lessonChecks } from '../lib/quiz';
 import { feedbackCorrect, feedbackWrong } from '../lib/feedback';
 import { logClick } from '../lib/analytics';
+import { ActionButton } from '../components/ui/ActionButton';
 import { LessonCheckFeedback } from '../components/learning/LessonCheckFeedback';
-import { LessonCheckSummary } from '../components/learning/LessonCheckSummary';
-import { LearningEmptyState } from '../components/learning/LearningEmptyState';
+import { LessonCheckSummary, type LessonCheckRoundResult } from '../components/learning/LessonCheckSummary';
 import { keepShortUnitsTogether } from '../lib/formatText';
+import { shuffle } from '../lib/random';
 
 const LessonCheckScreen = () => {
   const navigate = useNavigate();
@@ -15,11 +16,10 @@ const LessonCheckScreen = () => {
   const state = location.state as { words?: Word[]; backPath?: string; courseId?: string; nodeId?: string } | null;
   const backPath = state?.backPath ?? '/course';
   const [questions, setQuestions] = useState(() => lessonChecks(state?.words ?? []).map(({ word, quiz }) => ({ ...buildCustomQuizItem(quiz), wordId: word.id })));
-  const [initialTotal] = useState(questions.length);
-  const [firstCorrect, setFirstCorrect] = useState(0);
-  const answerLock = useRef(false);
+  const [attempt, setAttempt] = useState(1);
+  const [roundResults, setRoundResults] = useState<LessonCheckRoundResult[]>([]);
   const startedRef = useRef(false);
-  const advancedQuestionRef = useRef<number | null>(null);
+  const advancedQuestionRef = useRef<string | null>(null);
   useEffect(() => {
     if (startedRef.current || questions.length === 0) return;
     startedRef.current = true;
@@ -27,51 +27,47 @@ const LessonCheckScreen = () => {
   }, [questions.length, state?.courseId, state?.nodeId]);
   const [index, setIndex] = useState(0);
   const [selected, setSelected] = useState<number | null>(null);
+  const [mistakes, setMistakes] = useState<typeof questions>([]);
   const question = questions[index];
-  const attempt = questions.slice(0, index).filter(item => item.wordId === question?.wordId).length + 1;
-  const completesNode = Boolean(state?.nodeId);
 
   if (questions.length === 0) {
     const hasLesson = Boolean(state?.words?.length);
     return (
-      <LearningEmptyState
-        title={hasLesson ? '이번 레슨? 용어부터 접수!' : '용어 하나쯤, 가볍게 접수하자'}
-        description={hasLesson ? '다음 학습도 내 차례지.' : '용어 하나 배우면 상황 문제도 열려. 실력 좀 보여줄까?'}
-        actionLabel={hasLesson ? '다음 학습 선택하기' : '학습 시작하기'}
-        onAction={() => navigate(backPath, { replace: true })}
-        character="lesson"
-      />
+      <div className="lesson-check-screen app-soft-screen flex h-full flex-col items-center justify-center gap-4 px-5 text-center">
+        <h1 className="mt-1 text-xl font-bold text-[var(--color-ink)]">{hasLesson ? '이번 레슨은 용어까지만!' : '용어부터 가볍게 시작하자'}</h1>
+        <p className="text-sm text-[var(--color-ink-2)] break-keep">{hasLesson ? '다음 학습도 만나볼까?' : '용어 하나 배우면 상황 문제도 풀 수 있어.'}</p>
+        <ActionButton fullWidth onClick={() => navigate(backPath, { replace: true })} className="mt-3">
+          {hasLesson ? '다음 학습 선택하기' : '학습 시작하기'}
+        </ActionButton>
+      </div>
     );
   }
 
   if (!question) {
     return (
       <LessonCheckSummary
-        correct={firstCorrect}
-        total={initialTotal}
+        results={roundResults}
+        reviewCount={mistakes.length}
+        onRetry={() => { setQuestions(mistakes.map(item => ({ ...item, options: shuffle(item.options) }))); setMistakes([]); setIndex(0); setSelected(null); setAttempt(value => value + 1); }}
         onBack={() => navigate(backPath, { replace: true, state: { openFocus: true } })}
       />
     );
   }
 
   const goNext = () => {
-    const questionKey = index;
+    const questionKey = `${attempt}:${index}`;
     if (advancedQuestionRef.current === questionKey) return;
     advancedQuestionRef.current = questionKey;
     if (index === questions.length - 1) {
-      logClick('lesson_check_complete', { course_id: state?.courseId, node_id: state?.nodeId, total: initialTotal, correct: firstCorrect, attempts: questions.length, attempt });
-      if (!completesNode) {
-        navigate(backPath, { replace: true, state: { openFocus: true } });
-        return;
-      }
+      setRoundResults(previous => [...previous, { correct: questions.length - mistakes.length, total: questions.length }]);
+      logClick('lesson_check_complete', { course_id: state?.courseId, node_id: state?.nodeId, total: questions.length, correct: questions.length - mistakes.length, attempt });
     }
-    answerLock.current = false;
     setIndex(index + 1);
     setSelected(null);
   };
 
   if (selected !== null) {
-    return <LessonCheckFeedback question={question} selected={selected} number={index + 1} total={questions.length} nextLabel={!completesNode && index === questions.length - 1 ? '계속하기' : undefined} onNext={goNext} />;
+    return <LessonCheckFeedback question={question} selected={selected} number={index + 1} total={questions.length} onNext={goNext} />;
   }
 
   return (
@@ -84,8 +80,8 @@ const LessonCheckScreen = () => {
       </header>
       <main className="lesson-question-content">
         <div className="lesson-question-intro">
-          <h1>{index < initialTotal ? '이 상황, 내가 좀 아는데?' : '틀린 문제 다시 풀기'}</h1>
-          <img src="/otter/poses/otter-quiz.svg" alt="" aria-hidden="true" height={64} data-otter="quiz" />
+          <h1>{attempt === 1 ? '이 상황엔 어떤 답이 딱일까?' : '틀린 문제 다시 풀기'}</h1>
+          <img src="/otter/v5/otter-explain.svg" alt="" aria-hidden="true" height={64} data-otter="explain" />
         </div>
         <section className="lesson-feedback-situation" aria-labelledby="lesson-question-prompt">
           <p className="lesson-feedback-label">이번 상황</p>
@@ -99,17 +95,10 @@ const LessonCheckScreen = () => {
               data-own-sfx
               aria-label={option.label}
               onClick={() => {
-                if (answerLock.current) return;
-                answerLock.current = true;
                 setSelected(optionIndex);
                 logClick('lesson_check_answer', { course_id: state?.courseId, node_id: state?.nodeId, word_id: question.wordId, correct: option.isCorrect, attempt });
-                if (option.isCorrect) {
-                  feedbackCorrect();
-                  if (index < initialTotal) setFirstCorrect(value => value + 1);
-                } else {
-                  feedbackWrong();
-                  if (!questions.slice(index + 1).some(item => item.wordId === question.wordId)) setQuestions(previous => [...previous, question]);
-                }
+                if (option.isCorrect) feedbackCorrect();
+                else { feedbackWrong(); setMistakes(prev => [...prev, question]); }
               }}
               className="lesson-question-option"
             >

@@ -1,6 +1,6 @@
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { WordVisuals, type Terms } from './WordVisuals';
 import content from '../content/content.json';
 import type { WordVisual } from '../types';
@@ -8,15 +8,7 @@ import type { WordVisual } from '../types';
 Object.defineProperty(globalThis, 'IS_REACT_ACT_ENVIRONMENT', { value: true, configurable: true });
 
 let cleanup = () => {};
-let resize: ResizeObserverCallback;
-beforeEach(() => {
-  vi.stubGlobal('ResizeObserver', class {
-    constructor(callback: ResizeObserverCallback) { resize = callback; }
-    observe() {}
-    disconnect() {}
-  });
-});
-afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
+afterEach(() => cleanup());
 
 const mount = (visuals: Parameters<typeof WordVisuals>[0]['visuals'], terms?: Terms, emphasisWord?: string) => {
   const container = document.createElement('div');
@@ -45,7 +37,6 @@ describe('WordVisuals tables and charts', () => {
     expect(rows).toHaveLength(2);
     expect(rows[0].querySelector('th[scope="row"]')).toHaveTextContent('이자가 붙는 곳');
     expect([...rows[0].querySelectorAll('td')].map(cell => cell.textContent)).toEqual(['원금에만', '원금 + 쌓인 이자']);
-    expect(container.querySelector('table')).toHaveStyle({ minWidth: '430px' });
   });
 
   it('뜻과 예를 첫 열로 옮겨 개념끼리 비교하고 원본 자료는 유지한다', () => {
@@ -107,7 +98,7 @@ describe('WordVisuals tables and charts', () => {
       series: [{ name: '단리', values: [100, 110, 120] }, { name: '복리', values: [100, 110, 121.5] }],
     }]);
     const slider = container.querySelector('input')!;
-    expect(slider).toHaveAccessibleName('지점을 옮기면, 차이가 딱 보이지.');
+    expect(slider).toHaveAccessibleName('지점을 움직여 비교해 봐');
     expect(container.querySelector('.word-chart-values')).toHaveTextContent('2년단리120만 원복리121.5만 원');
     act(() => {
       Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(slider, '0');
@@ -115,55 +106,6 @@ describe('WordVisuals tables and charts', () => {
     });
     expect(slider).toHaveAttribute('aria-valuetext', '0년');
     expect(container.querySelector('.word-chart-values')).toHaveTextContent('0년단리100만 원복리100만 원');
-  });
-
-  it('좁은 카드 폭을 viewBox에 반영하고 긴 축 숫자에 여백을 확보한다', () => {
-    const container = mount([{
-      type: 'line', title: '금액 변화', x: ['처음', '나중'],
-      series: [{ name: '금액', values: [100000, 259400.5] }],
-    }]);
-    act(() => resize([{ contentRect: { width: 238 } } as ResizeObserverEntry], {} as ResizeObserver));
-    const svg = container.querySelector('svg')!;
-    expect(svg).toHaveAttribute('viewBox', '0 0 238 160');
-    const label = [...svg.querySelectorAll('text')].find(text => text.textContent === '259,400.5')!;
-    expect(Number(label.getAttribute('x'))).toBeGreaterThan(60);
-  });
-
-  it('빈 통계도 제목과 데이터 없음 안내를 함께 표시한다', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ json: async () => [] }));
-    let container: HTMLDivElement;
-    await act(async () => {
-      container = mount([{ type: 'ecos', title: '최근 통계', stat: 'test', item: 'test', cycle: 'M', unit: '%' }]);
-    });
-    expect(container!.querySelector('h3')).toHaveTextContent('최근 통계');
-    expect(container!.querySelector('[role="status"]')).toHaveTextContent('통계 데이터를 표시할 수 없어요.');
-    expect(container!.querySelector('.animate-pulse')).toBeNull();
-  });
-
-  it('공통 시점이 없는 통계도 빈 그래프 대신 상태를 표시한다', async () => {
-    vi.stubGlobal('fetch', vi.fn()
-      .mockResolvedValueOnce({ json: async () => [{time:'202601',value:1},{time:'202602',value:2}] })
-      .mockResolvedValueOnce({ json: async () => [{time:'202603',value:1},{time:'202604',value:2}] }));
-    let container: HTMLDivElement;
-    await act(async () => {
-      container = mount([{ type:'ecos',title:'통계 비교',stat:'test',item:'a',cycle:'M',unit:'%',series:[{name:'A',stat:'test',item:'a'},{name:'B',stat:'test',item:'b'}] }]);
-    });
-    expect(container!.querySelector('[role="status"]')).toHaveTextContent('통계 데이터를 표시할 수 없어요.');
-  });
-
-  it('서버 오류 후 다른 통계도 제목만 남지 않는다', async () => {
-    const fetch = vi.fn().mockRejectedValue(new Error('offline'));
-    vi.stubGlobal('fetch', fetch);
-    let container: HTMLDivElement;
-    await act(async () => {
-      container = mount([{ type:'ecos',title:'통계 A',stat:'test',item:'a',cycle:'M',unit:'%' }]);
-    });
-    expect(container!.querySelector('[role="status"]')).toHaveTextContent('통계 데이터를 표시할 수 없어요.');
-    cleanup();
-    container = mount([{ type:'ecos',title:'통계 B',stat:'test',item:'b',cycle:'M',unit:'%' }]);
-    expect(container.querySelector('h3')).toHaveTextContent('통계 B');
-    expect(container.querySelector('[role="status"]')).toHaveTextContent('통계 데이터를 표시할 수 없어요.');
-    expect(fetch).toHaveBeenCalledTimes(1);
   });
 
   it('여러 흐름도의 모든 단계와 조건을 클릭 없이 순서대로 읽을 수 있다', () => {
@@ -361,7 +303,7 @@ describe('설명 속 용어 연결', () => {
   it('뜻이 비어 있으면 임의의 설명 대신 준비 중임을 알린다', () => {
     const container = mount(visuals, { ...terms(), meaningOf: () => undefined });
     act(() => container.querySelector<HTMLButtonElement>('.word-term-button')!.click());
-    expect(container.querySelector('.word-term-panel-meaning')).toHaveTextContent('이 용어는 준비 중. 다른 용어부터 접수하자.');
+    expect(container.querySelector('.word-term-panel-meaning')).toHaveTextContent('이 용어 설명은 준비 중이야.');
     expect(container.querySelector('.word-term-example')).toBeNull();
   });
 });

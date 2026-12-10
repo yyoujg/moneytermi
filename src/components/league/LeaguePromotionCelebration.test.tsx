@@ -19,7 +19,7 @@ vi.mock('../../lib/storage', () => ({
     setItem: (key: string, value: string) => state.setItem(key, value),
   },
 }));
-vi.mock('../../lib/feedback', () => ({ feedbackTierUp: () => state.feedbackTierUp(), startCelebrationBgm: vi.fn(() => vi.fn()) }));
+vi.mock('../../lib/feedback', () => ({ feedbackTierUp: () => state.feedbackTierUp() }));
 vi.mock('../../lib/analytics', () => ({ logClick: (...args: unknown[]) => state.logClick(...args) }));
 
 Object.defineProperty(globalThis, 'IS_REACT_ACT_ENVIRONMENT', { value: true, configurable: true });
@@ -87,8 +87,8 @@ describe('LeaguePromotionCelebration', () => {
     baseContext(2, 340);
     const { container } = await mount();
 
-    expect(container.querySelector('[role="dialog"]')?.textContent).toContain('꼼꼼이 리그? 나 왔다!');
-    expect(container.querySelector('[role="dialog"]')?.textContent).toContain('지난주 내 리그 TOP 3.');
+    expect(container.querySelector('[role="dialog"]')?.textContent).toContain('꼼꼼이 리그 입성!');
+    expect(container.querySelector('[role="dialog"]')?.textContent).toContain('TOP 3 달성');
     expect(state.feedbackTierUp).toHaveBeenCalledTimes(1);
     expect(state.logClick).toHaveBeenCalledWith('league_promotion_modal_view', { from: 1, to: 2, xp: 340 });
   });

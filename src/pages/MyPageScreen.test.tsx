@@ -37,7 +37,6 @@ describe('내 정보의 정확한 숫자 표시', () => {
   it('배지는 받은 것부터 한 줄(5개)만 보여주고 전체는 더보기로 연다', () => {
     const container = mount();
     const badges = container.querySelector('[aria-label="배지 목록"]');
-    expect(container.querySelector('[aria-labelledby="my-badges-title"] img[src^="/otter/poses/"]')).toBeNull();
     expect(badges?.querySelectorAll('li')).toHaveLength(5);
     // 받은 배지(2개)가 앞, 높은 단계부터
     const ids = [...badges!.querySelectorAll('[data-badge-id]')].map(el => el.getAttribute('data-badge-id'));
@@ -62,12 +61,12 @@ describe('내 정보의 정확한 숫자 표시', () => {
     expect(container.querySelector('.my-profile-avatar [data-avatar-otter="basic"]')).toBeInTheDocument();
     expect(container).not.toHaveTextContent('캐릭터 변경');
   });
-  it.each([1234567, 1234567890])('큰 경험치 %s는 전체 행을 쓰되 숫자를 반올림하거나 자르지 않는다', xp => {
-    state.ctx.xp = xp;
+  it('큰 경험치는 전체 열을 쓰되 숫자를 반올림하거나 자르지 않는다', () => {
+    state.ctx.xp = 1234567;
     const container = mount();
     const wide = [...container.querySelectorAll('.my-page-stat.is-wide')];
     expect(wide).toHaveLength(1);
-    expect(wide.map(item => item.querySelector('[data-stat-number]')?.textContent)).toEqual([xp.toLocaleString()]);
+    expect(wide.map(item => item.querySelector('[data-stat-number]')?.textContent)).toEqual(['1,234,567']);
   });
   it('연속 학습 이번 주 칸을 마이에서 보여준다', () => {
     const container = mount();
@@ -76,12 +75,8 @@ describe('내 정보의 정확한 숫자 표시', () => {
     expect(container.querySelector('.my-streak')).not.toHaveTextContent('일째');
     expect(container.querySelectorAll('.my-streak .week-strip-day')).toHaveLength(7);
   });
-  it('학습 기록은 다른 카드와 같은 영역에 세 행으로 두고 항목명을 표시한다', () => {
+  it('학습 기록은 살펴본 용어·연속 학습·경험치 세 칸, 리그 등급은 닉네임 아래 한 줄', () => {
     const container = mount();
-    expect(container.querySelector('.my-page-stats')?.parentElement).toHaveClass('my-page-sections');
-    const labels = [...container.querySelectorAll('.my-page-stat-label')];
-    expect(labels.map(item => item.textContent)).toEqual(['살펴본 용어', '연속 학습', '경험치']);
-    for (const label of labels) expect(label).not.toHaveClass('sr-only');
     expect(container.querySelectorAll('.my-page-stat')).toHaveLength(3);
     expect([...container.querySelectorAll('[data-stat-number]')].map(item => item.textContent)).toEqual(['2', '0', '120']);
     expect(container.querySelector('.my-profile-subtitle')).toHaveTextContent('텅장러 리그');
@@ -91,7 +86,7 @@ describe('내 정보의 정확한 숫자 표시', () => {
     const guide = [...container.querySelectorAll('button')].find(button => button.textContent?.includes('앱 사용법'))!;
     act(() => guide.click());
     // 학습·퀴즈·복습 순서와 에너지를 확인할 위치를 안내한다
-    expect(container).toHaveTextContent('퀴즈로 실력을 보이고, 헷갈린 건 복습으로 잡으면 되지.');
+    expect(container).toHaveTextContent('배운 건 퀴즈로 체크하고, 헷갈린 건 복습으로 한 번 더!');
     expect(container).not.toHaveTextContent("퀘스트의 '오늘 다시 볼 용어'");
     expect(container).toHaveTextContent('주제 화면 위쪽 에너지를 눌러봐');
     // XP·에너지 수치는 리그 안내·에너지 시트에만 둔다

@@ -78,10 +78,9 @@ describe('selectRecallWords', () => {
 describe('shouldScheduleRetry', () => {
   const queue = [1, 2, 3].map(word);
 
-  it('마지막 문제와 한 문제 세션도 맨 뒤에 재출제한다', () => {
+  it('다른 문제 뒤에 둘 수 있을 때만 재출제한다', () => {
     expect(shouldScheduleRetry(queue, 0, 1)).toBe(true);
-    expect(shouldScheduleRetry(queue, 2, 3)).toBe(true);
-    expect(shouldScheduleRetry([word(1)], 0, 1)).toBe(true);
+    expect(shouldScheduleRetry(queue, 2, 3)).toBe(false);
   });
 
   it('이미 뒤에 같은 문제가 있으면 중복으로 붙이지 않는다', () => {

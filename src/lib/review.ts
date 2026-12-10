@@ -132,5 +132,6 @@ export const nextReviewDateFromRows = (
 };
 
 export const shouldScheduleRetry = (queue: Word[], index: number, wordId: number): boolean => {
+  if (index >= queue.length - 1) return false;
   return !queue.slice(index + 1).some(word => word.id === wordId);
 };

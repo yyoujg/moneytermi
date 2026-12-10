@@ -17,8 +17,8 @@ import {
 // 이전 선 아이콘 호출부가 넘기던 선 굵기 props는 받아서 버린다.
 export type LineIconProps = IconProps & { strokeWidth?: number | string; absoluteStrokeWidth?: boolean };
 
-// 일반 아이콘은 옅은 채움과 선을, 작은 조작 표시는 굵은 선을 쓴다.
-const createIcon = (Icon: PhosphorIcon, name: string, defaultSize = 24, weight: IconWeight = 'duotone') => {
+// 일반 아이콘은 현재 글자색을 따르는 보통 굵기 선형이다. 작은 조작 표시만 굵은 선을 쓴다.
+const createIcon = (Icon: PhosphorIcon, name: string, defaultSize = 24, weight: IconWeight = 'regular') => {
   const Line = forwardRef<SVGSVGElement, LineIconProps>(({ strokeWidth, absoluteStrokeWidth, size = defaultSize, ...props }, ref) => {
     void [strokeWidth, absoluteStrokeWidth];
     return <Icon weight={weight} color="currentColor" aria-hidden="true" focusable="false" size={size} data-icon={name} {...props} ref={ref} />;

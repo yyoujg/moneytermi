@@ -1,35 +1,39 @@
-import { ActionButton } from '../ui/ActionButton';
-import { SpeechBubble } from '../ui/SpeechBubble';
-import '../StartScreen.css';
-
 export const LearningEmptyState = ({
   title,
   description,
   actionLabel,
   onAction,
-  character,
+  actionPlacement = 'bottom',
 }: {
   title: string;
   description: string;
   actionLabel: string;
   onAction: () => void;
-  character?: 'lesson' | 'quiz' | 'review';
+  actionPlacement?: 'bottom' | 'inline';
 }) => {
-  const copy = <>
-    <h2 className="text-xl font-bold text-[var(--color-ink)]">{title}</h2>
-    <p className={character ? 'type-reading break-keep' : 'text-sm text-[var(--color-ink-4)] break-keep'}>{description}</p>
-  </>;
+  const button = (
+    <button
+      onClick={onAction}
+      className="w-full max-w-sm py-4 rounded-button bg-brand-500 text-sm font-bold text-white active:opacity-90"
+    >
+      {actionLabel}
+    </button>
+  );
+
   return (
-    <div className={`learning-empty-screen app-soft-screen flex h-full min-h-0 flex-col${character ? ' start-scene' : ''}`}>
-      <div className="min-h-0 flex-1 overflow-y-auto">
-        <div className="flex min-h-full flex-col items-center justify-center gap-3 px-8 py-6 text-center">
-          {character ? <SpeechBubble tail="bottom" className="w-full max-w-sm">{copy}</SpeechBubble> : copy}
-          {character && <div className="start-character-stage"><img src={`/otter/poses/otter-${character}.svg`} alt="" aria-hidden="true" className="learning-empty-character" /></div>}
-        </div>
+    <div className="app-soft-screen flex h-full flex-col">
+      <div className="flex-1 flex flex-col items-center justify-center px-8 gap-3 text-center">
+        <h2 className="text-xl font-bold text-[var(--color-ink)]">{title}</h2>
+        <p className={`text-sm text-[var(--color-ink-4)] break-keep ${actionPlacement === 'inline' ? 'mb-16!' : ''}`}>
+          {description}
+        </p>
+        {actionPlacement === 'inline' && button}
       </div>
-      <footer className="learning-empty-footer">
-        <ActionButton fullWidth className="max-w-sm" onClick={onAction}>{actionLabel}</ActionButton>
-      </footer>
+      {actionPlacement === 'bottom' && (
+        <div className="px-5 pb-12">
+          {button}
+        </div>
+      )}
     </div>
   );
 };

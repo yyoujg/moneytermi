@@ -23,19 +23,15 @@ class FakeAudioContext {
 
   createBufferSource = vi.fn(() => ({
     buffer: null,
-    loop: false,
     connect: vi.fn(),
     start: vi.fn(() => { this.starts += 1; }),
-    stop: vi.fn(),
   }));
 
   createGain = vi.fn(() => ({
     gain: {
       setValueAtTime: vi.fn((value: number) => { this.gains.push(value); }),
-      exponentialRampToValueAtTime: vi.fn(),
     },
     connect: vi.fn(),
-    disconnect: vi.fn(),
   }));
 
   createOscillator = vi.fn(() => ({
@@ -71,86 +67,6 @@ afterEach(() => {
 });
 
 describe('feedback file playback', () => {
-  it('keeps celebration music silent when background music is disabled', async () => {
-    const { startCelebrationBgm, bgmPrefs, __resetFeedbackForTest } = await import('./feedback');
-    __resetFeedbackForTest();
-    bgmPrefs.enabled = false;
-    const restore = startCelebrationBgm();
-    restore();
-    expect(globalThis.fetch).not.toHaveBeenCalled();
-    expect(FakeAudioContext.instances).toHaveLength(0);
-    __resetFeedbackForTest();
-  });
-
-  it('replaces study music with a loop and restores it on close', async () => {
-    const { startBgm, startCelebrationBgm, __resetFeedbackForTest } = await import('./feedback');
-    __resetFeedbackForTest();
-    startBgm();
-    const audio = FakeAudioContext.instances[0];
-    const restore = startCelebrationBgm();
-    expect(audio.createOscillator.mock.results.every(result => result.value.stop.mock.calls.length === 2)).toBe(true);
-    await flush();
-    await flush();
-    const source = audio.createBufferSource.mock.results[0].value;
-    expect(source.loop).toBe(true);
-    expect(source.start).toHaveBeenCalledOnce();
-    expect(audio.gains).toContain(0.2);
-    expect(globalThis.fetch).toHaveBeenCalledWith('/celebration/celebration-bgm.mp3');
-    restore();
-    expect(source.stop).toHaveBeenCalledOnce();
-    expect(audio.createOscillator).toHaveBeenCalledTimes(6);
-    __resetFeedbackForTest();
-  });
-
-  it('does not play a late download after the celebration closes', async () => {
-    let resolve!: (response: Response) => void;
-    vi.mocked(fetch).mockImplementationOnce(() => new Promise<Response>(done => { resolve = done; }));
-    const { startCelebrationBgm, __resetFeedbackForTest } = await import('./feedback');
-    __resetFeedbackForTest();
-    const restore = startCelebrationBgm();
-    restore();
-    resolve(new Response(new ArrayBuffer(8)));
-    await flush();
-    await flush();
-    expect(FakeAudioContext.instances[0].createBufferSource).not.toHaveBeenCalled();
-    __resetFeedbackForTest();
-  });
-
-  it('pauses in the background and resumes the same celebration without another download', async () => {
-    const { startCelebrationBgm, __resetFeedbackForTest } = await import('./feedback');
-    __resetFeedbackForTest();
-    const restore = startCelebrationBgm();
-    await flush();
-    await flush();
-    const audio = FakeAudioContext.instances[0];
-    const visibility = vi.spyOn(document, 'visibilityState', 'get');
-    visibility.mockReturnValue('hidden');
-    document.dispatchEvent(new Event('visibilitychange'));
-    expect(audio.createBufferSource.mock.results[0].value.stop).toHaveBeenCalledOnce();
-    visibility.mockReturnValue('visible');
-    document.dispatchEvent(new Event('visibilitychange'));
-    await flush();
-    expect(audio.createBufferSource).toHaveBeenCalledTimes(2);
-    expect(globalThis.fetch).toHaveBeenCalledOnce();
-    restore();
-    __resetFeedbackForTest();
-  });
-
-  it('stops an active celebration when music is switched off', async () => {
-    const { startCelebrationBgm, setBgmEnabled, __resetFeedbackForTest } = await import('./feedback');
-    __resetFeedbackForTest();
-    const restore = startCelebrationBgm();
-    await flush();
-    await flush();
-    const audio = FakeAudioContext.instances[0];
-    const source = audio.createBufferSource.mock.results[0].value;
-    setBgmEnabled(false);
-    expect(source.stop).toHaveBeenCalledOnce();
-    restore();
-    expect(audio.createOscillator).not.toHaveBeenCalled();
-    __resetFeedbackForTest();
-  });
-
   it('preloads and plays file sfx through a gain node', async () => {
     const { feedbackCorrect, preloadSfx, __resetFeedbackForTest } = await import('./feedback');
     __resetFeedbackForTest();

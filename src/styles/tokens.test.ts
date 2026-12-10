@@ -30,21 +30,9 @@ const contrast = (a: string, b: string) => {
   return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
 };
 
-it('메인 컬러는 #F9740E, 그 위 글씨는 #FFFFFF로 고정한다', () => {
-  for (const role of ['--orange-500', '--accent-brand', '--color-brand-action', '--color-brand-accent', '--color-brand-decoration', '--color-progress', '--color-accent-line', '--color-accent-line-strong', '--color-node-ring', '--color-brand-line', '--color-brand-line-strong']) {
-    expect(resolve(role, light), role).toBe('#f9740e');
-  }
-  for (const role of ['--color-on-brand', '--color-on-progress']) {
-    expect(resolve(role, light), role).toBe('#ffffff');
-  }
-});
-
 for (const [name, values] of [['라이트', light]] as const) {
   describe(`${name} 디자인 시스템`, () => {
     for (const [foreground, background] of [
-      ['--color-brand-text', '--color-card'],
-      ['--color-brand-text', '--color-surface'],
-      ['--color-brand-text', '--color-accent-soft'],
       ['--color-on-action', '--color-action-secondary'],
       ['--color-on-action', '--color-button-disabled'],
       ['--color-on-action', '--color-action-secondary-pressed'],
@@ -53,20 +41,25 @@ for (const [name, values] of [['라이트', light]] as const) {
       ['--color-ink-2', '--color-card'],
       ['--color-ink-3', '--color-card'],
       ['--color-ink-4', '--color-canvas'],
+      ['--color-brand-text', '--color-brand-soft'],
       ['--color-success-foreground', '--color-success-soft'],
       ['--color-danger-foreground', '--color-danger-soft'],
       ['--color-tooltip-ink', '--color-tooltip'],
       ['--color-selection-ink', '--color-selection-soft'],
+      ['--color-reward-foreground', '--color-card'],
+      ['--color-reward-foreground', '--color-canvas'],
+      ['--color-reward-foreground', '--color-surface'],
       ['--color-ink-3', '--color-filter-tray'],
     ]) {
       it(`${foreground} / ${background} 글자 대비가 4.5 이상이다`, () => {
         expect(contrast(resolve(foreground, values), resolve(background, values))).toBeGreaterThanOrEqual(4.5);
       });
     }
-    it('주행동은 원래 메인 주황과 흰 글자를 유지한다', () => {
-      expect(resolve('--color-brand-action', values)).toBe('#f9740e');
-      expect(resolve('--color-brand-pressed', values)).toBe('#f56f00');
+    it('주행동은 진한 갈색 바탕에 흰 글자를 쓰고 글자 대비 4.5:1을 넘는다', () => {
+      expect(resolve('--color-brand-action', values)).toBe('#5e5248');
       expect(resolve('--color-on-brand', values)).toBe('#ffffff');
+      expect(resolve('--color-brand-pressed', values)).toBe('#4a4039');
+      expect(contrast(resolve('--color-on-brand', values), resolve('--color-brand-action', values))).toBeGreaterThanOrEqual(4.5);
     });
     it('누름 색은 기본보다 어둡고 보조 버튼의 상태를 유지한다', () => {
       expect(resolve('--color-brand-pressed', values)).not.toBe(resolve('--color-brand-action', values));
@@ -81,19 +74,24 @@ for (const [name, values] of [['라이트', light]] as const) {
         expect(resolve(key, values), key).toMatch(/^#[\da-f]{6}$/i);
       }
     });
-    it('밝은 보조 버튼은 옅은 주황 면과 메인 주황 글자를 사용한다', () => {
-      expect(resolve('--color-action-soft', values)).toBe(resolve('--color-accent-soft', values));
-      expect(resolve('--color-on-action-soft', values)).toBe(resolve('--color-accent-foreground', values));
+    it('밝은 보조 버튼은 바탕과 구분되는 중성 면과 짙은 글자로 충분한 대비를 사용한다', () => {
+      // 라이트는 surface가 canvas와 거의 같아 한 단계 진한 회색을 쓴다
+      expect(resolve('--color-action-soft', values)).toBe(name === '라이트' ? '#e9e3da' : resolve('--color-surface', values));
+      expect(resolve('--color-on-action-soft', values)).toBe(resolve('--color-ink-2', values));
+      for (const background of ['--color-action-soft', '--color-action-soft-pressed']) {
+        expect(contrast(resolve('--color-on-action-soft', values), resolve(background, values))).toBeGreaterThanOrEqual(4.5);
+      }
     });
-    it('중성 경계는 비문자 대비 3 이상을 유지한다', () => {
-      for (const foreground of ['--color-line-strong']) {
+    it('진행·강한 경계는 비문자 대비 3 이상을 유지한다', () => {
+      for (const foreground of ['--color-progress', '--color-line-strong']) {
         expect(contrast(resolve(foreground, values), resolve('--color-canvas', values)), foreground).toBeGreaterThanOrEqual(3);
       }
-      for (const foreground of ['--color-line-strong']) {
+      for (const foreground of ['--color-progress', '--color-line-strong']) {
         for (const background of ['--color-card', '--color-surface']) {
           expect(contrast(resolve(foreground, values), resolve(background, values)), foreground + background).toBeGreaterThanOrEqual(3);
         }
       }
+      expect(contrast(resolve('--color-brand-line-strong', values), resolve('--color-selection-soft', values))).toBeGreaterThanOrEqual(3);
     });
     it('새 여섯 역할은 두 테마에서 해석되고 페이지별로 덮어쓰지 않는다', () => {
       for (const key of ['--color-progress', '--color-reward-foreground', '--color-selection-soft', '--color-selection-ink', '--color-character-stage', '--color-filter-tray']) {
@@ -104,9 +102,9 @@ for (const [name, values] of [['라이트', light]] as const) {
       }
       expect(contrast(resolve('--color-selection-ink', values), resolve('--color-selection-soft', values))).toBeGreaterThanOrEqual(4.5);
       expect(resolve('--color-character-stage', values)).toBe(resolve('--color-surface', values));
-      expect(resolve('--color-filter-tray', values)).toBe(resolve('--gray-100', values));
+      expect(resolve('--color-filter-tray', values)).toBe(name === '라이트' ? '#e9e3da' : '#222036');
     });
-    it('주행동과 중성 채움 버튼은 흰 글자를 쓴다', () => {
+    it('주행동·중성 채움 버튼 글자는 모두 흰색이다', () => {
       expect(resolve('--color-on-brand', values)).toBe('#ffffff');
       expect(resolve('--color-on-action', values)).toBe('#ffffff');
     });
@@ -118,16 +116,15 @@ describe('이해 확인의 정답·오답 표현', () => {
     expect(css).not.toContain('--color-answer-');
     expect(indexCss).not.toContain('.lesson-feedback-character');
     expect(indexCss).toContain('.lesson-complete-score-track > span { background: var(--color-progress); }');
-    for (const [values, success, danger] of [[light, '#142e52', '#b23a33']] as const) {
+    for (const [values, success, danger] of [[light, '#1f1a17', '#b23a33']] as const) {
       expect(resolve('--color-success-foreground', values)).toBe(success);
       expect(resolve('--color-danger-foreground', values)).toBe(danger);
     }
   });
-  it('정답과 내 선택은 배경 박스 없이 초록과 빨강 글자로 구분한다', () => {
+  it('정답 칸은 초록, 내 선택(오답) 칸은 빨강 바탕으로 한눈에 구분한다', () => {
     const body = (selector: string) => { const start = indexCss.indexOf(selector + ' {'); return indexCss.slice(start, indexCss.indexOf('}', start)); };
-    expect(body('.lesson-feedback-answer')).toContain('background: transparent');
-    expect(body('.lesson-feedback-answer .lesson-feedback-label')).toContain('color: var(--accent-green-ink)');
-    expect(body('.lesson-feedback-my-answer')).toContain('background: transparent');
+    expect(body('.lesson-feedback-answer')).toContain('background: var(--accent-green-soft)');
+    expect(body('.lesson-feedback-my-answer')).toContain('background: var(--color-danger-soft)');
     expect(body('.lesson-feedback-my-answer')).toContain('color: var(--color-danger-foreground)');
   });
 });
@@ -137,7 +134,7 @@ describe('색상 정의의 단일 원본', () => {
     for (const key of ['canvas', 'card', 'surface']) {
       expect(css.match(new RegExp('--color-' + key + ':', 'g'))).toHaveLength(1);
     }
-    expect(resolve('--color-canvas', light)).toBe('#f7f9fe');
+    expect(resolve('--color-canvas', light)).toBe('#f4f1ec');
     const recap = readFileSync(resolvePath(cwd(), 'src/components/WeeklyRecap.tsx'), 'utf8');
     expect(recap).toContain('bg-[var(--color-canvas)]');
     expect(recap).not.toContain('bg-[var(--color-hero-start)]');
@@ -151,14 +148,12 @@ describe('색상 정의의 단일 원본', () => {
     expect(definition).not.toContain('--color-brand');
     expect(definition).not.toContain('3px');
   });
-  it('밝은 선 장식과 읽을 수 있는 주황 글자를 분리한다', () => {
+  it('보라가 구조색이고 브랜드 장식·글자 역할은 진한 보라 하나로 모은다', () => {
     for (const values of [light]) {
-      for (const role of ['--accent-brand-ink', '--color-brand-text', '--color-brand-on-light-surface', '--color-accent-foreground', '--color-reward-foreground', '--color-on-action-soft']) {
-        expect(contrast(resolve(role, values), resolve('--color-accent-soft', values)), role).toBeGreaterThanOrEqual(4.5);
-      }
-      for (const role of ['--color-brand-decoration', '--color-accent-line', '--color-accent-line-strong', '--color-node-ring']) {
-        expect(resolve(role, values), role).toBe(resolve('--accent-brand', values));
-      }
+      expect(resolve('--color-brand-text', values)).toBe(resolve('--accent-brand-ink', values));
+      expect(resolve('--color-brand-on-light-surface', values)).toBe(resolve('--accent-brand-ink', values));
+      expect(resolve('--color-brand-decoration', values)).toBe(resolve('--accent-brand-ink', values));
+      expect(contrast(resolve('--color-brand-text', values), resolve('--color-brand-soft', values))).toBeGreaterThanOrEqual(4.5);
     }
     expect(indexCss).toContain('--color-brand-ink: var(--color-brand-decoration)');
     expect(indexCss).toContain('.text-brand-ink { color: var(--color-brand-text) !important; }');
@@ -188,9 +183,9 @@ describe('색상 정의의 단일 원본', () => {
     const withoutCommentsAndSwitchSelector = indexCss.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\[style\*="#[\da-f]+"\]/gi, '');
     expect(withoutCommentsAndSwitchSelector).not.toMatch(/#[\da-f]{3,8}\b/i);
   });
-  it('히어로는 주황 팔레트를 쓰고 통계의 큰 표면은 공통 중성 역할을 따른다', () => {
-    expect(resolve('--color-hero-start', light)).toBe('#f9740e');
-    expect(resolve('--color-hero-end', light)).toBe('#d04a00');
+  it('히어로와 통계의 큰 표면은 공통 중성 역할을 따른다', () => {
+    expect(resolve('--color-hero-start', light)).toBe('#a39382');
+    expect(resolve('--color-hero-end', light)).toBe('#8c7c6d');
     expect(light['--color-xp-soft']).toBe('var(--color-surface)');
     expect(light['--color-points-soft']).toBe('var(--color-surface)');
   });
@@ -208,7 +203,7 @@ describe('배지·리그·프로필의 기존 표현 보존', () => {
     expect(identity['--color-brand-ink']).toBe('var(--color-brand-decoration)');
     expect(identity['--color-brand-cream']).toBe('var(--color-brand-soft)');
     expect(identity['--radius-card']).toBe('var(--shape-card)');
-    expect(resolve('--color-canvas', light)).toBe('#f7f9fe');
+    expect(resolve('--color-canvas', light)).toBe('#f4f1ec');
   });
   for (const [name, base, selector] of [['라이트', light, scope]] as const) {
     it(`${name} 마이페이지·리그는 같은 중성 바탕을 사용하고 글자 대비도 유지한다`, () => {
@@ -242,12 +237,12 @@ describe('배지·리그·프로필의 기존 표현 보존', () => {
 
 
 describe('그림자 없는 테두리 카드와 평면 버튼 표면', () => {
-  it('카드는 둥근 사각형, 버튼과 칩은 알약 모양의 공통 원본을 사용한다', () => {
+  it('모든 테마와 화면이 같은 둥근 모서리 원본을 사용한다', () => {
     for (const values of [light]) {
-      expect(values['--shape-card']).toBe('28px');
-      expect(values['--shape-button']).toBe('var(--shape-full)');
-      expect(values['--shape-chip']).toBe('var(--shape-full)');
-      expect(values['--shape-inset']).toBe('20px');
+      expect(values['--shape-card']).toBe('40px');
+      expect(values['--shape-button']).toBe('var(--shape-card)');
+      expect(values['--shape-chip']).toBe('var(--shape-card)');
+      expect(values['--shape-inset']).toBe('var(--shape-card)');
       expect([values['--shape-sm'], values['--shape-md'], values['--shape-lg'], values['--shape-xl']]).toEqual(['4px', '6px', '8px', '12px']);
       const shadows = Object.keys(values).filter(key => key.startsWith('--shadow-'));
       expect(shadows).toEqual(expect.arrayContaining(['--shadow-card', '--shadow-card-pressed', '--shadow-choice', '--shadow-action', '--shadow-action-secondary', '--shadow-action-soft', '--shadow-action-pressed']));
@@ -274,7 +269,7 @@ describe('다른 그림과 통일한 원형 파스텔 순위 표시', () => {
   for (const [name, values] of [['라이트', light]] as const) {
     it(`${name} 숫자는 테마와 관계없이 밝은 그림 안에서 충분히 구분된다`, () => {
       expect(contrast(resolve('--color-league-symbol-ink', values), '#fffbf3')).toBeGreaterThanOrEqual(4.5);
-      expect(resolve('--color-league-symbol-ink', values)).toBe('#344e70');
+      expect(resolve('--color-league-symbol-ink', values)).toBe('#3d3530');
       expect(indexCss).toContain('.league-rank-badge[data-podium] { color: var(--color-neutral-strong); font-weight: var(--font-weight-bold); }');
       expect(indexCss).toContain('.league-rank-value { position: absolute; inset-inline: 0; top: 7px;');
       expect(indexCss).not.toContain(".league-rank-badge[data-podium='3'] .league-rank-value");
@@ -318,19 +313,14 @@ describe('원시값과 의미 역할의 2단계 구조', () => {
   });
 });
 
-describe('OG 이미지의 주황 메인과 하늘색 보조 팔레트', () => {
-  it('라이트는 하늘색 바탕·흰 카드·주황 행동·남색 제목을 사용한다', () => {
-    expect(resolve('--color-canvas', light)).toBe('#f7f9fe');
+describe('주황 메인과 따뜻한 보조 팔레트', () => {
+  it('라이트는 옅은 회색 바탕·흰 섹션·세이지 행동·진한 세이지 강조를 사용한다', () => {
+    expect(resolve('--color-canvas', light)).toBe('#f4f1ec');
     expect(resolve('--color-card', light)).toBe('#ffffff');
-    expect(resolve('--color-surface', light)).toBe('#f1f5fc');
-    expect(resolve('--color-on-brand', light)).toBe('#ffffff');
-    expect(resolve('--color-brand-decoration', light)).toBe('#f9740e');
-    expect(resolve('--color-brand-accent', light)).toBe('#f9740e');
-    expect(resolve('--color-ink', light)).toBe('#142e52');
-    expect(resolve('--color-brand-backdrop', light)).toBe('#f7f9fe');
-    for (const foreground of ['--color-ink', '--color-ink-3']) {
-      expect(contrast(resolve(foreground, light), resolve('--color-brand-backdrop', light))).toBeGreaterThanOrEqual(4.5);
-    }
+    expect(resolve('--color-surface', light)).toBe('#f4f1ec');
+    expect(resolve('--color-brand-action', light)).toBe('#5e5248');
+    expect(resolve('--color-brand-decoration', light)).toBe('#5e5248');
+    expect(resolve('--color-brand-accent', light)).toBe('#a39382');
   });
   it('마이페이지·리그의 구분선도 공통 중성·민트 역할을 상속한다', () => {
     for (const selector of [':is(.my-page-screen, .league-screen, .identity-badge, .badge-tone)']) {
@@ -389,12 +379,12 @@ describe('컬러와 타이포그래피 역할 계층', () => {
       for (const name of ['--color-brand-action', '--color-accent-foreground', '--color-accent-soft', '--color-progress', '--color-ink', '--color-ink-2', '--color-ink-3']) {
         expect(resolve(name, values)).toMatch(/^#[\da-f]{6}$/i);
       }
+      expect(contrast(resolve('--color-accent-foreground', values), resolve('--color-accent-soft', values))).toBeGreaterThanOrEqual(4.5);
     }
   });
-  it('채운 책 아이콘은 메인 주황 바탕과 흰 아이콘을 사용한다', () => {
+  it('두 테마에서 채운 책 아이콘과 배경을 3:1 이상으로 구분한다', () => {
     for (const values of [light]) {
-      expect(resolve('--color-on-progress', values)).toBe('#ffffff');
-      expect(resolve('--color-progress', values)).toBe(resolve('--color-brand-action', values));
+      expect(contrast(resolve('--color-on-progress', values), resolve('--color-progress', values))).toBeGreaterThanOrEqual(3);
     }
   });
   it('페이지, 섹션, 본문, 설명, 캡션의 크기가 순서대로 작아진다', () => {
