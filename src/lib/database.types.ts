@@ -157,6 +157,37 @@ export type Database = {
         };
         Relationships: [];
       };
+      news_scraps: {
+        Row: {
+          id: string;
+          user_id: string;
+          scrap_date: string;
+          image_data: string;
+          what: string;
+          why: string;
+          so_what: string;
+          word_ids: number[];
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          scrap_date: string;
+          image_data: string;
+          what?: string;
+          why?: string;
+          so_what?: string;
+          word_ids?: number[];
+          created_at?: string;
+        };
+        Update: {
+          what?: string;
+          why?: string;
+          so_what?: string;
+          word_ids?: number[];
+        };
+        Relationships: [];
+      };
       attendance: {
         Row: {
           id: string;

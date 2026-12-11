@@ -10,5 +10,5 @@ export default defineConfig({
   navigationBar: {
     withBackButton: true,
   },
-  permissions: [],
+  permissions: [{ name: 'photos', access: 'read' }],
 });

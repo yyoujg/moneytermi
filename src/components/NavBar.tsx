@@ -5,11 +5,11 @@ import { useAppContext } from '../context/AppContext';
 import { Storage } from '../lib/storage';
 import { weekStart } from '../lib/league';
 
-// 코스(패스)가 메인. /home은 경로를 그대로 두고 라벨만 퀘스트로 바꾼다 —
-// 딥링크 allowlist와 푸시 랜딩이 /home을 쓰고 있어 경로를 바꾸면 같이 깨진다.
+// 코스(패스)가 메인. 퀘스트(/home) 탭 자리는 경제신문 스크랩이 쓴다.
+// /home 라우트는 딥링크 allowlist와 푸시 랜딩이 쓰고 있어 그대로 둔다.
 const NAV_ITEMS = [
   { path: '/course', icon: 'home', label: '홈' },
-  { path: '/home', icon: 'quest', label: '퀘스트' },
+  { path: '/scrap', icon: 'scrap', label: '스크랩' },
   { path: '/league', icon: 'league', label: '리그' },
   { path: '/my', icon: 'my', label: '마이' },
 ] satisfies { path: string; icon: string; label: string }[];
@@ -21,16 +21,14 @@ const NavBar = () => {
   const { pathname } = useLocation();
   const insets = useSafeAreaInsets();
   const wrapRef = useRef<HTMLDivElement>(null);
-  const { hydrated, missions, xp } = useAppContext();
+  const { hydrated, xp } = useAppContext();
   const [seenLeagueWeek, setSeenLeagueWeek] = useState<string | null>(null);
 
-  const HIDDEN_PATHS = ['/quiz', '/lesson-check', '/lesson-intro', '/word-card', '/review', '/league/rules', '/welcome', '/daily-alarm'];
+  const HIDDEN_PATHS = ['/quiz', '/lesson-check', '/lesson-intro', '/word-card', '/review', '/league/rules', '/welcome', '/daily-alarm', '/scrap/new'];
   const hidden = HIDDEN_PATHS.some(p => pathname.startsWith(p));
   const currentLeagueWeek = String(weekStart());
-  const hasQuestUpdate = hydrated && Object.values(missions).some(m => !m.isRewarded && m.current >= m.target);
   const hasLeagueUpdate = hydrated && seenLeagueWeek !== null && xp > 0 && seenLeagueWeek !== currentLeagueWeek && !pathname.startsWith('/league');
   const newByPath: Record<string, boolean> = {
-    '/home': hasQuestUpdate && !pathname.startsWith('/home'),
     '/league': hasLeagueUpdate,
     // 마이 점은 뺐다. 새 배지는 획득 축하 창이 바로 알려준다
   };

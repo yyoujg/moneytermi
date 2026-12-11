@@ -74,7 +74,7 @@ beforeEach(() => {
 });
 
 describe('NavBar new badges', () => {
-  it.each(['/course', '/course/topics', '/home', '/league', '/my'])('%s에서 메뉴명 없이 아이콘으로 선택을 구분한다', async path => {
+  it.each(['/course', '/course/topics', '/scrap', '/league', '/my'])('%s에서 메뉴명 없이 아이콘으로 선택을 구분한다', async path => {
     const container = await mount(path);
     const active = container.querySelector('button[aria-current="page"]');
     expect(active).toBeInTheDocument();
@@ -82,7 +82,7 @@ describe('NavBar new badges', () => {
     expect(active?.querySelector('img[data-nav-icon]')).toHaveAttribute('aria-hidden', 'true');
     expect(active?.querySelector('img[data-nav-icon]')?.getAttribute('src')).not.toContain('-inactive');
     expect(active?.querySelector('img[data-nav-icon]')?.parentElement).toHaveClass('text-[var(--color-accent-foreground)]');
-    for (const label of ['홈', '퀘스트', '리그', '마이']) {
+    for (const label of ['홈', '스크랩', '리그', '마이']) {
       expect(navButton(container, label)).toHaveAccessibleName(label);
       expect(navButton(container, label)?.textContent).toBe('');
     }
@@ -90,20 +90,6 @@ describe('NavBar new badges', () => {
       expect(inactive.querySelector('img[data-nav-icon]')?.getAttribute('src')).toContain('-inactive.svg');
       expect(inactive.querySelector('img[data-nav-icon]')?.parentElement).toHaveClass('text-[var(--color-icon-inactive)]');
     }
-  });
-
-  it('받을 수 있는 퀘스트 보상이 있으면 퀘스트 탭에 NEW를 표시한다', async () => {
-    baseContext({
-      missions: {
-        m1: { id: 'm1', title: '퀴즈 풀기', reward: 10, current: 1, target: 1, isRewarded: false, sortOrder: 10 },
-      },
-    });
-
-    const container = await mount();
-
-    expect(container.querySelector('button[aria-label="퀘스트, 새 내용 있음"]')).toBeInTheDocument();
-    // 새 내용은 글자 대신 작은 점으로 보이고, 읽기 프로그램에는 aria-label로 전달한다.
-    expect(navButton(container, '퀘스트')?.querySelector('span[aria-hidden="true"].rounded-full')).toBeInTheDocument();
   });
 
   it('이번 주 리그를 아직 확인하지 않았으면 NEW를 표시하고 방문하면 저장한다', async () => {

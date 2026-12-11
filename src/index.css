@@ -1498,3 +1498,37 @@ button.lesson-question-option[data-scenario-result="wrong"] { border-color: var(
 .course-word-result-body { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: var(--space-1); }
 .course-word-result-title { color: var(--color-ink); font-weight: 700; }
 .course-word-result-meaning { overflow: hidden; color: var(--color-ink-2); font-size: 14px; text-overflow: ellipsis; white-space: nowrap; }
+
+/* 경제신문 스크랩 */
+.scrap-screen { gap: var(--space-5); padding: var(--space-6) var(--space-5) var(--space-6); }
+.scrap-header { display: flex; flex-direction: column; gap: var(--space-1); }
+.scrap-calendar { padding: var(--box-pad-y) var(--box-pad-x); }
+.scrap-calendar-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-3); }
+.scrap-month-button { display: flex; width: 44px; height: 44px; align-items: center; justify-content: center; color: var(--color-ink-2); }
+.scrap-month-button:disabled { color: var(--color-line-strong); }
+.scrap-calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--space-1); text-align: center; }
+.scrap-weekday { padding-bottom: var(--space-1); color: var(--color-ink-3); font-size: var(--font-size-caption); }
+.scrap-day { position: relative; width: 100%; aspect-ratio: 1; border-radius: var(--shape-card); color: var(--color-ink); font-size: var(--font-size-label); font-weight: 600; }
+.scrap-day:disabled { color: var(--color-placeholder); }
+.scrap-day[data-today] { color: var(--color-accent-foreground); }
+.scrap-day[data-scrapped]::after { content: ''; position: absolute; bottom: 4px; left: 50%; width: 6px; height: 6px; border-radius: 50%; background: var(--color-brand-action); transform: translateX(-50%); }
+.scrap-day[aria-pressed="true"] { background: var(--color-brand-action); color: var(--color-on-brand); }
+.scrap-day[aria-pressed="true"][data-scrapped]::after { background: var(--color-on-brand); }
+.scrap-day-section, .scrap-form-section { display: flex; flex-direction: column; gap: var(--space-3); }
+.scrap-empty { padding: var(--space-5) 0; text-align: center; }
+.scrap-item { display: flex; flex-direction: column; gap: var(--space-4); padding: var(--box-pad-y) var(--box-pad-x); }
+.scrap-item-image { display: block; width: 100%; max-height: 360px; border: 1px solid var(--color-line); border-radius: var(--shape-card); background: var(--color-surface); object-fit: contain; }
+.scrap-item-image-empty { height: 160px; }
+.scrap-item-fields { display: flex; flex-direction: column; gap: var(--space-3); margin: 0; }
+.scrap-item-fields dt { color: var(--color-accent-foreground); font-size: var(--font-size-caption); font-weight: 700; }
+.scrap-item-fields dd { margin: var(--space-1) 0 0; color: var(--color-ink); font-size: var(--font-size-body); line-height: var(--line-height-body); white-space: pre-wrap; }
+.scrap-chips { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.scrap-chip { display: inline-flex; min-height: 36px; align-items: center; gap: var(--space-1); padding: 0 var(--space-3); border-radius: var(--shape-card); background: var(--color-accent-soft); color: var(--color-accent-foreground); font-size: var(--font-size-label); font-weight: 700; }
+.scrap-field { display: flex; flex-direction: column; gap: var(--space-2); }
+.scrap-field-label { color: var(--color-accent-foreground); font-size: var(--font-size-label); font-weight: 700; }
+.scrap-field textarea { width: 100%; padding: var(--space-3) var(--space-4); border: 1px solid var(--color-line); border-radius: var(--shape-card); background: var(--color-card); color: var(--color-ink); font-size: 16px; line-height: var(--line-height-body); resize: none; }
+.scrap-field textarea::placeholder { color: var(--color-placeholder); }
+.scrap-add-label { color: var(--color-accent-foreground); font-size: var(--font-size-label); font-weight: 700; }
+.course-word-result:disabled .scrap-add-label { color: var(--color-ink-3); }
+.scrap-save { display: flex; flex-direction: column; gap: var(--space-2); padding-bottom: var(--space-4); }
+.scrap-error { color: var(--color-danger-foreground); font-size: var(--font-size-label); }
