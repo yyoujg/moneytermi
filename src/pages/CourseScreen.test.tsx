@@ -279,7 +279,9 @@ describe('CourseScreen energy gates', () => {
     expect(container.querySelector('[data-location]')).toHaveTextContent('/course/topics');
     expect(container.querySelector('.course-home-hero')).toBeNull();
     expect(container.querySelector('.course-home-more')).toBeNull();
-    expect(container.querySelectorAll('[role="tab"]')).toHaveLength(6);
+    expect(container.querySelectorAll('[role="tab"]')).toHaveLength(5);
+    // 전체 탭 없이 지금 배우는 주제의 난이도가 먼저 열린다
+    expect(container.querySelector('[role="tab"][aria-selected="true"]')).toHaveTextContent('입문');
     expect(document.activeElement).toBe(container.querySelector('#course-catalog-title'));
     expect(container.querySelectorAll('.course-home-topic')).toHaveLength(2);
     expect(container.querySelector('.course-topic-index')).toBeNull();
@@ -301,18 +303,18 @@ describe('CourseScreen energy gates', () => {
     baseContext({ courses: [course(), { ...course({ id: 'c2', category: '금융', startId: 5 }), level: '중급' }] });
     const { container } = await mount(`/course/topics?level=${encodeURIComponent(level)}`);
     expect(container.querySelector('.course-home-hero')).toBeNull();
-    expect(container.querySelector('[role="tab"][aria-selected="true"]')).toHaveTextContent(level === '중급' ? '기본' : '전체');
-    expect(container.querySelectorAll('.course-home-topic')).toHaveLength(level === '중급' ? 1 : 2);
+    expect(container.querySelector('[role="tab"][aria-selected="true"]')).toHaveTextContent(level === '중급' ? '기본' : '입문');
+    expect(container.querySelectorAll('.course-home-topic')).toHaveLength(1);
   });
 
-  it('중급 탭과 전체 탭이 목록을 바꾸고 원래 주제 인덱스로 연다', async () => {
+  it('난이도 탭이 목록을 바꾸고 원래 주제 인덱스로 연다', async () => {
     const advanced = { ...course({ id: 'c2', category: '금융', startId: 5 }), level: '중급' } as Course;
     // 중급은 기초를 끝내야 열린다: 기초 레슨(용어 1~4)과 퀴즈(c1-q1)를 끝낸 상태
     baseContext({ courses: [course(), advanced], knownIds: new Set([1, 2, 3, 4]) });
     state.doneNodes = new Set(['c1-q1', 'c1-r']);
     const { container } = await mount('/course/topics');
     const filters = [...container.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
-    expect(filters.map(button => button.textContent?.trim())).toEqual(['전체', '입문', '기본', '응용', '전문', 'TESAT']);
+    expect(filters.map(button => button.textContent?.trim())).toEqual(['입문', '기본', '응용', '전문', 'TESAT']);
     const intermediate = filters.find(button => button.textContent?.trim() === '기본');
     expect(intermediate).toBeDefined();
     await act(async () => intermediate!.click());
@@ -320,8 +322,8 @@ describe('CourseScreen energy gates', () => {
     expect(container.querySelector('[role="tabpanel"]')).toHaveAttribute('aria-labelledby', intermediate!.id);
     expect(container.querySelectorAll('.course-home-topic')).toHaveLength(1);
     expect(container.querySelector('.course-home-topic')).toHaveAttribute('aria-label', '기본 금융 주제 열기');
-    await act(async () => filters.find(button => button.textContent?.trim() === '전체')!.click());
-    expect(container.querySelectorAll('.course-home-topic')).toHaveLength(2);
+    await act(async () => filters.find(button => button.textContent?.trim() === '입문')!.click());
+    expect(container.querySelectorAll('.course-home-topic')).toHaveLength(1);
     await act(async () => intermediate!.click());
     const topic = [...container.querySelectorAll<HTMLButtonElement>('.course-home-topic')].find(button => button.getAttribute('aria-label') === '기본 금융 주제 열기');
     await act(async () => topic!.click());
@@ -341,13 +343,13 @@ describe('CourseScreen energy gates', () => {
     expect(tabs[1]).toHaveAttribute('aria-selected', 'true');
     expect(tabs.filter(tab => tab.tabIndex === 0)).toEqual([tabs[1]]);
     await press(1, 'End');
-    expect(document.activeElement).toBe(tabs[5]);
+    expect(document.activeElement).toBe(tabs[4]);
     expect(container.querySelector('[role="tabpanel"]')).toHaveTextContent('이 난이도는 준비 중. 다른 주제부터 접수하자.');
-    await press(5, 'ArrowRight');
+    await press(4, 'ArrowRight');
     expect(document.activeElement).toBe(tabs[0]);
     await press(0, 'ArrowLeft');
-    expect(document.activeElement).toBe(tabs[5]);
-    await press(5, 'Home');
+    expect(document.activeElement).toBe(tabs[4]);
+    await press(4, 'Home');
     expect(document.activeElement).toBe(tabs[0]);
     expect(container.querySelectorAll('.course-home-topic')).toHaveLength(1);
   });
@@ -697,7 +699,7 @@ describe('홈 화면 없음', () => {
 describe('TESAT 트랙', () => {
   it('일반 코스를 덜 끝냈어도 TESAT 코스의 첫 단계는 열린다', async () => {
     baseContext({ courses: [course(), { ...course({ id: 'tesat_d01', startId: 5 }), level: 'TESAT', category: '1일차 경제학의 기초와 합리적 선택' }] });
-    const { container } = await mount('/course/topics');
+    const { container } = await mount('/course/topics?level=TESAT');
     const tesat = [...container.querySelectorAll<HTMLButtonElement>('.course-home-topic')].find(button => button.textContent?.includes('1일차'));
     expect(tesat).toBeDefined();
     expect(tesat).not.toBeDisabled();

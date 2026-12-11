@@ -23,7 +23,8 @@ const STEP_BUDDIES = [
   '/otter/poses/otter-lesson.svg', '/otter/poses/otter-review.svg', '/otter/poses/otter-quest.svg',
   '/otter/poses/otter-complete.svg', '/otter/poses/otter-home.svg',
 ];
-const LEVEL_TABS = ['전체', '기초', '중급', '고급', '심화', 'TESAT'];
+// 전체 탭은 같은 주제명이 난이도마다 반복돼 두지 않는다. 처음엔 지금 배우는 주제의 난이도를 연다
+const LEVEL_TABS = ['기초', '중급', '고급', '심화', 'TESAT'];
 const TOPIC_ART: Record<string, string> = {
   '경제 기초 개념': '/icons/stat/icon-terms.svg',
   '가계·소비·부동산': '/icons/nav/home.svg',
@@ -268,10 +269,11 @@ const CourseScreen = () => {
     return () => document.removeEventListener('pointerdown', close);
   }, [bubbleId]);
   const newlyDoneCount = newlyDone.size;
-  const requestedLevel = searchParams.get('level') ?? '전체';
-  const selectedLevel = LEVEL_TABS.includes(requestedLevel) ? requestedLevel : '전체';
+  const focusTopic = focus ? topics.find(topic => topic.parts.some(part => part.section.course.id === focus.courseId)) : null;
+  const requestedLevel = searchParams.get('level') ?? '';
+  const selectedLevel = LEVEL_TABS.includes(requestedLevel) ? requestedLevel : focusTopic?.level ?? LEVEL_TABS[0];
   const setSelectedLevel = (level: string) => {
-    setSearchParams(level === '전체' ? {} : { level }, { replace: true });
+    setSearchParams({ level }, { replace: true });
     document.querySelector('.course-screen')?.scrollTo({ top: 0 });
   };
   const [wordQuery, setWordQuery] = useState('');
@@ -280,8 +282,7 @@ const CourseScreen = () => {
   const wordResults = normalizedQuery
     ? allWords.filter(word => word.word.replace(/\s/g, '').toLowerCase().includes(normalizedQuery)).slice(0, 30)
     : [];
-  const visibleTopics = topics.filter(topic => selectedLevel === '전체' || topic.level === selectedLevel);
-  const focusTopic = focus ? topics.find(topic => topic.parts.some(part => part.section.course.id === focus.courseId)) : null;
+  const visibleTopics = topics.filter(topic => topic.level === selectedLevel);
 
   useLayoutEffect(() => {
     document.querySelector('.course-screen')?.scrollTo({ top: 0 });
@@ -439,7 +440,7 @@ const CourseScreen = () => {
                 event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[next]?.focus();
               }}
               className="course-home-filter"
-            >{level === '전체' ? level : levelLabel(level)}</button>)}
+            >{levelLabel(level)}</button>)}
           </div>}
         </div>
         {normalizedQuery && <section aria-label="검색 결과" className="course-home-catalog">
@@ -458,21 +459,18 @@ const CourseScreen = () => {
         </section>}
         {!normalizedQuery && <section id="course-level-panel" role="tabpanel" aria-labelledby={`course-level-${LEVEL_TABS.indexOf(selectedLevel)}`} tabIndex={0} className="course-home-catalog">
           <div className="course-home-catalog-heading">
-            <h2>{selectedLevel === '전체' ? '전체 주제' : `${levelLabel(selectedLevel)} 주제`}</h2><span>{visibleTopics.length}개 주제</span>
+            <h2>{`${levelLabel(selectedLevel)} 주제`}</h2><span>{visibleTopics.length}개 주제</span>
           </div>
 
           {/* 주제 행은 TDS ListRow 대신 직접 그린 버튼(TDS 버튼의 가운데 정렬이 iOS 웹뷰에서 내용을 가운데로 몰았다) */}
           <div className="course-home-topic-list">
             {visibleTopics.length === 0 && <p className="type-supporting py-5 text-center">이 난이도는 준비 중. 다른 주제부터 접수하자.</p>}
-            {visibleTopics.map((topic, i) => {
+            {visibleTopics.map(topic => {
               const locked = topic.locked;
               const steps = topicSteps(topic);
               const done = topicStepsDone(topic);
               const isCurrent = topic.index === focusTopic?.index;
-              // 전체 탭은 같은 주제명이 레벨마다 있어서 레벨이 바뀔 때 소제목을 넣는다
-              const levelHeading = selectedLevel === '전체' && (i === 0 || visibleTopics[i - 1].level !== topic.level);
               return <React.Fragment key={`${topic.level}-${topic.category}`}>
-              {levelHeading && <h3 className="course-home-level-heading">{levelLabel(topic.level)}<span>{visibleTopics.filter(t => t.level === topic.level).length}개 주제</span></h3>}
               <button type="button" disabled={locked} data-locked={locked || undefined} data-topic-index={topic.index} data-current={isCurrent || undefined} aria-current={isCurrent ? 'step' : undefined}
                 onClick={() => { if (!locked) navigate(`/course?topic=${topic.index}`); }} aria-disabled={locked || undefined} aria-label={`${levelLabel(topic.level)} ${topic.category} 주제 열기`} aria-describedby={`topic-summary-${topic.index}`} className="course-home-topic">
                 <span className="course-catalog-topic-art" aria-hidden="true"><img src={TOPIC_ART[topic.category] ?? '/icons/stat/icon-terms.svg'} alt="" width={72} height={72} loading="lazy" decoding="async" /></span>
