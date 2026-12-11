@@ -153,7 +153,7 @@ export const TopBar = () => {
         </div>
 
         {tip && (
-          <div role="status" onClick={() => setTip(null)} style={{ left: tipPos.left, width: TIP_W }} className="absolute top-full mt-2 rounded-chip bg-[var(--color-tooltip)] px-4 py-3 anim-pop-in">
+          <div role="status" onClick={() => setTip(null)} style={{ left: tipPos.left, width: TIP_W }} className="absolute top-full mt-2 rounded-card bg-[var(--color-tooltip)] px-5 py-4 anim-pop-in">
             <span className="absolute -top-1 w-2.5 h-2.5 rotate-45 bg-[var(--color-tooltip)]" style={{ left: tipPos.tail - 5 }} />
             <p className="relative text-xs font-bold text-[var(--color-tooltip-ink)]">
               {tip === 'streak' ? `연속 학습 ${streak}일` : tip === 'xp' ? `경험치(XP) ${xp.toLocaleString()}` : `익힌 용어 ${knownWords.length}개`}
