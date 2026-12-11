@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import ScrapScreen from './ScrapScreen';
 import ScrapNewScreen from './ScrapNewScreen';
-import { findWordsInText, monthGrid } from '../lib/scraps';
+import { findWordsInText, monthGrid, splitByWords } from '../lib/scraps';
 import { toDateStr } from '../lib/date';
 
 const state = vi.hoisted(() => ({
@@ -110,6 +110,18 @@ describe('findWordsInText', () => {
     expect(findWordsInText([{ word: '예대금리차(예대마진)' }, { word: 'HBM' }], '은행 예대마진이 커졌다. 고대역폭메모리(HBM) 발주')
       .map(w => w.word)).toEqual(['예대금리차(예대마진)', 'HBM']);
     expect(findWordsInText([{ word: '생성형 인공지능(AI)' }], '빅테크의 AI 투자')).toEqual([]);
+  });
+});
+
+describe('splitByWords', () => {
+  it('본문을 일반 글과 용어 조각으로 나누고 원문 띄어쓰기를 그대로 둔다', () => {
+    const words = [{ word: '기준 금리' }, { word: '환율' }];
+    const parts = splitByWords(words, '한은이 기준금리를 묶었다. 환율과 기준 금리');
+    expect(parts.map(p => [p.text, p.word?.word ?? null])).toEqual([
+      ['한은이 ', null], ['기준금리', '기준 금리'], ['를 묶었다. ', null], ['환율', '환율'], ['과 ', null], ['기준 금리', '기준 금리'],
+    ]);
+    expect(parts.map(p => p.text).join('')).toBe('한은이 기준금리를 묶었다. 환율과 기준 금리');
+    expect(splitByWords([], '본문')).toEqual([{ text: '본문' }]);
   });
 });
 
@@ -223,11 +235,17 @@ describe('기사 스크랩하기', () => {
     }));
   });
 
-  it('글로 저장한 스크랩은 달력에서 기사 글을 보여준다', async () => {
-    state.day.mockResolvedValue({ ...scrap, images: [], article_text: '기사 본문' });
+  it('글로 저장한 스크랩은 기사 글을 보여주고 추가한 단어에 밑줄 링크를 건다', async () => {
+    state.day.mockResolvedValue({ ...scrap, images: [], article_text: '한은이 기준금리를 동결했다. 환율은 올랐다' });
     const container = await mount('/scrap');
-    expect(container.querySelector('.scrap-article-view')).toHaveTextContent('기사 본문');
+    expect(container.querySelector('.scrap-article-view')).toHaveTextContent('한은이 기준금리를 동결했다. 환율은 올랐다');
     expect(container.querySelector('.pinch-image')).toBeNull();
+    // 추가한 단어(기준금리)만 링크, 추가 안 한 환율은 그냥 글
+    const links = container.querySelectorAll('.scrap-article-link');
+    expect([...links].map(l => l.textContent)).toEqual(['기준금리']);
+    await click(links[0]);
+    expect(lastLocation.pathname).toBe('/word-card');
+    expect(lastLocation.state).toMatchObject({ words: [{ id: 7 }], backPath: `/scrap?date=${today}` });
   });
 
   it('수정 모드는 그날 스크랩으로 칸을 채우고 같은 스크랩을 고쳐 저장한다', async () => {

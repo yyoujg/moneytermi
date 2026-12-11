@@ -5,7 +5,7 @@ import { useAppContext } from '../context/AppContext';
 import { useAuth } from '../hooks/useAuth';
 import { getGuestClient, supabase } from '../lib/supabase';
 import { toDateStr } from '../lib/date';
-import { deleteScrap, fetchDayScrap, fetchScrapCount, fetchScrapDates, monthGrid, SCRAP_GOAL, type Scrap } from '../lib/scraps';
+import { deleteScrap, fetchDayScrap, fetchScrapCount, fetchScrapDates, monthGrid, SCRAP_GOAL, splitByWords, type Scrap } from '../lib/scraps';
 import { ChevronLeft, ChevronRight } from '../components/ui/OtterIcons';
 import { ActionButton } from '../components/ui/ActionButton';
 import { PinchImage } from '../components/PinchImage';
@@ -68,6 +68,8 @@ const ScrapScreen = () => {
 
   const scrap = hasDay && day?.key === selected ? day.scrap : null;
   const wordById = useMemo(() => new Map(allWords.map(w => [w.id, w])), [allWords]);
+  const scrapWords = useMemo(() => (scrap?.word_ids ?? []).map(id => wordById.get(id)).filter(w => w !== undefined), [scrap, wordById]);
+  const openWord = (word: (typeof allWords)[number]) => navigate('/word-card', { state: { words: [word], index: 0, backPath: `/scrap?date=${selected}` } });
   const isThisMonth = `${month.y}-${String(month.m + 1).padStart(2, '0')}` === today.slice(0, 7);
   const shiftMonth = (delta: number) => setMonth(({ y, m }) => ({ y: m + delta < 0 ? y - 1 : m + delta > 11 ? y + 1 : y, m: (m + delta + 12) % 12 }));
   const [, sm, sd] = selected.split('-').map(Number);
@@ -148,7 +150,14 @@ const ScrapScreen = () => {
                 {scrap.images.map((src, i) => <PinchImage key={i} src={src} alt={`스크랩한 기사 캡처 ${i + 1}`} />)}
               </div>
             )}
-            {scrap.article_text && <p className="scrap-article-view">{scrap.article_text}</p>}
+            {/* 모르는 단어로 넣은 용어는 본문에 밑줄, 누르면 그 단어 카드 */}
+            {scrap.article_text && (
+              <p className="scrap-article-view">
+                {splitByWords(scrapWords, scrap.article_text).map((part, i) => part.word
+                  ? <button key={i} type="button" className="scrap-article-link" onClick={() => openWord(part.word!)}>{part.text}</button>
+                  : part.text)}
+              </p>
+            )}
             <dl className="scrap-item-fields">
               {FIELDS.map(([label, key]) => (
                 <div key={key}>
@@ -159,9 +168,9 @@ const ScrapScreen = () => {
             </dl>
             {scrap.word_ids.length > 0 && (
               <ul className="scrap-chips" aria-label="모르는 단어">
-                {scrap.word_ids.map(id => wordById.get(id)).filter(w => w !== undefined).map(word => (
+                {scrapWords.map(word => (
                   <li key={word.id}>
-                    <button type="button" className="scrap-chip" onClick={() => navigate('/word-card', { state: { words: [word], index: 0, backPath: `/scrap?date=${selected}` } })}>{word.word}</button>
+                    <button type="button" className="scrap-chip" onClick={() => openWord(word)}>{word.word}</button>
                   </li>
                 ))}
               </ul>

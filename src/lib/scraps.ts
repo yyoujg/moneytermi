@@ -87,14 +87,20 @@ const wordKeys = (word: string) => {
   const aliases = m ? [m[1], m[2]].filter(k => !/^[a-z&]+$/i.test(k) || k.length >= 3) : [];
   return [word, ...aliases].map(norm).filter(k => k.length >= 2);
 };
-export const findWordsInText = <W extends { word: string }>(words: W[], text: string): W[] => {
+type Hit = { w: number; start: number; end: number };
+// 본문에서 용어가 나온 자리(원문 기준 start, end). 더 긴 용어 안에 들어간 자리는 뺀다
+const scanWords = (words: { word: string }[], text: string): Hit[] => {
   const chars: string[] = [];
+  const origin: number[] = [];
   const starts = new Set<number>();
   let afterSpace = true;
+  let at = 0;
   for (const ch of text.toLowerCase()) {
-    if (/\s/.test(ch)) { afterSpace = true; continue; }
+    if (/\s/.test(ch)) { afterSpace = true; at += ch.length; continue; }
     if (afterSpace || !/[\p{L}\p{N}]/u.test(chars[chars.length - 1])) starts.add(chars.length);
     chars.push(ch);
+    origin.push(at);
+    at += ch.length;
     afterSpace = false;
   }
   const body = chars.join('');
@@ -108,6 +114,26 @@ export const findWordsInText = <W extends { word: string }>(words: W[], text: st
     }
   });
   const inside = (a: typeof hits[number]) => hits.some(b => b.e - b.s > a.e - a.s && b.s <= a.s && a.e <= b.e);
-  const kept = new Set(hits.filter(h => !inside(h)).map(h => h.w));
+  return hits.filter(h => !inside(h))
+    .map(h => ({ w: h.w, start: origin[h.s], end: origin[h.e - 1] + chars[h.e - 1].length }));
+};
+
+export const findWordsInText = <W extends { word: string }>(words: W[], text: string): W[] => {
+  const kept = new Set(scanWords(words, text).map(h => h.w));
   return words.filter((_, w) => kept.has(w));
+};
+
+// 본문을 [일반 글, 용어] 조각으로 나눈다. 같은 자리에 겹치면 앞에서 시작한 것 하나만
+export const splitByWords = <W extends { word: string }>(words: W[], text: string): { text: string; word?: W }[] => {
+  const hits = scanWords(words, text).sort((a, b) => a.start - b.start || b.end - a.end);
+  const parts: { text: string; word?: W }[] = [];
+  let at = 0;
+  for (const h of hits) {
+    if (h.start < at) continue;
+    if (h.start > at) parts.push({ text: text.slice(at, h.start) });
+    parts.push({ text: text.slice(h.start, h.end), word: words[h.w] });
+    at = h.end;
+  }
+  if (at < text.length) parts.push({ text: text.slice(at) });
+  return parts;
 };
