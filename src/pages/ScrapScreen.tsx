@@ -4,9 +4,10 @@ import { useAppContext } from '../context/AppContext';
 import { useAuth } from '../hooks/useAuth';
 import { getGuestClient, supabase } from '../lib/supabase';
 import { toDateStr } from '../lib/date';
-import { fetchDayImages, fetchMonthScraps, monthGrid, type Scrap } from '../lib/scraps';
+import { fetchDayScrap, fetchScrapCount, fetchScrapDates, monthGrid, SCRAP_GOAL, type Scrap } from '../lib/scraps';
 import { ChevronLeft, ChevronRight } from '../components/ui/OtterIcons';
 import { ActionButton } from '../components/ui/ActionButton';
+import { PinchImage } from '../components/PinchImage';
 
 const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
 const FIELDS = [['WHAT', 'what'], ['WHY', 'why'], ['SO WHAT', 'so_what']] as const;
@@ -20,8 +21,9 @@ const ScrapScreen = () => {
   const today = toDateStr();
   const selected = searchParams.get('date') ?? today;
   const [month, setMonth] = useState(() => ({ y: Number(selected.slice(0, 4)), m: Number(selected.slice(5, 7)) - 1 }));
-  const [loaded, setLoaded] = useState<{ key: string; rows: Scrap[]; failed: boolean } | null>(null);
-  const [images, setImages] = useState<Record<string, string>>({});
+  const [dates, setDates] = useState<{ key: string; list: string[]; failed: boolean } | null>(null);
+  const [day, setDay] = useState<{ key: string; scrap: Scrap | null } | null>(null);
+  const [count, setCount] = useState<number | null>(null);
 
   const grid = monthGrid(month.y, month.m);
   const days = grid.filter((d): d is string => d !== null);
@@ -31,37 +33,59 @@ const ScrapScreen = () => {
   useEffect(() => {
     if (!profileId) return;
     let cancelled = false;
-    fetchMonthScraps(db, profileId, from, to)
-      .then(rows => { if (!cancelled) setLoaded({ key: from, rows, failed: false }); })
-      .catch(() => { if (!cancelled) setLoaded({ key: from, rows: [], failed: true }); });
+    fetchScrapCount(db, profileId).then(n => { if (!cancelled) setCount(n); }).catch(() => undefined);
+    return () => { cancelled = true; };
+  }, [db, profileId]);
+
+  useEffect(() => {
+    if (!profileId) return;
+    let cancelled = false;
+    fetchScrapDates(db, profileId, from, to)
+      .then(list => { if (!cancelled) setDates({ key: from, list, failed: false }); })
+      .catch(() => { if (!cancelled) setDates({ key: from, list: [], failed: true }); });
     return () => { cancelled = true; };
   }, [db, profileId, from, to]);
 
-  const scraps = loaded?.key === from ? loaded.rows : null;
-  const failed = loaded?.key === from && loaded.failed;
-  const dayScraps = (scraps ?? []).filter(s => s.scrap_date === selected);
-  const hasDay = dayScraps.length > 0;
+  const monthDates = dates?.key === from ? dates.list : null;
+  const failed = dates?.key === from && dates.failed;
+  const scrapDates = new Set(monthDates ?? []);
+  const selectedInMonth = selected >= from && selected <= to;
+  const hasDay = selectedInMonth && scrapDates.has(selected);
+
   useEffect(() => {
     if (!profileId || !hasDay) return;
     let cancelled = false;
-    fetchDayImages(db, profileId, selected)
-      .then(map => { if (!cancelled) setImages(prev => ({ ...prev, ...map })); })
-      .catch(() => undefined);
+    fetchDayScrap(db, profileId, selected)
+      .then(scrap => { if (!cancelled) setDay({ key: selected, scrap }); })
+      .catch(() => { if (!cancelled) setDay({ key: selected, scrap: null }); });
     return () => { cancelled = true; };
   }, [db, profileId, selected, hasDay]);
 
-  const scrapDates = new Set((scraps ?? []).map(s => s.scrap_date));
+  const scrap = hasDay && day?.key === selected ? day.scrap : null;
   const wordById = useMemo(() => new Map(allWords.map(w => [w.id, w])), [allWords]);
   const isThisMonth = `${month.y}-${String(month.m + 1).padStart(2, '0')}` === today.slice(0, 7);
   const shiftMonth = (delta: number) => setMonth(({ y, m }) => ({ y: m + delta < 0 ? y - 1 : m + delta > 11 ? y + 1 : y, m: (m + delta + 12) % 12 }));
   const [, sm, sd] = selected.split('-').map(Number);
+  const doneToday = today.slice(0, 7) === from.slice(0, 7) && scrapDates.has(today);
 
   return (
     <div className="scrap-screen flex flex-col h-full pb-nav overflow-y-auto [&::-webkit-scrollbar]:hidden">
       <header className="scrap-header">
         <h1 className="type-page-title">경제신문 스크랩</h1>
-        <p className="type-supporting">기사 하나를 골라 WHAT, WHY, SO WHAT으로 정리해</p>
+        <p className="type-supporting">하루 기사 하나를 WHAT, WHY, SO WHAT으로 정리해</p>
       </header>
+
+      {count !== null && (
+        <section className="scrap-archive card-surface" aria-label="스크랩 아카이브">
+          <div className="scrap-archive-head">
+            <span>아카이브</span>
+            <strong>{Math.min(count, SCRAP_GOAL)}/{SCRAP_GOAL}</strong>
+          </div>
+          <div className="scrap-archive-bar" role="progressbar" aria-valuemin={0} aria-valuemax={SCRAP_GOAL} aria-valuenow={Math.min(count, SCRAP_GOAL)} aria-label="30개 모으기">
+            <span style={{ width: `${Math.min(count, SCRAP_GOAL) / SCRAP_GOAL * 100}%` }} />
+          </div>
+        </section>
+      )}
 
       <section className="scrap-calendar card-surface" aria-label="스크랩 달력">
         <div className="scrap-calendar-head">
@@ -93,16 +117,18 @@ const ScrapScreen = () => {
 
       <section className="scrap-day-section" aria-label={`${sm}월 ${sd}일 스크랩`}>
         <h2 className="type-section-title">{sm}월 {sd}일</h2>
-        {scraps === null && <p className="type-supporting" role="status">불러오는 중</p>}
         {failed && <p className="type-supporting" role="alert">스크랩을 불러오지 못했어. 잠시 후 다시 열어 줘</p>}
-        {scraps !== null && !failed && !hasDay && (
+        {selectedInMonth && monthDates === null && !failed && <p className="type-supporting" role="status">불러오는 중</p>}
+        {selectedInMonth && monthDates !== null && !hasDay && !failed && (
           <p className="scrap-empty type-supporting">{selected === today ? '오늘은 아직 스크랩이 없어' : '이날은 스크랩이 없어'}</p>
         )}
-        {dayScraps.map(scrap => (
-          <article key={scrap.id} className="scrap-item card-surface">
-            {images[scrap.id]
-              ? <img src={images[scrap.id]} alt="스크랩한 기사 캡처" className="scrap-item-image" />
-              : <div className="scrap-item-image scrap-item-image-empty" aria-hidden="true" />}
+        {hasDay && !scrap && <p className="type-supporting" role="status">불러오는 중</p>}
+        {scrap && (
+          <article className="scrap-item card-surface">
+            <p className="scrap-meta">{scrap.press} · {scrap.edition_date.replaceAll('-', '.')}{scrap.page && ` · ${scrap.page}면`}</p>
+            <div className="scrap-images">
+              {scrap.images.map((src, i) => <PinchImage key={i} src={src} alt={`스크랩한 기사 캡처 ${i + 1}`} />)}
+            </div>
             <dl className="scrap-item-fields">
               {FIELDS.map(([label, key]) => (
                 <div key={key}>
@@ -113,7 +139,7 @@ const ScrapScreen = () => {
             </dl>
             {scrap.word_ids.length > 0 && (
               <ul className="scrap-chips" aria-label="모르는 단어">
-                {scrap.word_ids.map(id => wordById.get(id)).filter(w => !!w).map(word => (
+                {scrap.word_ids.map(id => wordById.get(id)).filter(w => w !== undefined).map(word => (
                   <li key={word.id}>
                     <button type="button" className="scrap-chip" onClick={() => navigate('/word-card', { state: { words: [word], index: 0, backPath: `/scrap?date=${selected}` } })}>{word.word}</button>
                   </li>
@@ -121,8 +147,10 @@ const ScrapScreen = () => {
               </ul>
             )}
           </article>
-        ))}
-        <ActionButton fullWidth size="lg" onClick={() => navigate('/scrap/new')}>오늘 기사 스크랩하기</ActionButton>
+        )}
+        <ActionButton fullWidth size="lg" disabled={doneToday} onClick={() => navigate('/scrap/new')}>
+          {doneToday ? '오늘 스크랩 완료' : '오늘 기사 스크랩하기'}
+        </ActionButton>
       </section>
     </div>
   );

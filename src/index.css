@@ -1517,8 +1517,29 @@ button.lesson-question-option[data-scenario-result="wrong"] { border-color: var(
 .scrap-day-section, .scrap-form-section { display: flex; flex-direction: column; gap: var(--space-3); }
 .scrap-empty { padding: var(--space-5) 0; text-align: center; }
 .scrap-item { display: flex; flex-direction: column; gap: var(--space-4); padding: var(--box-pad-y) var(--box-pad-x); }
-.scrap-item-image { display: block; width: 100%; max-height: 360px; border: 1px solid var(--color-line); border-radius: var(--shape-card); background: var(--color-surface); object-fit: contain; }
-.scrap-item-image-empty { height: 160px; }
+.scrap-archive { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--box-pad-y) var(--box-pad-x); }
+.scrap-archive-head { display: flex; justify-content: space-between; color: var(--color-ink-2); font-size: var(--font-size-label); font-weight: 700; }
+.scrap-archive-head strong { color: var(--color-accent-foreground); }
+.scrap-archive-bar { height: 8px; overflow: hidden; border-radius: var(--shape-card); background: var(--color-surface); }
+.scrap-archive-bar span { display: block; height: 100%; border-radius: inherit; background: var(--color-progress); }
+.scrap-meta { color: var(--color-ink-2); font-size: var(--font-size-label); font-weight: 700; }
+.scrap-images { display: flex; gap: var(--space-2); overflow-x: auto; scroll-snap-type: x mandatory; }
+.scrap-images::-webkit-scrollbar { display: none; }
+.scrap-images > .pinch-image { flex: 0 0 100%; scroll-snap-align: start; }
+.scrap-images-sticky { position: sticky; top: 0; z-index: 2; padding: var(--space-2) 0; background: var(--color-canvas); }
+.scrap-images-sticky .pinch-image { height: 36vh; }
+.pinch-image { height: 360px; overflow: hidden; border: 1px solid var(--color-line); border-radius: var(--shape-card); background: var(--color-surface); }
+.pinch-image img { width: 100%; height: 100%; object-fit: contain; transform-origin: center; user-select: none; -webkit-user-drag: none; }
+.scrap-thumbs { display: flex; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.scrap-thumbs li { position: relative; width: 88px; height: 88px; }
+.scrap-thumbs img { width: 100%; height: 100%; border: 1px solid var(--color-line); border-radius: var(--shape-card); object-fit: cover; object-position: top; }
+.scrap-thumbs button { position: absolute; top: -6px; right: -6px; display: flex; width: 24px; height: 24px; align-items: center; justify-content: center; border-radius: 50%; background: var(--color-neutral-strong); color: var(--color-on-brand); }
+.scrap-meta-fields { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
+.scrap-meta-fields > .scrap-field:first-child { grid-column: 1 / -1; }
+.scrap-field input { width: 100%; min-height: 44px; padding: 0 var(--space-4); border: 1px solid var(--color-line); border-radius: var(--shape-card); background: var(--color-card); color: var(--color-ink); font-size: 16px; }
+.scrap-chip[data-request] { background: var(--color-surface); color: var(--color-ink-2); }
+.scrap-check { display: flex; align-items: flex-start; gap: var(--space-3); color: var(--color-ink); font-size: var(--font-size-body); line-height: var(--line-height-body); }
+.scrap-check input { width: 20px; height: 20px; flex: none; margin-top: 2px; accent-color: var(--color-brand-action); }
 .scrap-item-fields { display: flex; flex-direction: column; gap: var(--space-3); margin: 0; }
 .scrap-item-fields dt { color: var(--color-accent-foreground); font-size: var(--font-size-caption); font-weight: 700; }
 .scrap-item-fields dd { margin: var(--space-1) 0 0; color: var(--color-ink); font-size: var(--font-size-body); line-height: var(--line-height-body); white-space: pre-wrap; }

@@ -157,35 +157,28 @@ export type Database = {
         };
         Relationships: [];
       };
-      news_scraps: {
+      user_scraps: {
         Row: {
           id: string;
           user_id: string;
           scrap_date: string;
-          image_data: string;
+          press: string;
+          edition_date: string;
+          page: string;
+          images: string[];
           what: string;
           why: string;
           so_what: string;
-          word_ids: number[];
           created_at: string;
         };
-        Insert: {
-          id?: string;
-          user_id: string;
-          scrap_date: string;
-          image_data: string;
-          what?: string;
-          why?: string;
-          so_what?: string;
-          word_ids?: number[];
-          created_at?: string;
-        };
-        Update: {
-          what?: string;
-          why?: string;
-          so_what?: string;
-          word_ids?: number[];
-        };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
+      user_scrap_words: {
+        Row: { scrap_id: string; word_id: number };
+        Insert: never;
+        Update: never;
         Relationships: [];
       };
       attendance: {
@@ -493,6 +486,20 @@ export type Database = {
       settle_league: {
         Args: Record<PropertyKey, never>;
         Returns: undefined;
+      };
+      save_user_scrap: {
+        Args: {
+          p_press: string;
+          p_edition_date: string;
+          p_page: string;
+          p_images: string[];
+          p_what: string;
+          p_why: string;
+          p_so_what: string;
+          p_word_ids: number[];
+          p_requests: string[];
+        };
+        Returns: string;
       };
       is_nickname_taken: {
         Args: {

@@ -2,8 +2,9 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from './database.types';
 
 type Db = SupabaseClient<Database>;
-type Row = Database['public']['Tables']['news_scraps']['Row'];
-export type Scrap = Omit<Row, 'user_id' | 'image_data'>;
+export type Scrap = Omit<Database['public']['Tables']['user_scraps']['Row'], 'user_id' | 'created_at'> & { word_ids: number[] };
+export const SCRAP_GOAL = 30;
+export const MAX_IMAGES = 3;
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
@@ -17,7 +18,7 @@ export const monthGrid = (year: number, month: number): (string | null)[] => {
   ];
 };
 
-const MAX_DATA_URL = 950_000; // apply.sql CHECK(1,000,000자)보다 작게
+const MAX_DATA_URL = 950_000; // 3장 합계 CHECK(3,000,000자) 안에 들게 장당 상한
 // 기사 캡처는 세로로 길어 긴 변 기준으로 줄이면 글자가 안 읽힌다. 폭 1080, 높이 3240까지
 export const shrinkImage = (src: string): Promise<string> => new Promise((resolve, reject) => {
   const img = new Image();
@@ -40,22 +41,31 @@ export const shrinkImage = (src: string): Promise<string> => new Promise((resolv
   img.src = src;
 });
 
-export const fetchMonthScraps = async (db: Db, userId: string, from: string, to: string): Promise<Scrap[]> => {
-  const { data, error } = await db.from('news_scraps')
-    .select('id, scrap_date, what, why, so_what, word_ids, created_at')
-    .eq('user_id', userId).gte('scrap_date', from).lte('scrap_date', to)
-    .order('created_at');
+export const fetchScrapDates = async (db: Db, userId: string, from: string, to: string): Promise<string[]> => {
+  const { data, error } = await db.from('user_scraps').select('scrap_date')
+    .eq('user_id', userId).gte('scrap_date', from).lte('scrap_date', to);
   if (error) throw error;
-  return data ?? [];
+  return (data ?? []).map(r => r.scrap_date);
 };
 
-export const fetchDayImages = async (db: Db, userId: string, date: string): Promise<Record<string, string>> => {
-  const { data, error } = await db.from('news_scraps').select('id, image_data').eq('user_id', userId).eq('scrap_date', date);
+export const fetchScrapCount = async (db: Db, userId: string): Promise<number> => {
+  const { count, error } = await db.from('user_scraps').select('id', { count: 'exact', head: true }).eq('user_id', userId);
   if (error) throw error;
-  return Object.fromEntries((data ?? []).map(r => [r.id, r.image_data]));
+  return count ?? 0;
 };
 
-export const insertScrap = async (db: Db, row: Database['public']['Tables']['news_scraps']['Insert']) => {
-  const { error } = await db.from('news_scraps').insert(row);
+export const fetchDayScrap = async (db: Db, userId: string, date: string): Promise<Scrap | null> => {
+  const { data, error } = await db.from('user_scraps')
+    .select('id, scrap_date, press, edition_date, page, images, what, why, so_what')
+    .eq('user_id', userId).eq('scrap_date', date).maybeSingle();
+  if (error) throw error;
+  if (!data) return null;
+  const words = await db.from('user_scrap_words').select('word_id').eq('scrap_id', data.id);
+  if (words.error) throw words.error;
+  return { ...data, word_ids: (words.data ?? []).map(w => w.word_id) };
+};
+
+export const saveScrap = async (db: Db, args: Database['public']['Functions']['save_user_scrap']['Args']) => {
+  const { error } = await db.rpc('save_user_scrap', args);
   if (error) throw error;
 };
