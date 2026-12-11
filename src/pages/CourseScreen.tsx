@@ -24,7 +24,7 @@ const STEP_BUDDIES = [
   '/otter/poses/otter-complete.svg', '/otter/poses/otter-home.svg',
 ];
 // 전체 탭은 같은 주제명이 난이도마다 반복돼 두지 않는다. 처음엔 지금 배우는 주제의 난이도를 연다
-const LEVEL_TABS = ['기초', '중급', '고급', '심화', 'TESAT'];
+const LEVEL_TABS = ['기초', '중급', '고급', '심화'];
 
 // 노드를 누르면 브랜드색 원이 화면 가득 퍼지고 로고를 보여준 뒤 다음 화면으로 넘어간다.
 // 오버레이를 body에 붙여 화면 전환 뒤에도 남게 한다. 동작 줄이기·WAAPI 미지원이면 바로 넘어간다.

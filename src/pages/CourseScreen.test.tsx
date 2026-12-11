@@ -279,7 +279,7 @@ describe('CourseScreen energy gates', () => {
     expect(container.querySelector('[data-location]')).toHaveTextContent('/course/topics');
     expect(container.querySelector('.course-home-hero')).toBeNull();
     expect(container.querySelector('.course-home-more')).toBeNull();
-    expect(container.querySelectorAll('[role="tab"]')).toHaveLength(5);
+    expect(container.querySelectorAll('[role="tab"]')).toHaveLength(4);
     // 전체 탭 없이 지금 배우는 주제의 난이도가 먼저 열린다
     expect(container.querySelector('[role="tab"][aria-selected="true"]')).toHaveTextContent('입문');
     expect(document.activeElement).toBe(container.querySelector('#course-catalog-title'));
@@ -313,7 +313,7 @@ describe('CourseScreen energy gates', () => {
     state.doneNodes = new Set(['c1-q1', 'c1-r']);
     const { container } = await mount('/course/topics');
     const filters = [...container.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
-    expect(filters.map(button => button.textContent?.trim())).toEqual(['입문', '기본', '응용', '전문', 'TESAT']);
+    expect(filters.map(button => button.textContent?.trim())).toEqual(['입문', '기본', '응용', '전문']);
     const intermediate = filters.find(button => button.textContent?.trim() === '기본');
     expect(intermediate).toBeDefined();
     await act(async () => intermediate!.click());
@@ -342,13 +342,13 @@ describe('CourseScreen energy gates', () => {
     expect(tabs[1]).toHaveAttribute('aria-selected', 'true');
     expect(tabs.filter(tab => tab.tabIndex === 0)).toEqual([tabs[1]]);
     await press(1, 'End');
-    expect(document.activeElement).toBe(tabs[4]);
+    expect(document.activeElement).toBe(tabs[3]);
     expect(container.querySelector('[role="tabpanel"]')).toHaveTextContent('이 난이도는 준비 중. 다른 주제부터 접수하자.');
-    await press(4, 'ArrowRight');
+    await press(3, 'ArrowRight');
     expect(document.activeElement).toBe(tabs[0]);
     await press(0, 'ArrowLeft');
-    expect(document.activeElement).toBe(tabs[4]);
-    await press(4, 'Home');
+    expect(document.activeElement).toBe(tabs[3]);
+    await press(3, 'Home');
     expect(document.activeElement).toBe(tabs[0]);
     expect(container.querySelectorAll('.course-home-topic')).toHaveLength(1);
   });
@@ -692,15 +692,5 @@ describe('홈 화면 없음', () => {
     expect(container.querySelector('.course-home-hero')).toBeNull();
     expect(container.querySelector('.course-home-rail')).toBeNull();
     expect(state.rpc).not.toHaveBeenCalled();
-  });
-});
-
-describe('TESAT 트랙', () => {
-  it('일반 코스를 덜 끝냈어도 TESAT 코스의 첫 단계는 열린다', async () => {
-    baseContext({ courses: [course(), { ...course({ id: 'tesat_d01', startId: 5 }), level: 'TESAT', category: '1일차 경제학의 기초와 합리적 선택' }] });
-    const { container } = await mount('/course/topics?level=TESAT');
-    const tesat = [...container.querySelectorAll<HTMLButtonElement>('.course-home-topic')].find(button => button.textContent?.includes('1일차'));
-    expect(tesat).toBeDefined();
-    expect(tesat).not.toBeDisabled();
   });
 });
