@@ -287,13 +287,12 @@ describe('CourseScreen energy gates', () => {
     expect(container.querySelector('.course-topic-index')).toBeNull();
     for (const button of container.querySelectorAll('.course-home-topic')) {
       expect(button).toHaveAttribute('aria-label', expect.stringMatching(/^(입문|기본) .+ 주제 열기$/));
-      // 주제마다 그림을 달리하고, 진도와 잠금은 실제 상태를 유지한다
       expect(button.querySelector('.course-home-topic-icon')).toBeNull();
       expect(button.querySelector('.course-home-topic-meta')).toHaveTextContent(/단계 완료$/);
       expect(button.querySelector('.course-home-topic-description')).toBeNull();
     }
-    expect(new Set([...container.querySelectorAll<HTMLImageElement>('.course-catalog-topic-art img')].map(img => img.src)).size).toBe(2);
-    expect([...container.querySelectorAll<HTMLImageElement>('.course-catalog-topic-art img')].map(img => img.getAttribute('src'))).toEqual(['/icons/stat/icon-terms.svg', '/icons/nav/home.svg']);
+    // 주제 행은 그림 없이 이름과 진도만 둔다
+    expect(container.querySelector('.course-home-topic img')).toBeNull();
     expect(container.querySelector('#course-catalog-title')?.closest('.sr-only')).toBeNull();
     expect(container.querySelector('.course-home-topic[data-current]')).toHaveAttribute('aria-current', 'step');
     expect(container.querySelector('[aria-label="홈으로 돌아가기"]')).toBeNull();

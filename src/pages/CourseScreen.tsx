@@ -25,25 +25,6 @@ const STEP_BUDDIES = [
 ];
 // 전체 탭은 같은 주제명이 난이도마다 반복돼 두지 않는다. 처음엔 지금 배우는 주제의 난이도를 연다
 const LEVEL_TABS = ['기초', '중급', '고급', '심화', 'TESAT'];
-const TOPIC_ART: Record<string, string> = {
-  '경제 기초 개념': '/icons/stat/icon-terms.svg',
-  '가계·소비·부동산': '/icons/nav/home.svg',
-  '물가·인플레이션': '/league/icons/league-icon-03-saver.svg',
-  '경기·성장·국민소득': '/league/icons/league-icon-08-holder.svg',
-  '고용·노동·분배': '/icons/nav/my.svg',
-  '금리·통화정책·중앙은행': '/league/icons/league-icon-09-rich.svg',
-  '은행·금융제도': '/league/icons/league-icon-01-empty.svg',
-  '주식·채권시장': '/league/icons/league-icon-07-investor.svg',
-  '파생상품·펀드·투자': '/league/icons/league-icon-04-savings.svg',
-  '외환·환율': '/icons/topic-exchange.svg',
-  '국제수지·무역·통상': '/league/icons/league-icon-01-empty.svg',
-  '국제기구·세계경제': '/league/icons/league-icon-06-news.svg',
-  '재정·조세·사회보장': '/icons/nav/quest.svg',
-  '금융안정·건전성 규제': '/league/icons/league-icon-09-rich.svg',
-  '지급결제·화폐': '/icons/stat/icon-point.svg',
-  '핀테크·디지털·신산업': '/league/icons/league-icon-05-routine.svg',
-  '기업·산업·회계': '/league/icons/league-icon-02-ledger.svg',
-};
 
 // 노드를 누르면 브랜드색 원이 화면 가득 퍼지고 로고를 보여준 뒤 다음 화면으로 넘어간다.
 // 오버레이를 body에 붙여 화면 전환 뒤에도 남게 한다. 동작 줄이기·WAAPI 미지원이면 바로 넘어간다.
@@ -473,7 +454,6 @@ const CourseScreen = () => {
               return <React.Fragment key={`${topic.level}-${topic.category}`}>
               <button type="button" disabled={locked} data-locked={locked || undefined} data-topic-index={topic.index} data-current={isCurrent || undefined} aria-current={isCurrent ? 'step' : undefined}
                 onClick={() => { if (!locked) navigate(`/course?topic=${topic.index}`); }} aria-disabled={locked || undefined} aria-label={`${levelLabel(topic.level)} ${topic.category} 주제 열기`} aria-describedby={`topic-summary-${topic.index}`} className="course-home-topic">
-                <span className="course-catalog-topic-art" aria-hidden="true"><img src={TOPIC_ART[topic.category] ?? '/icons/stat/icon-terms.svg'} alt="" width={72} height={72} loading="lazy" decoding="async" /></span>
                 <span className="course-home-topic-body">
                   {isCurrent && !locked && <span className="course-catalog-current-label">지금 배울 주제</span>}
                   <span className="course-home-topic-title">{topic.category}</span>
