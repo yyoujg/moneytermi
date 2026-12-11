@@ -1,4 +1,4 @@
-import { act } from 'react';
+import { act, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
@@ -14,6 +14,10 @@ const state = vi.hoisted(() => ({
   save: vi.fn(),
   shrink: vi.fn(),
   setUnknownWords: vi.fn(),
+  remove: vi.fn(),
+}));
+vi.mock('@toss/tds-mobile', () => ({
+  BottomSheet: ({ open, header, children }: { open: boolean; header: ReactNode; children: ReactNode }) => open ? <section>{header}{children}</section> : null,
 }));
 vi.mock('../lib/supabase', () => ({ supabase: {}, getGuestClient: () => ({}) }));
 vi.mock('../hooks/useAuth', () => ({ useAuth: () => ({ profileId: 'p1', guestToken: 'g1' }) }));
@@ -33,13 +37,14 @@ vi.mock('../lib/scraps', async importOriginal => ({
   fetchScrapCount: state.count,
   fetchDayScrap: state.day,
   saveScrap: state.save,
+  deleteScrap: state.remove,
   shrinkImage: state.shrink,
 }));
 
 Object.defineProperty(globalThis, 'IS_REACT_ACT_ENVIRONMENT', { value: true, configurable: true });
 const today = toDateStr();
 const scrap = {
-  id: 's1', scrap_date: today, press: '매일경제', edition_date: today, page: 'A1',
+  id: 's1', scrap_date: today,
   images: ['data:image/jpeg;base64,AAA', 'data:image/jpeg;base64,CCC'],
   what: '금리 동결', why: '물가 둔화', so_what: '대출 이자 유지', word_ids: [7],
 };
@@ -55,6 +60,7 @@ beforeEach(() => {
   state.save.mockReset().mockResolvedValue(undefined);
   state.shrink.mockReset().mockResolvedValue('data:image/jpeg;base64,BBB');
   state.setUnknownWords.mockReset();
+  state.remove.mockReset().mockResolvedValue(undefined);
 });
 const mount = async (path: string) => {
   const container = document.createElement('div');
@@ -91,13 +97,12 @@ describe('monthGrid', () => {
 });
 
 describe('스크랩 달력', () => {
-  it('아카이브 개수, 스크랩한 날, 그날 기사 정보와 단어를 보여준다', async () => {
+  it('아카이브 개수, 스크랩한 날, 그날 스크랩과 단어를 보여준다', async () => {
     const container = await mount('/scrap');
     expect(container.querySelector('[role="progressbar"]')).toHaveAttribute('aria-valuenow', '4');
     expect(container.textContent).toContain('4/30');
     const day = container.querySelector(`button[aria-label="${Number(today.slice(8))}일, 스크랩 있음"]`);
     expect(day).toHaveAttribute('aria-pressed', 'true');
-    expect(container.textContent).toContain(`매일경제 · ${today.replaceAll('-', '.')} · A1면`);
     expect(container.textContent).toContain('금리 동결');
     expect(container.querySelectorAll('.pinch-image img')).toHaveLength(2);
     // 하루 1개라 오늘 이미 했으면 새 스크랩 버튼을 막는다
@@ -106,6 +111,24 @@ describe('스크랩 달력', () => {
     await click(buttonByText(container, '기준금리'));
     expect(lastLocation.pathname).toBe('/word-card');
     expect(lastLocation.state).toMatchObject({ words: [{ id: 7 }], backPath: `/scrap?date=${today}` });
+  });
+
+  it('수정은 작성 화면을 수정 모드로 열고, 삭제는 확인한 뒤 지우고 다시 불러온다', async () => {
+    const container = await mount('/scrap');
+    await click(buttonByText(container, '수정'));
+    expect(lastLocation.pathname + lastLocation.search).toBe(`/scrap/new?edit=${today}`);
+    cleanup();
+
+    const again = await mount('/scrap');
+    await click(buttonByText(again, '삭제'));
+    expect(again.textContent).toContain('이 스크랩을 삭제할까?');
+    state.dates.mockResolvedValue([]);
+    state.count.mockResolvedValue(3);
+    await click(buttonByText(again, '삭제하기'));
+    expect(state.remove).toHaveBeenCalledWith({}, 'p1', 's1');
+    expect(again.textContent).not.toContain('이 스크랩을 삭제할까?');
+    expect(again.textContent).toContain('오늘은 아직 스크랩이 없어');
+    expect(again.textContent).toContain('3/30');
   });
 
   it('스크랩이 없으면 빈 상태를 보여준다', async () => {
@@ -118,7 +141,7 @@ describe('스크랩 달력', () => {
 });
 
 describe('기사 스크랩하기', () => {
-  it('사진, 신문사, 세 줄, 자기 점검을 채워야 저장되고 새 단어는 단어장에 넣는다', async () => {
+  it('사진과 세 줄을 채워야 저장되고 새 단어는 단어장에 넣는다', async () => {
     state.dates.mockResolvedValue([]);
     const container = await mount('/scrap/new');
     const saveButton = () => buttonByText(container, '스크랩 저장하기');
@@ -132,8 +155,6 @@ describe('기사 스크랩하기', () => {
     expect(container.querySelectorAll('.scrap-thumbs img')).toHaveLength(2);
     expect(container.textContent).toContain('1. 기사 캡처 (2/3)');
 
-    await type(container.querySelector('input[placeholder="예: 매일경제"]'), '한국경제');
-    await type(container.querySelector('input[placeholder="예: A1"]'), 'A1');
     const areas = container.querySelectorAll('textarea');
     await type(areas[0], '금리 동결');
     await type(areas[1], '물가 둔화');
@@ -150,12 +171,9 @@ describe('기사 스크랩하기', () => {
     await click([...container.querySelectorAll('.course-word-result')].find(b => b.textContent?.includes('추가 요청')));
     expect(container.querySelector('button[aria-label="빅스텝 추가 요청 빼기"]')).toBeInTheDocument();
 
-    expect(saveButton()).toBeDisabled();
-    for (const box of container.querySelectorAll('input[type="checkbox"]')) await click(box);
     await click(saveButton());
 
     expect(state.save).toHaveBeenCalledWith({}, {
-      p_press: '한국경제', p_edition_date: today, p_page: 'A1',
       p_images: ['data:image/jpeg;base64,BBB', 'data:image/jpeg;base64,BBB'],
       p_what: '금리 동결', p_why: '물가 둔화', p_so_what: '대출 이자 유지',
       p_word_ids: [8, 7], p_requests: ['빅스텝'],
@@ -163,6 +181,20 @@ describe('기사 스크랩하기', () => {
     // 이미 학습 기록이 있는 기준금리(7)는 빼고 환율(8)만 새로 넣는다
     const updater = state.setUnknownWords.mock.calls[0][0] as (prev: { id: number }[]) => { id: number }[];
     expect(updater([]).map(w => w.id)).toEqual([8]);
+    expect(lastLocation.pathname + lastLocation.search).toBe(`/scrap?date=${today}`);
+  });
+
+  it('수정 모드는 그날 스크랩으로 칸을 채우고 같은 스크랩을 고쳐 저장한다', async () => {
+    const container = await mount(`/scrap/new?edit=${today}`);
+    expect(state.day).toHaveBeenCalledWith({}, 'p1', today);
+    expect(container.textContent).toContain('스크랩 수정하기');
+    expect(container.querySelectorAll('.scrap-thumbs img')).toHaveLength(2);
+    expect(container.querySelector('button[aria-label="기준금리 빼기"]')).toBeInTheDocument();
+    const areas = container.querySelectorAll('textarea');
+    expect(areas[0]).toHaveValue('금리 동결');
+    await type(areas[0], '금리 3회 연속 동결');
+    await click(buttonByText(container, '수정 저장하기'));
+    expect(state.save).toHaveBeenCalledWith({}, expect.objectContaining({ p_scrap_id: 's1', p_what: '금리 3회 연속 동결', p_word_ids: [7] }));
     expect(lastLocation.pathname + lastLocation.search).toBe(`/scrap?date=${today}`);
   });
 

@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import { BottomSheet } from '@toss/tds-mobile';
 import { useAppContext } from '../context/AppContext';
 import { useAuth } from '../hooks/useAuth';
 import { getGuestClient, supabase } from '../lib/supabase';
 import { toDateStr } from '../lib/date';
-import { fetchDayScrap, fetchScrapCount, fetchScrapDates, monthGrid, SCRAP_GOAL, type Scrap } from '../lib/scraps';
+import { deleteScrap, fetchDayScrap, fetchScrapCount, fetchScrapDates, monthGrid, SCRAP_GOAL, type Scrap } from '../lib/scraps';
 import { ChevronLeft, ChevronRight } from '../components/ui/OtterIcons';
 import { ActionButton } from '../components/ui/ActionButton';
 import { PinchImage } from '../components/PinchImage';
@@ -24,6 +25,10 @@ const ScrapScreen = () => {
   const [dates, setDates] = useState<{ key: string; list: string[]; failed: boolean } | null>(null);
   const [day, setDay] = useState<{ key: string; scrap: Scrap | null } | null>(null);
   const [count, setCount] = useState<number | null>(null);
+  const [reload, setReload] = useState(0);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteFailed, setDeleteFailed] = useState(false);
 
   const grid = monthGrid(month.y, month.m);
   const days = grid.filter((d): d is string => d !== null);
@@ -35,7 +40,7 @@ const ScrapScreen = () => {
     let cancelled = false;
     fetchScrapCount(db, profileId).then(n => { if (!cancelled) setCount(n); }).catch(() => undefined);
     return () => { cancelled = true; };
-  }, [db, profileId]);
+  }, [db, profileId, reload]);
 
   useEffect(() => {
     if (!profileId) return;
@@ -44,7 +49,7 @@ const ScrapScreen = () => {
       .then(list => { if (!cancelled) setDates({ key: from, list, failed: false }); })
       .catch(() => { if (!cancelled) setDates({ key: from, list: [], failed: true }); });
     return () => { cancelled = true; };
-  }, [db, profileId, from, to]);
+  }, [db, profileId, from, to, reload]);
 
   const monthDates = dates?.key === from ? dates.list : null;
   const failed = dates?.key === from && dates.failed;
@@ -66,6 +71,19 @@ const ScrapScreen = () => {
   const isThisMonth = `${month.y}-${String(month.m + 1).padStart(2, '0')}` === today.slice(0, 7);
   const shiftMonth = (delta: number) => setMonth(({ y, m }) => ({ y: m + delta < 0 ? y - 1 : m + delta > 11 ? y + 1 : y, m: (m + delta + 12) % 12 }));
   const [, sm, sd] = selected.split('-').map(Number);
+  const removeScrap = async () => {
+    if (!scrap || !profileId) return;
+    setDeleting(true);
+    try {
+      await deleteScrap(db, profileId, scrap.id);
+      setConfirmDelete(false);
+      setDeleteFailed(false);
+      setReload(n => n + 1);
+    } catch {
+      setDeleteFailed(true);
+    }
+    setDeleting(false);
+  };
   const doneToday = today.slice(0, 7) === from.slice(0, 7) && scrapDates.has(today);
 
   return (
@@ -125,7 +143,6 @@ const ScrapScreen = () => {
         {hasDay && !scrap && <p className="type-supporting" role="status">불러오는 중</p>}
         {scrap && (
           <article className="scrap-item card-surface">
-            <p className="scrap-meta">{scrap.press} · {scrap.edition_date.replaceAll('-', '.')}{scrap.page && ` · ${scrap.page}면`}</p>
             <div className="scrap-images">
               {scrap.images.map((src, i) => <PinchImage key={i} src={src} alt={`스크랩한 기사 캡처 ${i + 1}`} />)}
             </div>
@@ -146,8 +163,23 @@ const ScrapScreen = () => {
                 ))}
               </ul>
             )}
+            <div className="scrap-item-actions">
+              <ActionButton tone="secondary" onClick={() => navigate(`/scrap/new?edit=${selected}`)}>수정</ActionButton>
+              <ActionButton tone="secondary" onClick={() => { setDeleteFailed(false); setConfirmDelete(true); }}>삭제</ActionButton>
+            </div>
           </article>
         )}
+        <BottomSheet open={confirmDelete} onDimmerClick={() => !deleting && setConfirmDelete(false)}
+          header={<span className="sheet-title">이 스크랩을 삭제할까?</span>}>
+          <div className="scrap-sheet-body">
+            <p className="type-supporting">사진, 세 줄 정리, 단어가 모두 지워지고 되돌릴 수 없어. 단어장에 넣은 단어는 그대로 남아</p>
+            {deleteFailed && <p className="scrap-error" role="alert">삭제하지 못했어. 잠시 후 다시 눌러 줘</p>}
+            <div className="scrap-item-actions">
+              <ActionButton tone="secondary" size="lg" disabled={deleting} onClick={() => setConfirmDelete(false)}>취소</ActionButton>
+              <ActionButton size="lg" disabled={deleting} onClick={() => void removeScrap()}>{deleting ? '삭제하는 중' : '삭제하기'}</ActionButton>
+            </div>
+          </div>
+        </BottomSheet>
         <ActionButton fullWidth size="lg" disabled={doneToday} onClick={() => navigate('/scrap/new')}>
           {doneToday ? '오늘 스크랩 완료' : '오늘 기사 스크랩하기'}
         </ActionButton>
