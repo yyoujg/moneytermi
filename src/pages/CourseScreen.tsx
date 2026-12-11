@@ -330,7 +330,8 @@ const CourseScreen = () => {
       setResumeCourseId(node.courseId);
       void Storage.setItem('learning_resume_course_v1', node.courseId).catch(() => {});
       feedbackNodeTap();
-      await expandFromNode(node.id, courseTitle);
+      // 처음 여는 레슨은 레슨 시작 화면이 로딩을 맡으니 노드 전환 화면을 겹쳐 띄우지 않는다
+      if (node.state === 'done') await expandFromNode(node.id, courseTitle);
       const lessonState = { words: node.words, index: firstUnknownWordIndex(node.words, knownIds), backPath, autoAdvance: true, courseTitle, courseId: node.courseId, nodeId: node.id };
       const recallWords = !isDone(node) ? pickRecallWords({ excludeIds: node.words.map(word => word.id), count: LESSON_WARMUP_COUNT }) : [];
       const destination = recallWords.length > 0
