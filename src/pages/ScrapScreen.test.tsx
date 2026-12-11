@@ -45,7 +45,7 @@ Object.defineProperty(globalThis, 'IS_REACT_ACT_ENVIRONMENT', { value: true, con
 const today = toDateStr();
 const scrap = {
   id: 's1', scrap_date: today,
-  images: ['data:image/jpeg;base64,AAA', 'data:image/jpeg;base64,CCC'], article_text: '',
+  images: ['data:image/jpeg;base64,AAA', 'data:image/jpeg;base64,CCC'], article_title: '', article_text: '',
   what: '금리 동결', why: '물가 둔화', so_what: '대출 이자 유지', word_ids: [7],
 };
 
@@ -204,7 +204,7 @@ describe('기사 스크랩하기', () => {
     await click(saveButton());
 
     expect(state.save).toHaveBeenCalledWith({}, {
-      p_images: ['data:image/jpeg;base64,BBB', 'data:image/jpeg;base64,BBB'], p_article_text: '',
+      p_images: ['data:image/jpeg;base64,BBB', 'data:image/jpeg;base64,BBB'], p_article_title: '', p_article_text: '',
       p_what: '금리 동결', p_why: '물가 둔화', p_so_what: '대출 이자 유지',
       p_word_ids: [8, 7], p_requests: ['빅스텝'],
     });
@@ -217,10 +217,11 @@ describe('기사 스크랩하기', () => {
   it('사진 대신 기사 글을 붙여 넣어도 저장된다', async () => {
     state.dates.mockResolvedValue([]);
     const container = await mount('/scrap/new');
-    await click(buttonByText(container, '글'));
+    await type(container.querySelector('.scrap-title-input'), '한은 기준금리 동결');
+    await click(buttonByText(container, '본문'));
     expect(container.querySelector('.scrap-upload')).toBeNull();
-    expect(container.textContent).toContain('기사 글을 붙여 넣어 줘');
-    await type(container.querySelector('textarea[aria-label="기사 글"]'), '한은이 기준금리를 동결했다. 물가가 둔화했다');
+    expect(container.textContent).toContain('기사 본문을 붙여 넣어 줘');
+    await type(container.querySelector('textarea[aria-label="기사 본문"]'), '한은이 기준금리를 동결했다. 물가가 둔화했다');
     // 본문에 나온 용어를 찾아 띄우고 누르면 추가된다
     await click(container.querySelector('button[aria-label="기준금리 추가"]'));
     expect(container.querySelector('button[aria-label="기준금리 빼기"]')).toBeInTheDocument();
@@ -231,18 +232,19 @@ describe('기사 스크랩하기', () => {
     await type(areas[2], '대출 이자 유지');
     await click(buttonByText(container, '스크랩 저장하기'));
     expect(state.save).toHaveBeenCalledWith({}, expect.objectContaining({
-      p_images: [], p_article_text: '한은이 기준금리를 동결했다. 물가가 둔화했다', p_what: '금리 동결', p_word_ids: [7],
+      p_images: [], p_article_title: '한은 기준금리 동결', p_article_text: '한은이 기준금리를 동결했다. 물가가 둔화했다', p_what: '금리 동결', p_word_ids: [7],
     }));
   });
 
   it('글로 저장한 스크랩은 기사 글을 보여주고 추가한 단어에 밑줄 링크를 건다', async () => {
-    state.day.mockResolvedValue({ ...scrap, images: [], article_text: '한은이 기준금리를 동결했다. 환율은 올랐다' });
+    state.day.mockResolvedValue({ ...scrap, images: [], article_title: '환율 급등에 기준금리 고민', article_text: '한은이 기준금리를 동결했다. 환율은 올랐다' });
     const container = await mount('/scrap');
     expect(container.querySelector('.scrap-article-view')).toHaveTextContent('한은이 기준금리를 동결했다. 환율은 올랐다');
     expect(container.querySelector('.pinch-image')).toBeNull();
     // 추가한 단어(기준금리)만 링크, 추가 안 한 환율은 그냥 글
     const links = container.querySelectorAll('.scrap-article-link');
-    expect([...links].map(l => l.textContent)).toEqual(['기준금리']);
+    expect(container.querySelector('.scrap-article-title')).toHaveTextContent('환율 급등에 기준금리 고민');
+    expect([...links].map(l => l.textContent)).toEqual(['기준금리', '기준금리']);
     await click(links[0]);
     expect(lastLocation.pathname).toBe('/word-card');
     expect(lastLocation.state).toMatchObject({ words: [{ id: 7 }], backPath: `/scrap?date=${today}` });

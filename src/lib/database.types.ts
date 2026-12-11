@@ -163,6 +163,7 @@ export type Database = {
           user_id: string;
           scrap_date: string;
           images: string[];
+          article_title: string;
           article_text: string;
           what: string;
           why: string;
@@ -488,6 +489,7 @@ export type Database = {
       save_user_scrap: {
         Args: {
           p_images: string[];
+          p_article_title: string;
           p_article_text: string;
           p_what: string;
           p_why: string;

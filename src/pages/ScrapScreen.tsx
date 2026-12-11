@@ -145,6 +145,13 @@ const ScrapScreen = () => {
         {hasDay && !scrap && <p className="type-supporting" role="status">불러오는 중</p>}
         {scrap && (
           <article className="scrap-item card-surface">
+            {scrap.article_title && (
+              <h3 className="scrap-article-title">
+                {splitByWords(scrapWords, scrap.article_title).map((part, i) => part.word
+                  ? <button key={i} type="button" className="scrap-article-link" onClick={() => openWord(part.word!)}>{part.text}</button>
+                  : part.text)}
+              </h3>
+            )}
             {scrap.images.length > 0 && (
               <div className="scrap-images">
                 {scrap.images.map((src, i) => <PinchImage key={i} src={src} alt={`스크랩한 기사 캡처 ${i + 1}`} />)}

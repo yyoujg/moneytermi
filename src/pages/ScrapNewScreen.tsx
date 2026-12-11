@@ -37,6 +37,7 @@ const ScrapNewScreen = () => {
   const fileRef = useRef<HTMLInputElement>(null);
   const [mode, setMode] = useState<'photo' | 'text'>('photo');
   const [images, setImages] = useState<string[]>([]);
+  const [articleTitle, setArticleTitle] = useState('');
   const [articleText, setArticleText] = useState('');
   const [text, setText] = useState<Record<FieldKey, string>>({ what: '', why: '', so_what: '' });
   // 단어는 id로 들고 있는다. 수정 모드에서 콘텐츠가 늦게 로드돼도 다시 불러오지 않게
@@ -68,6 +69,7 @@ const ScrapNewScreen = () => {
         if (!scrap) return setEditFailed(true);
         setEditId(scrap.id);
         setImages(scrap.images);
+        setArticleTitle(scrap.article_title);
         setArticleText(scrap.article_text);
         setMode(scrap.images.length > 0 ? 'photo' : 'text');
         setText({ what: scrap.what, why: scrap.why, so_what: scrap.so_what });
@@ -79,7 +81,7 @@ const ScrapNewScreen = () => {
 
   const q = norm(query);
   // 글로 넣으면 본문에 나온 앱 용어를 찾아 바로 고를 수 있게 띄운다
-  const deferredText = useDeferredValue(mode === 'text' ? articleText : '');
+  const deferredText = useDeferredValue(`${articleTitle}\n${mode === 'text' ? articleText : ''}`);
   const foundInText = useMemo(() => findWordsInText(allWords, deferredText), [allWords, deferredText]);
   const suggestions = foundInText.filter(w => !wordIds.includes(w.id));
   const addWords = (ids: number[]) => setWordIds(prev => [...prev, ...ids.filter(id => !prev.includes(id))].slice(0, 30));
@@ -115,6 +117,7 @@ const ScrapNewScreen = () => {
     try {
       await saveScrap(db, {
         p_images: mode === 'photo' ? images : [],
+        p_article_title: articleTitle.trim(),
         p_article_text: mode === 'text' ? articleText.trim() : '',
         p_what: text.what.trim(),
         p_why: text.why.trim(),
@@ -162,7 +165,7 @@ const ScrapNewScreen = () => {
     <div className="scrap-screen flex flex-col h-full overflow-y-auto [&::-webkit-scrollbar]:hidden">
       <header className="scrap-header">
         <h1 className="type-page-title">{editId ? '스크랩 수정하기' : '기사 스크랩하기'}</h1>
-        <p className="type-supporting">표시를 끝낸 캡처를 올리거나 기사 글을 붙여 넣어 줘</p>
+        <p className="type-supporting">표시를 끝낸 캡처를 올리거나 기사 본문을 붙여 넣어 줘</p>
       </header>
 
       <section className="scrap-form-section" aria-labelledby="scrap-image-title">
@@ -170,8 +173,13 @@ const ScrapNewScreen = () => {
           <h2 id="scrap-image-title" className="type-section-title">기사</h2>
           {mode === 'photo' && <span className="scrap-count">{images.length}/{MAX_IMAGES}</span>}
         </div>
+        <label className="scrap-field">
+          <span className="scrap-field-label">제목</span>
+          <input className="scrap-title-input" value={articleTitle} maxLength={200} placeholder="기사 제목"
+            onChange={event => setArticleTitle(event.target.value)} />
+        </label>
         <div className="scrap-mode" role="group" aria-label="기사 넣는 방법">
-          {([['photo', '사진'], ['text', '글']] as const).map(([value, label]) => (
+          {([['photo', '사진'], ['text', '본문']] as const).map(([value, label]) => (
             <button key={value} type="button" aria-pressed={mode === value} onClick={() => setMode(value)}>{label}</button>
           ))}
         </div>
@@ -207,8 +215,8 @@ const ScrapNewScreen = () => {
       </section>
       {/* 단어와 세 줄을 쓰는 동안 기사를 계속 보도록 화면 위에 붙여 둔다(섹션 밖이어야 끝까지 붙는다) */}
       {mode === 'text' && (
-        <textarea className="scrap-article-text scrap-images-sticky" value={articleText} maxLength={20000} aria-label="기사 글"
-          placeholder="기사 제목과 본문을 붙여 넣어 줘" onChange={event => setArticleText(event.target.value)} />
+        <textarea className="scrap-article-text scrap-images-sticky" value={articleText} maxLength={20000} aria-label="기사 본문"
+          placeholder="기사 본문을 붙여 넣어 줘" onChange={event => setArticleText(event.target.value)} />
       )}
       {mode === 'photo' && images.length > 0 && (
         <div className="scrap-images scrap-images-sticky">
@@ -298,7 +306,7 @@ const ScrapNewScreen = () => {
       </section>
 
       <div className="scrap-save">
-        {!canSave && !error && <p className="scrap-save-hint">{!hasArticle ? (mode === 'photo' ? '기사 캡처를 올려 줘' : '기사 글을 붙여 넣어 줘') : '세 줄을 모두 채우면 저장할 수 있어'}</p>}
+        {!canSave && !error && <p className="scrap-save-hint">{!hasArticle ? (mode === 'photo' ? '기사 캡처를 올려 줘' : '기사 본문을 붙여 넣어 줘') : '세 줄을 모두 채우면 저장할 수 있어'}</p>}
         {error && <p className="scrap-error" role="alert">{error}</p>}
         <ActionButton fullWidth size="lg" disabled={!canSave} onClick={() => void save()}>{saving ? '저장하는 중' : editId ? '수정 저장하기' : '스크랩 저장하기'}</ActionButton>
       </div>

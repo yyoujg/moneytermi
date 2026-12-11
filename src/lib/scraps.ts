@@ -56,7 +56,7 @@ export const fetchScrapCount = async (db: Db, userId: string): Promise<number> =
 
 export const fetchDayScrap = async (db: Db, userId: string, date: string): Promise<Scrap | null> => {
   const { data, error } = await db.from('user_scraps')
-    .select('id, scrap_date, images, article_text, what, why, so_what')
+    .select('id, scrap_date, images, article_title, article_text, what, why, so_what')
     .eq('user_id', userId).eq('scrap_date', date).maybeSingle();
   if (error) throw error;
   if (!data) return null;
