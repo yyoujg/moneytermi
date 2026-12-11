@@ -414,11 +414,7 @@ const CourseScreen = () => {
       {activeTopic && <h1 className="sr-only">{activeTopic.category}</h1>}
       {!activeTopic && !isCatalog && <h1 className="sr-only">홈</h1>}
       {isCatalog && <header className="course-catalog-hero">
-        <div className="course-catalog-intro">
-          <p className="course-catalog-eyebrow">차근차근 쌓는 경제</p>
-          <h1 id="course-catalog-title" tabIndex={-1} className="type-page-title">주제 고르기</h1>
-          <p className="course-catalog-caption">한 주제씩 차근차근,<br />경제를 내 것으로.</p>
-        </div>
+        <h1 id="course-catalog-title" tabIndex={-1} className="type-page-title">주제 고르기</h1>
       </header>}
       {isCatalog && <>
         <div className="course-catalog-controls">
