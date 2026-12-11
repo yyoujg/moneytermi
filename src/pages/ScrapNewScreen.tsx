@@ -8,7 +8,7 @@ import { toDateStr } from '../lib/date';
 import { fetchDayScrap, fetchScrapDates, MAX_IMAGES, saveScrap, shrinkImage } from '../lib/scraps';
 import { ActionButton } from '../components/ui/ActionButton';
 import { PinchImage } from '../components/PinchImage';
-import { X } from '../components/ui/OtterIcons';
+import { Plus, X } from '../components/ui/OtterIcons';
 
 const FIELDS = [
   ['what', 'WHAT', '무슨 일이 있었어?'],
@@ -74,7 +74,7 @@ const ScrapNewScreen = () => {
   }, [db, profileId, editDate]);
 
   const q = norm(query);
-  const results = q ? allWords.filter(word => norm(word.word).includes(q)).slice(0, 8) : [];
+  const results = q ? allWords.filter(word => norm(word.word).includes(q)).slice(0, 5) : [];
   const canRequest = !!q && !allWords.some(word => norm(word.word) === q) && !requests.some(r => norm(r) === q) && requests.length < 10;
   const canSave = images.length > 0 && FIELDS.every(([key]) => text[key].trim())
     && !!profileId && !saving && !doneToday && (!editDate || !!editId);
@@ -155,30 +155,49 @@ const ScrapNewScreen = () => {
       </header>
 
       <section className="scrap-form-section" aria-labelledby="scrap-image-title">
-        <h2 id="scrap-image-title" className="type-section-title">1. 기사 캡처 ({images.length}/{MAX_IMAGES})</h2>
+        <div className="scrap-section-head">
+          <h2 id="scrap-image-title" className="type-section-title">기사 캡처</h2>
+          <span className="scrap-count">{images.length}/{MAX_IMAGES}</span>
+        </div>
         <input ref={fileRef} type="file" accept="image/*" multiple hidden aria-label="기사 사진 파일"
           onChange={event => {
             const files = [...(event.target.files ?? [])].slice(0, MAX_IMAGES - images.length);
             event.target.value = '';
             if (files.length) void Promise.all(files.map(readFile)).then(addImages);
           }} />
-        {images.length > 0 && (
-          <ul className="scrap-thumbs" aria-label="고른 사진">
-            {images.map((src, i) => (
-              <li key={i}>
-                <img src={src} alt={`고른 기사 캡처 ${i + 1}`} />
-                <button type="button" aria-label={`${i + 1}번째 사진 빼기`} onClick={() => setImages(prev => prev.filter((_, j) => j !== i))}><X size={14} aria-hidden="true" /></button>
-              </li>
-            ))}
-          </ul>
-        )}
-        {images.length < MAX_IMAGES && (
-          <ActionButton tone="secondary" fullWidth onClick={() => void pickImages()}>사진첩에서 고르기</ActionButton>
+        {images.length === 0 ? (
+          <button type="button" className="scrap-upload" onClick={() => void pickImages()}>
+            <Plus size={24} aria-hidden="true" />
+            <span className="scrap-upload-title">사진첩에서 캡처 고르기</span>
+            <span className="scrap-upload-hint">표시를 끝낸 사진을 3장까지 올릴 수 있어</span>
+          </button>
+        ) : (
+          <>
+            <ul className="scrap-thumbs" aria-label="고른 사진">
+              {images.map((src, i) => (
+                <li key={i}>
+                  <img src={src} alt="" />
+                  <button type="button" aria-label={`${i + 1}번째 사진 빼기`} onClick={() => setImages(prev => prev.filter((_, j) => j !== i))}><X size={12} aria-hidden="true" /></button>
+                </li>
+              ))}
+              {images.length < MAX_IMAGES && (
+                <li>
+                  <button type="button" className="scrap-thumb-add" aria-label="사진 더 고르기" onClick={() => void pickImages()}><Plus size={20} aria-hidden="true" /></button>
+                </li>
+              )}
+            </ul>
+          </>
         )}
       </section>
+      {/* 단어와 세 줄을 쓰는 동안 기사를 계속 보도록 화면 위에 붙여 둔다(섹션 밖이어야 끝까지 붙는다) */}
+      {images.length > 0 && (
+        <div className="scrap-images scrap-images-sticky">
+          {images.map((src, i) => <PinchImage key={i} src={src} alt={`기사 캡처 ${i + 1}`} />)}
+        </div>
+      )}
 
       <section className="scrap-form-section" aria-labelledby="scrap-word-title">
-        <h2 id="scrap-word-title" className="type-section-title">2. 모르는 단어</h2>
+        <h2 id="scrap-word-title" className="type-section-title">모르는 단어</h2>
         {(words.length > 0 || requests.length > 0) && (
           <ul className="scrap-chips" aria-label="추가한 단어">
             {words.map(word => (
@@ -200,7 +219,7 @@ const ScrapNewScreen = () => {
           </ul>
         )}
         <input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="용어 검색" aria-label="용어 검색" enterKeyHint="search" className="course-word-search" />
-        <ul className="course-word-results">
+        <ul className="course-word-results scrap-word-results">
           {results.map(word => {
             const added = wordIds.includes(word.id);
             return (
@@ -231,22 +250,18 @@ const ScrapNewScreen = () => {
       </section>
 
       <section className="scrap-form-section" aria-labelledby="scrap-text-title">
-        <h2 id="scrap-text-title" className="type-section-title">3. 세 줄 정리</h2>
-        {images.length > 0 && (
-          <div className="scrap-images scrap-images-sticky">
-            {images.map((src, i) => <PinchImage key={i} src={src} alt={`보면서 쓰는 기사 캡처 ${i + 1}`} />)}
-          </div>
-        )}
+        <h2 id="scrap-text-title" className="type-section-title">세 줄 정리</h2>
         {FIELDS.map(([key, label, hint]) => (
           <label key={key} className="scrap-field">
             <span className="scrap-field-label">{label}</span>
-            <textarea value={text[key]} maxLength={1000} rows={3} placeholder={hint}
+            <textarea value={text[key]} maxLength={1000} rows={2} placeholder={hint}
               onChange={event => setText(prev => ({ ...prev, [key]: event.target.value }))} />
           </label>
         ))}
       </section>
 
       <div className="scrap-save">
+        {!canSave && !error && <p className="scrap-save-hint">{images.length === 0 ? '기사 캡처를 올려 줘' : '세 줄을 모두 채우면 저장할 수 있어'}</p>}
         {error && <p className="scrap-error" role="alert">{error}</p>}
         <ActionButton fullWidth size="lg" disabled={!canSave} onClick={() => void save()}>{saving ? '저장하는 중' : editId ? '수정 저장하기' : '스크랩 저장하기'}</ActionButton>
       </div>

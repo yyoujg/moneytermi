@@ -153,7 +153,8 @@ describe('기사 스크랩하기', () => {
     await act(async () => { input.dispatchEvent(new Event('change', { bubbles: true })); await new Promise(r => setTimeout(r, 10)); });
     expect(state.shrink).toHaveBeenCalledTimes(2);
     expect(container.querySelectorAll('.scrap-thumbs img')).toHaveLength(2);
-    expect(container.textContent).toContain('1. 기사 캡처 (2/3)');
+    expect(container.querySelector('.scrap-count')).toHaveTextContent('2/3');
+    expect(container.textContent).toContain('세 줄을 모두 채우면 저장할 수 있어');
 
     const areas = container.querySelectorAll('textarea');
     await type(areas[0], '금리 동결');
