@@ -72,6 +72,13 @@ class ErrorBoundary extends Component<{ children: ReactNode }, { error: Error | 
 // 앱 첫 진입(데이터 준비)은 스플래시, 화면 전환 대기는 달리 로딩 화면
 const LoadingScreen = SplashScreen;
 
+// 첫 화면 코드를 받는 동안에도 스플래시를 이어 보여줘 로딩 화면이 두 번 뜨지 않게 한다
+let firstScreenShown = false;
+const MarkFirstScreen = ({ pathname }: { pathname: string }) => {
+  React.useEffect(() => { if (pathname !== '/') firstScreenShown = true; }, [pathname]);
+  return null;
+};
+
 const WELCOME_KEY = 'welcome_seen_v1';
 // 소개 문구 대신 첫 화면에서 바로 한 문제를 풀어 본다. 기록·XP와 무관한 체험용 문제다
 const WELCOME_QUIZ = {
@@ -259,7 +266,8 @@ const Layout = () => {
       <LeaguePromotionCelebration />
       <LeagueRankCelebration />
       <TopBar />
-      <React.Suspense fallback={<StudyLoading />}>
+      <React.Suspense fallback={firstScreenShown ? <StudyLoading /> : <LoadingScreen />}>
+      <MarkFirstScreen pathname={pathname} />
       {/* 경로가 바뀌면 래퍼가 다시 마운트되며 등장. 끝나면 transform: none이라 안쪽 fixed 오버레이가 갇히지 않는다 */}
       <m.div
         key={pathname}
