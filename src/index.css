@@ -1208,6 +1208,8 @@ button.course-home-rail-card:active { background: var(--color-surface); }
 /* 안내 버튼의 면과 테두리가 바깥 말풍선과 중복되지 않게 한다. */
 .course-step-bubble > .speech-bubble-content > button.course-node-card { border: 0 !important; background: transparent !important; }
 .course-step-bubble.speech-bubble[data-tail='top']::before { left: clamp(24px, calc(50% + var(--step-offset, 0px) - 7px), calc(100% - 38px)); }
+/* 말풍선을 섬 노드처럼 도톰하게: 아래 두께, 바닥 그림자, 윗면 하이라이트 */
+.course-step-bubble.speech-bubble.speech-bubble[data-tail] { border-color: var(--gray-150); background: linear-gradient(180deg, var(--gray-0) 45%, var(--gray-50)); box-shadow: inset 0 2px 0 var(--gray-0), 0 6px 0 var(--gray-200), 0 20px 28px -10px color-mix(in srgb, var(--gray-600) 45%, transparent) !important; }
 .course-step:has(> .course-step-bubble[data-open='true']) > .course-step-buddy { visibility: hidden; }
 .course-step-bubble:not([data-open='true']) { display: none; }
 button.course-step-marker { cursor: pointer; }
