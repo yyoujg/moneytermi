@@ -81,11 +81,11 @@
 
 - 단어 카드 뉴스 썸네일에 쓰던 `public/topics/scenes` 수달 장면 그림은 지금 캐릭터와 화풍이 섞여 지웠다. 생성 스크립트는 `docs/character/topics/`에 남아 있다.
 
-## 5-5. 스플래시 (2026-11-04)
+## 5-5. 스플래시 (2026-11-04, 2026-12-11 교체)
 
-- `public/splash/splash.svg`(375x812, 세이지 틴트 배경): 만세 수달 + 말풍선 "오늘의 경제 단어, 같이 볼까?" + 워드마크·태그라인·"달리와 함께". 글자는 Pretendard를 path로 바꿔 넣었다.
-- `SplashScreen`이 화면 전체에 contain으로 깔고, 남는 여백은 같은 색(`--color-accent-soft`) 배경이 채운다. 로딩이 1초를 넘으면 태그라인 아래에 스피너가 나타난다.
-- 흰 배경본(`splash-white.svg`)과 생성 스크립트는 `docs/character/splash/`. 원본 수달 색은 현재 3색으로 바꿔 넣었다.
+- `public/splash/splash.svg`(375x812, 바탕 투명): 손 흔드는 입체 수달(책·주황 목도리) + 주황 워드마크. 11-28 화면 모음(`screenshots/all-screens-20261128`)에 찍힌 그림을 그때 빌드본(`dist/`)에서 되살렸다. 옛 선화 수달 그림은 다른 화면과 그림체가 섞여 뺐다.
+- `SplashScreen`이 화면 전체에 contain으로 깔고, 바탕은 `--color-splash-bg`. 로딩이 1초를 넘으면 그림 아래에 스피너가 나타난다.
+- 옛 선화 그림의 흰 배경본(`splash-white.svg`)과 생성 스크립트는 `docs/character/splash/`에 남아 있다.
 
 ## 5-6. 앱 로고 (2026-11-04)
 

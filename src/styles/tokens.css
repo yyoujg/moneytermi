@@ -141,7 +141,7 @@
   /* 보라가 구조색이다: 강조 글자·선택 면·선은 보라 계열, 중성색도 옅은 보라 기운을 띤다. */
   --color-accent-foreground: var(--accent-brand-ink);
   --color-accent-soft: var(--brown-50);
-  /* 스플래시 그림(public/splash/splash.svg) 바탕색. 그림이 화면 폭을 다 채우지 못할 때 양옆이 같은 색으로 이어지게 */
+  /* 스플래시 화면 바탕색. 그림(public/splash/splash.svg)은 바탕이 투명하다 */
   --color-splash-bg: var(--brown-75);
   /* 퀴즈·이해 확인 보기 면: 테두리 없이 아주 연한 갈색 */
   --color-choice: var(--brown-25);
