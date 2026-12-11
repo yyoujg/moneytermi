@@ -143,7 +143,7 @@ describe('buildQuizItem', () => {
   it('scenario_to_word: 쉬운 예시를 상황 판단 문제로 낸다', () => {
     const word = { ...clozeWord, learningExample: '학습용 가정: 핀테크 앱으로 송금한다.' };
     const item = buildQuizItem('scenario_to_word', word, allWords, allWords);
-    expect(item.promptLabel).toBe('상황에 맞는 용어는?');
+    expect(item.promptLabel).toBe('이 상황에 딱 맞는 용어는?');
     expect(item.promptMain).toBe('____ 앱으로 송금한다.');
     expect(item.promptSub).toBe(word.meaning);
     expect(item.options.filter(o => o.isCorrect)[0].answer).toBe(word.word);

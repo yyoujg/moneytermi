@@ -114,19 +114,19 @@ describe('레슨 이해 확인', () => {
     const { container, click } = mount({ pathname: '/lesson-check', state: { words: [word(entry.wordId, [quiz])] } });
     expect(container.textContent?.replace(/\u00a0/g, ' ')).toContain(quiz.q);
     click(quiz.options[quiz.answer]);
-    expect(container.textContent).toContain('정답. 내가 좀 가르치네.');
+    expect(container.textContent).toContain('정답. 이 정도쯤이야.');
     expect(container.textContent?.replace(/\u00a0/g, ' ')).toContain(quiz.explanation);
     click('결과 보기');
     expect(container.textContent).toContain('1/ 1');
   });
 
-  it('정답은 수달 없이 문구로 알리고, 완료 행동은 기존 주황으로 구분한다', () => {
+  it('정답은 수달 말풍선으로 알리고, 완료 행동은 기존 주황으로 구분한다', () => {
     const { container, click } = mount({ pathname: '/lesson-check', state: { words: [word(1, [check])] } });
     click('오른다');
     const correct = container.querySelector('[data-lesson-check-result="correct"]');
     expect(correct).toHaveClass('lesson-feedback-answer');
-    expect(container.querySelector('.lesson-feedback-intro img')).toBeNull();
-    expect(container.querySelector('.lesson-feedback-intro h1')).toHaveTextContent('정답. 내가 좀 가르치네.');
+    expect(container.querySelector('.lesson-feedback-intro img[data-otter="correct"]')).toHaveAttribute('aria-hidden', 'true');
+    expect(container.querySelector('.lesson-feedback-intro h1')).toHaveTextContent('정답. 이 정도쯤이야.');
     expect(container.querySelector('.lesson-feedback-status-icon')).toBeNull();
     expect(container.querySelector('.lesson-feedback-answer :is(svg, img[data-icon])')).toBeNull();
     expect(container.querySelector('[class*="answer-soft"]')).toBeNull();
@@ -142,11 +142,11 @@ describe('레슨 이해 확인', () => {
     expect(container.querySelector('[class*="success-"]')).toBeNull();
   });
 
-  it('오답은 수달 없이 명확한 문구, 중성 내 선택과 정답으로 알려준다', () => {
+  it('오답은 수달 말풍선과 명확한 문구, 중성 내 선택과 정답으로 알려준다', () => {
     const { container, click } = mount({ pathname: '/lesson-check', state: { words: [word(1, [check])] } });
     click('내린다');
-    expect(container.querySelector('.lesson-feedback-intro img')).toBeNull();
-    expect(container.querySelector('.lesson-feedback-intro h1')).toHaveTextContent('오답. 정답은 여기 있었네.');
+    expect(container.querySelector('.lesson-feedback-intro img[data-otter="retry"]')).toHaveAttribute('aria-hidden', 'true');
+    expect(container.querySelector('.lesson-feedback-intro h1')).toHaveTextContent('첫 판은 몸풀기. 정답 보자.');
     expect(container.querySelector('[data-lesson-check-result="wrong"]')).toHaveClass('lesson-feedback-my-answer');
     expect(container.querySelector('[class*="danger-"], [class*="answer-soft"], [class*="success-"]')).toBeNull();
     expect(container.querySelector('.lesson-feedback-my-answer :is(svg, img[data-icon])')).toBeNull();
@@ -161,10 +161,10 @@ describe('레슨 이해 확인', () => {
   it('정답 뒤에는 상황과 해설을 보여주고 바로 결과로 이동한다', () => {
     const { container, click } = mount({ pathname: '/lesson-check', state: { words: [word(1, [check])] } });
     click('오른다');
-    expect(container.querySelector('.lesson-feedback-intro h1')).toHaveTextContent('정답. 내가 좀 가르치네.');
+    expect(container.querySelector('.lesson-feedback-intro h1')).toHaveTextContent('정답. 이 정도쯤이야.');
     expect(document.activeElement).toBe(container.querySelector('.lesson-feedback-intro h1'));
     expect(container.querySelector('.lesson-feedback-question')).toHaveTextContent(check.q);
-    expect(container.querySelector('.lesson-feedback-reason')).toHaveTextContent('핵심은 이거야');
+    expect(container.querySelector('.lesson-feedback-reason')).toHaveTextContent('핵심? 내가 짚어줄게');
     expect([...container.querySelectorAll('button')].map(button => button.textContent)).toEqual(['결과 보기']);
     click('결과 보기');
     expect(container.querySelector('.lesson-complete-score')).toHaveTextContent('1/ 1');
@@ -300,7 +300,7 @@ describe('레슨 이해 확인', () => {
 
     click('틀린 문제 다시 풀기');
     click('오른다');
-    expect(container.textContent).toContain('정답. 내가 좀 가르치네.');
+    expect(container.textContent).toContain('정답. 이 정도쯤이야.');
     click('결과 보기');
     expect(container.textContent).toContain('1/ 1');
     click('코스에서 이어 하기');

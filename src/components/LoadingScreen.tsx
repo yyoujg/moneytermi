@@ -1,8 +1,9 @@
-// 로딩 화면: 달리가 용어 카드를 보고 갸웃 → 전구 → 만세+체크(4.2초 루프, 움직임은 SVG 안 CSS). 화면 전환(지연 로딩) 대기에 쓴다.
+// 로딩 화면: OG 입체 수달이 책을 읽는 그림과 SVG 안 CSS 모션. 화면 전환(지연 로딩) 대기에 쓴다.
 // 300ms 안에 끝나는 로딩은 보여주지 않는다(깜빡임 방지). 문구는 2.4초마다 바뀐다. 앱 첫 진입은 스플래시(SplashScreen)
 import { useEffect, useState } from 'react';
+import './StartScreen.css';
 
-const MESSAGES = ['아는 척할 거리 준비 중', '수달도 공부하는데, 질 수 없지?', '거의 다 됐어. 도망갈 틈은 없겠네.'];
+const MESSAGES = ['돈 공부? 내가 준비하지', '내가 고른 용어, 기대해도 돼', '곧 내 실력 보여줄게'];
 
 export const LoadingScreen = ({ message, delayMs = 300 }: { message?: string; delayMs?: number }) => {
   const [visible, setVisible] = useState(delayMs === 0);
@@ -22,13 +23,15 @@ export const LoadingScreen = ({ message, delayMs = 300 }: { message?: string; de
 
   if (!visible) return null;
   return (
-    <div className="loading-screen" role="status" aria-live="polite">
-      <div className="loading-stage" aria-hidden="true">
+    <div className="loading-screen start-scene" role="status" aria-live="polite">
+      <div className="loading-stage start-character-stage" aria-hidden="true">
+        <span className="start-orbit start-orbit-star" />
+        <span className="start-orbit start-orbit-coin" />
         <img className="loading-otter" src="/loading/otter-study.svg" alt="" />
         <span className="loading-shadow" />
       </div>
-      <div className="loading-dots" aria-hidden="true"><i /><i /><i /></div>
       <p className="loading-text">{message ?? MESSAGES[idx]}</p>
+      <div className="loading-dots" aria-hidden="true"><i /><i /><i /></div>
     </div>
   );
 };

@@ -32,7 +32,7 @@ describe('뜻과 생활 예시', () => {
   });
   it('뜻에 이어 가정 예시를 대화로 소개하고 숫자와 원래 조건은 유지한다', async () => {
     const container = await mount(<WordMeaningCard word={word} section="meaning" className="quiz-bubble" />);
-    expect(container).toHaveTextContent('이런 상황이라고 해보자.');
+    expect(container).toHaveTextContent('이 상황, 내가 풀어줄게.');
     expect(container).toHaveTextContent('영화 대신 일하면 10,000 원을 벌 수 있어.');
     expect(container.querySelector('.word-meaning-example .study-figure')).toHaveTextContent('10,000 원');
     expect(container.querySelector('.word-meaning-heading')).toBeNull();

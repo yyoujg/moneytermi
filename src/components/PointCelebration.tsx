@@ -15,16 +15,19 @@ export const PointCelebration = ({ reward, onClose }: { reward: PointReward; onC
   return (
     <CelebrationScreen
       label="미션 완료"
-      title="미션 클리어!"
-      subtitle="보상도 챙겼어!"
-      art={<img src="/otter/v5/otter-cheer.svg" alt="" aria-hidden="true" width={172} height={192} data-otter="cheer" />}
+      title="미션? 내가 또 끝냈지."
+      subtitle="XP까지 챙기는 센스."
+      art={<picture>
+        <source media="(prefers-reduced-motion: no-preference)" srcSet="/celebration/otter-reward.webp" type="image/webp" />
+        <img src="/otter/poses/otter-reward.svg" alt="" aria-hidden="true" width={172} height={192} data-otter="reward" />
+      </picture>}
       record={(
         <m.div initial={reduceMotion ? false : { scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 400, damping: 20, delay: 0.15 }} className="celebration-record">
           <XpIcon size={24} />+{reward.xp} XP
         </m.div>
       )}
-      description="오늘의 돈 공부, XP로 차곡차곡."
-      shareCard={questShareCard(reward.title ?? '오늘의 돈 공부, 하나 더 완료!', reward.xp)}
+      description="돈 공부도 했고, XP도 챙겼고. 나 좀 하지?"
+      shareCard={questShareCard(reward.title ?? '오늘의 돈 공부도 내가 접수!', reward.xp)}
       onClose={close}
     />
   );

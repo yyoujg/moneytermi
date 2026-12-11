@@ -10,13 +10,15 @@ import { feedbackCorrect, feedbackWrong, feedbackQuizComplete } from '../lib/fee
 import { logClick } from '../lib/analytics';
 import { AchievementShareButton } from '../components/AchievementShareButton';
 import { ActionButton } from '../components/ui/ActionButton';
+import { CharacterDialogue, SpeechBubble } from '../components/ui/SpeechBubble';
 import { XpIcon } from '../components/StatIcons';
-import { buildQuizItem, pickQuizType, type QuizOption } from '../lib/quiz';
+import { buildQuizItem, pickQuizType, type QuizOption, type QuizItem } from '../lib/quiz';
 import { shouldScheduleRetry } from '../lib/review';
 import { takeShuffled } from '../lib/random';
 import { LearningCompletionScreen } from '../components/learning/LearningCompletionScreen';
 import { EnergyAdPrompt } from '../components/learning/EnergyAdPrompt';
 import { ENERGY_ACTION_COST, ENERGY_STREAK_TARGET } from '../constants';
+import { navigateAfterLearning } from '../lib/dailyAlarmPrompt';
 import { LearningEmptyState } from '../components/learning/LearningEmptyState';
 import { QuizProgressHeader } from '../components/learning/QuizProgressHeader';
 import { praiseForAnswer } from '../lib/praise';
@@ -29,9 +31,9 @@ import { m } from 'motion/react';
 const quizShareMessage = (modeLabel: string, total: number, accuracy: number, maxCombo: number, words: Word[]) => {
   const learned = words.slice(0, 3).map(word => word.word).join(' · ');
   return [
-    `머니터미 ${modeLabel} ${total}문제 ${accuracy}% 실화?${maxCombo >= 3 ? ` ${maxCombo}연속 정답까지` : ''}`,
+    `머니터미 ${modeLabel} ${total}문제 · 정답률 ${accuracy}%${maxCombo >= 3 ? ` ${maxCombo}연속 정답까지` : ''}`,
     learned && `오늘 본 용어: ${learned}`,
-    '경제 뉴스 알아듣는 사람 됨. 너도 ㄱ?',
+    '내 실력은 기록으로 말하지. 너도 한 판?',
   ].filter(Boolean).join('\n');
 };
 
@@ -61,14 +63,8 @@ const QuizScreen = () => {
   const passedQueue: Word[] = navState?.quizQueue ?? [];
   const mode = navState?.mode ?? 'quiz';
   const backPath = navState?.backPath ?? '/home';
-  const reviewMode = navState?.reviewMode === true || navState?.mode === 'lesson_recall' || navState?.mode === 'lesson_warmup' || navState?.mode === 'course_review';
-  const sessionLabel = navState?.mode === 'lesson_warmup'
-    ? '가볍게 다시 보기'
-    : navState?.mode === 'lesson_recall'
-      ? '방금 본 용어'
-      : navState?.mode === 'course_review'
-        ? '누적 복습'
-        : '퀴즈';
+  const completesNode = Boolean(navState?.nodeId) && !navState?.nextRoute && mode !== 'lesson_warmup' && mode !== 'lesson_recall';
+  const sessionLabel = mode === 'course_review' ? '유닛 총복습' : '퀴즈';
   // state 없이 진입하면 아는 단어 10개를 한 번만 섞는다. 렌더마다 섞으면 문제가 바뀐다.
   const [randomQueue, setRandomQueue] = useState<Word[]>([]);
   useEffect(() => {
@@ -76,9 +72,9 @@ const QuizScreen = () => {
     setRandomQueue(current => current.length > 0 ? current : takeShuffled(knownWords, 10));
   }, [passedQueue.length, knownWords]);
   const baseQueue: Word[] = passedQueue.length > 0 ? passedQueue : randomQueue;
-  // 오답은 다른 문제 뒤에 재출제한다. 마지막 문제는 무한 반복하지 않는다.
-  const [retryQueue, setRetryQueue] = useState<Word[]>([]);
-  const quizQueue: Word[] = [...baseQueue, ...retryQueue];
+  // 오답은 정답으로 풀 때까지 같은 퀴즈의 맨 뒤에 붙인다.
+  const [retryQueue, setRetryQueue] = useState<{ word: Word; quizItem: QuizItem }[]>([]);
+  const quizQueue: Word[] = [...baseQueue, ...retryQueue.map(item => item.word)];
 
   const [currentQuizIndex, setCurrentQuizIndex] = useState(0);
   // 티어는 XP 기준이다. 부스트로 배수가 붙을 수 있어 클라에서 계산하지 않고 시작 시점 값을 기억한다.
@@ -111,11 +107,13 @@ const QuizScreen = () => {
   }, [baseQueue.length, mode, navState?.nodeId, navState?.lessonId, navState?.courseId]);
 
   const currentWord = quizQueue[currentQuizIndex];
+  const retryItem = retryQueue[currentQuizIndex - baseQueue.length]?.quizItem;
   const quizItem = useMemo(() => {
     if (!currentWord) return null;
-    return buildQuizItem(pickQuizType(currentWord), currentWord, knownWords, allWords, categoryOf);
+    return retryItem ?? buildQuizItem(pickQuizType(currentWord), currentWord, knownWords, allWords, categoryOf);
+  // 저장 중에는 문제를 고정하고 다음 문제에서 최신 용어 목록을 반영한다.
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentWord?.id, allWords, knownWords, categoryOf]);
+  }, [currentWord?.id, currentQuizIndex, retryItem]);
 
   // 퀴즈 완료 시 앱 리뷰 요청 (플랫폼이 노출 제어)
   const finished = quizQueue.length > 0 && currentQuizIndex >= quizQueue.length;
@@ -125,9 +123,13 @@ const QuizScreen = () => {
     // 등급은 주간 순위로 오르므로(서버 정산) 퀴즈 중에는 승급이 없다. 정답률에 따라서만 피드백한다
     feedbackQuizComplete(correctCount === quizQueue.length);
     logClick('quiz_complete', { mode, total: baseQueue.length, correct: firstCorrect, attempts: quizQueue.length, node_id: navState?.nodeId ?? navState?.lessonId, course_id: navState?.courseId });
-    if (navState?.nodeId) markNodeDone(navState.nodeId, user?.id);   // 패스의 퀴즈·복습 노드를 완료 표시
+    if (completesNode && navState?.nodeId) markNodeDone(navState.nodeId, user?.id);   // 패스의 퀴즈·복습 노드를 완료 표시
     void refreshWallet();   // m4(퀴즈 N문제)·50XP 보너스는 서버가 올린다 — 세션 끝에 한 번 읽는다
-  }, [correctCount, firstCorrect, finished, navState?.nodeId, navState?.lessonId, navState?.courseId, mode, baseQueue.length, quizQueue.length, refreshWallet, xp]);
+    if (!completesNode) {
+      if (navState?.nextRoute) navigate(navState.nextRoute.pathname, { replace: true, state: navState.nextRoute.state });
+      else navigate(backPath, { replace: true, state: { openFocus: true } });
+    }
+  }, [correctCount, firstCorrect, finished, navState?.nodeId, navState?.lessonId, navState?.courseId, navState?.nextRoute, mode, baseQueue.length, quizQueue.length, refreshWallet, xp, navigate, backPath, user?.id, completesNode]);
 
   useEffect(() => {
     if (finished) return;
@@ -145,8 +147,9 @@ const QuizScreen = () => {
   if (quizQueue.length === 0) {
     return (
       <LearningEmptyState
-        title="퀴즈 전에 용어부터 만나자"
-        description="용어를 하나 배우면 퀴즈도 열려. 가볍게 시작해 볼까?"
+        title="퀴즈 전엔 용어부터 접수하지"
+        character="quiz"
+        description="용어 하나 배우면 퀴즈도 열려. 아는 척할 준비 좀 해볼까?"
         actionLabel="용어 배우러 가기"
         onAction={() => navigate('/course', { replace: true })}
       />
@@ -155,12 +158,9 @@ const QuizScreen = () => {
 
   // 완료 화면
   if (currentQuizIndex >= quizQueue.length) {
+    if (!completesNode) return null;
     const accuracy = baseQueue.length > 0 ? Math.round((firstCorrect / baseQueue.length) * 100) : 0;
-    const completionTitle = navState?.mode === 'lesson_warmup'
-      ? '워밍업 끝!'
-      : navState?.mode === 'course_review'
-        ? '복습 한 바퀴 끝!'
-        : '퀴즈 한 판 끝!';
+    const completionTitle = mode === 'course_review' ? '유닛 총복습 완료!' : '퀴즈 한 판, 내가 접수!';
 
     return (
       <LearningCompletionScreen
@@ -168,11 +168,16 @@ const QuizScreen = () => {
         subtitle={`${baseQueue.length}문제 중 ${firstCorrect}문제를 한 번에 맞혔어!`}
         actionLabel={navState?.nextRoute?.label ?? (backPath.startsWith('/course') ? '주제로 돌아가기' : '퀘스트로')}
         onAction={() => {
-          // 결과 화면을 넘어갈 때 1을 쓴다. 레슨 앞 워밍업은 레슨의 일부라 레슨 끝에서 한 번만 쓴다
-          if (mode !== 'lesson_warmup') void spendEnergy(ENERGY_ACTION_COST, 'quiz_complete');
-          if (navState?.nextRoute) navigate(navState.nextRoute.pathname, { replace: true, state: navState.nextRoute.state });
-          else navigate(backPath, { replace: true, state: { openFocus: true } });
+          // 결과 화면을 넘어갈 때 1을 쓴다. 레슨 앞 워밍업은 결과 화면 없이 레슨으로 넘어가 여기 오지 않는다
+          void spendEnergy(ENERGY_ACTION_COST, 'quiz_complete');
+          if (navState?.nextRoute) void navigateAfterLearning(navigate, navState.nextRoute.pathname, navState.nextRoute.state);
+          else void navigateAfterLearning(navigate, backPath, { openFocus: true });
         }}
+        secondaryAction={<AchievementShareButton card={{
+          kind: 'quiz', title: completionTitle, value: `${accuracy}%`, unit: '첫 도전 정답률',
+          description: `${sessionLabel} ${baseQueue.length}문제 중 ${firstCorrect}문제 정답`,
+          stats: [{ label: '획득 XP', value: `+${Math.max(0, xp - xpAtStart.current)}` }, { label: '최대 연속 정답', value: `${maxCombo}회` }],
+        }} linkMessage={quizShareMessage(sessionLabel, baseQueue.length, accuracy, maxCombo, baseQueue)} />}
       >
         {/* 끝 화면은 한 문장(위)과 보상 한 줄만. 정답률·연속 기록은 문장과 겹쳐 뺐다 */}
         <section className="quiz-result-stats anim-fade-up" role="group" aria-label="퀴즈 결과 요약" style={{ '--i': 2 } as React.CSSProperties}>
@@ -210,11 +215,11 @@ const QuizScreen = () => {
         return;
       }
       attempt.receipt = res;
-      if (reviewMode && !reviewRecordedIds.current.has(attempt.wordId)) {
+      if (!reviewRecordedIds.current.has(attempt.wordId)) {
         const saved = await recordReview(attempt.wordId, res.correct, false);
         if (!mountedRef.current) return;
         if (!saved) {
-          setSubmissionMessage('복습 일정 저장을 확인하지 못했어. 같은 답안으로 다시 저장해 줘.');
+          setSubmissionMessage('학습 기록 저장을 확인하지 못했어. 같은 답안으로 다시 저장해 줘.');
           return;
         }
         reviewRecordedIds.current.add(attempt.wordId);
@@ -238,7 +243,7 @@ const QuizScreen = () => {
         streakRef.current = 0;
         setShake(true);
         setTimeout(() => { if (mountedRef.current) setShake(false); }, 500);
-        if (shouldScheduleRetry(quizQueue, currentQuizIndex, attempt.wordId)) setRetryQueue(queue => [...queue, currentWord]);
+        if (shouldScheduleRetry(quizQueue, currentQuizIndex, attempt.wordId)) setRetryQueue(queue => [...queue, { word: currentWord, quizItem: quizItem! }]);
       }
     } catch {
       if (mountedRef.current) setSubmissionMessage('답안 전송을 확인하지 못했어. 같은 답안으로 다시 저장해 줘.');
@@ -267,10 +272,10 @@ const QuizScreen = () => {
   const correctOption = quizItem?.options.find(option => option.isCorrect);
   const answerLabel = gradingConflict ? '' : quizItem?.type === 'word_to_meaning' ? currentWord.meaning : correctOption?.label ?? currentWord.word;
   const showGrading = status !== 'idle' && !gradingConflict;
-  const otterPose = !showGrading ? 'explain' : answeredCorrectly ? 'cheer' : 'defeat';
+  const otterPose = !showGrading ? 'quiz' : answeredCorrectly ? 'correct' : 'retry';
 
   return (
-    <div className="quiz-screen app-soft-screen flex flex-col h-full">
+    <div className="quiz-screen practice-screen app-soft-screen flex flex-col h-full">
       <QuizProgressHeader
         label={retrying ? `다시 풀기 · 남은 ${quizQueue.length - currentQuizIndex}문제` : `${sessionLabel} · ${currentQuizIndex + 1} / ${baseQueue.length}`}
         progress={progressPercent}
@@ -281,14 +286,13 @@ const QuizScreen = () => {
       {/* 콘텐츠 — 뜻 보기 4개가 길면 작은 화면에서 넘치므로 이 영역만 스크롤 */}
       <div ref={questionContentRef} className="quiz-question-content flex-1 min-h-0 overflow-y-auto flex flex-col px-5 pt-3 pb-5 gap-8 [&::-webkit-scrollbar]:hidden">
         {/* 문제는 카드 밖 왼쪽 아래 수달이 말하는 말풍선 */}
-        <div className="flex items-start gap-2">
+        <CharacterDialogue pose={otterPose}>
         {/* 수달 표정은 채점 결과를 따라간다: 문제 설명 → 정답이면 응원, 오답이면 시무룩 */}
-        <img src={`/otter/v5/otter-${otterPose}.svg`} alt="" aria-hidden="true" height={112} className="quiz-question-otter h-[112px] w-auto shrink-0 self-end" data-otter={otterPose} />
-        <div key={currentQuizIndex} className={`quiz-question-card quiz-bubble anim-slide-in min-w-0 flex-1 rounded-card bg-[var(--color-card)] p-5 flex flex-col items-start text-left gap-2
+        <SpeechBubble key={currentQuizIndex} className={`quiz-question-card practice-question quiz-bubble anim-slide-in flex flex-col items-start gap-2
           ${status === 'correct' ? 'anim-answer-wash' : ''}
           ${shake ? 'anim-soft-nudge' : ''}
         `}>
-          <span className="text-xs text-[var(--color-brand-text)]">{quizItem?.promptLabel}</span>
+          <span className="practice-question-label">{quizItem?.promptLabel}</span>
 
           <h2 ref={questionHeadingRef} tabIndex={-1} className="quiz-prompt-main w-full text-xl font-semibold text-[var(--color-ink)] leading-normal break-keep">
             {keepShortUnitsTogether(quizItem?.promptMain ?? '')}
@@ -299,26 +303,25 @@ const QuizScreen = () => {
               <p className="text-sm text-[var(--color-ink-2)] leading-relaxed break-keep">{keepShortUnitsTogether(quizItem.promptSub)}</p>
             </div>
           )}
-        </div>
-        </div>
+        </SpeechBubble>
+        </CharacterDialogue>
 
         <p className="quiz-selection-guide">{status === 'idle' ? answerPending ? '답안 저장을 확인하고 있어.' : submissionMessage ? '선택한 답안 그대로 다시 저장할 수 있어.' : '' : gradingConflict ? '서버 채점 결과로 기록했어. 문제 정보를 다시 확인해 줘.' : ''}</p>
         {/* 객관식 선택지는 채점 뒤에도 숨기지 않는다. */}
-        <div className="grid grid-cols-1 gap-3">
+        <div className="quiz-options grid grid-cols-1" role="group" aria-label="답 고르기">
           {(quizItem?.options ?? []).map((opt, i) => {
             const isSelected = selected === opt.answer;
             const isCorrectOption = opt.isCorrect;
-            // 안 고른 보기는 테두리 없는 연한 회베이지 면, 고른 보기는 흰 바탕에 주버튼과 같은 진한 갈색 테두리
-            let optionStyle = 'bg-[var(--color-surface)] border-transparent text-[var(--color-brand-text)] active:opacity-80';
-            if (!showGrading && isSelected) optionStyle = 'bg-[var(--color-card)] border-[var(--color-brand-action)] text-[var(--color-brand-text)]';
+            let optionStyle = 'bg-[var(--color-card)] border-[var(--color-line)] text-[var(--color-ink)] active:opacity-80';
+            if (!showGrading && isSelected) optionStyle = 'bg-[var(--color-accent-soft)] border-[var(--color-brand-line)] text-[var(--color-ink)]';
             if (showGrading) {
               // 채점 뒤: 정답은 연한 초록, 내가 고른 오답은 연한 빨강(이해 확인 피드백과 같은 색)
               optionStyle = isCorrectOption ? 'bg-[var(--accent-green-soft)] border-[var(--accent-green-ink)] text-[var(--accent-green-ink)]'
                 : isSelected ? 'bg-[var(--color-danger-soft)] border-[var(--color-danger-line)] text-[var(--color-danger-foreground)]'
-                : 'bg-[var(--color-surface)] border-transparent text-[var(--color-brand-text)]';
+                : 'bg-[var(--color-card)] border-[var(--color-line)] text-[var(--color-ink-3)]';
             }
             const tag = !showGrading ? (isSelected && status !== 'idle' ? '내 답' : null) : isCorrectOption ? '정답' : isSelected ? '내 답' : null;
-                        const markerClass = !showGrading
+            const markerClass = !showGrading
               ? isSelected ? 'bg-[var(--color-brand-action)] text-[var(--color-on-brand)]' : 'border border-[var(--color-line-strong)] bg-[var(--color-card)] text-[var(--color-ink-3)]'
               : isCorrectOption
                 ? 'text-[var(--accent-green-ink)]'
@@ -330,24 +333,19 @@ const QuizScreen = () => {
               <m.button
                 key={`${i}-${opt.answer}`}
                 initial={{ opacity: 0, y: 6 }}
-                // 채점되면 정답·내 선택이 살짝 튕긴다. 누를 땐 스프링으로 눌린다
-                animate={{ opacity: 1, y: 0, scale: showGrading && (isCorrectOption || isSelected) ? [0.98, 1.025, 1] : 1 }}
-                transition={{ opacity: { delay: (i + 1) * 0.03, duration: 0.24 }, y: { delay: (i + 1) * 0.03, duration: 0.24 }, scale: { duration: 0.32, ease: 'easeOut' } }}
-                whileTap={{ scale: 0.97, transition: { type: 'spring', stiffness: 700, damping: 30 } }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ opacity: { delay: (i + 1) * 0.03, duration: 0.24 }, y: { delay: (i + 1) * 0.03, duration: 0.24 } }}
                 onClick={() => { if (status === 'idle' && !answerPending && !submissionMessage) setSelected(opt.answer); }}
                 aria-pressed={isSelected}
+                data-option-state={showGrading ? isCorrectOption ? 'correct' : isSelected ? 'wrong' : undefined : isSelected ? 'selected' : undefined}
                 disabled={status !== 'idle' || answerPending || submissionMessage !== null}
-                className={`quiz-option flex items-center gap-3 min-h-[64px] py-4 px-4 border-2 text-base font-semibold leading-relaxed text-left break-keep transition-colors duration-150 ${optionStyle}`}
-                style={{ borderRadius: 'var(--shape-button)' }}
+                className={`quiz-option flex items-center gap-3 min-h-[64px] py-4 px-4 border-2 text-left break-keep transition-colors duration-150 ${optionStyle}`}
+                style={{ borderRadius: 'var(--space-4)' }}
               >
-                {/* 번호는 흰 원 번호 그림(고르면 진한 갈색 채움). 채점 뒤 정답·내 오답만 체크·엑스 */}
-                {(!showGrading || (!isCorrectOption && !isSelected)) && i < 4
-                  ? <img src={`/icons/num/num-${i + 1}${isSelected ? '-selected' : ''}.svg`} alt="" aria-hidden="true" width={28} height={28} className="shrink-0" data-num-icon />
-                  : <m.span initial={showGrading ? { scale: 0.4 } : false} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 600, damping: 14 }}
-                    className={`w-7 h-7 shrink-0 flex items-center justify-center text-xs font-semibold ${markerClass}`} style={{ borderRadius: 9999 }}>
-                    {showGrading && isCorrectOption ? <Check size={16} strokeWidth={3} /> : showGrading && isSelected ? <X size={16} strokeWidth={3} /> : i + 1}
-                  </m.span>}
-                <span className="min-w-0 flex-1">{keepShortUnitsTogether(opt.label)}</span>
+                <span className={`quiz-option-marker w-7 h-7 shrink-0 flex items-center justify-center text-xs font-semibold ${markerClass}`} aria-hidden="true">
+                  {showGrading && isCorrectOption ? <Check size={16} strokeWidth={3} /> : showGrading && isSelected ? <X size={16} strokeWidth={3} /> : i + 1}
+                </span>
+                <span className="quiz-option-label min-w-0 flex-1">{keepShortUnitsTogether(opt.label)}</span>
                 {tag && (
                   <span className={`shrink-0 text-xs font-bold ${showGrading && isCorrectOption ? 'text-[var(--accent-green-ink)]' : showGrading && isSelected ? 'text-[var(--color-danger-foreground)]' : 'text-[var(--color-brand-text)]'}`}>
                     {tag}
@@ -367,12 +365,12 @@ const QuizScreen = () => {
         </footer>
       ) : (
         <QuizAnswerFeedback key={currentQuizIndex}
-          correct={answeredCorrectly} title={gradingConflict ? '서버 채점 결과를 반영했어' : answeredCorrectly ? praiseForAnswer(combo) : '괜찮아, 같이 알아보자!'}
+          correct={answeredCorrectly} title={gradingConflict ? '서버 채점 결과를 반영했어' : answeredCorrectly ? praiseForAnswer(combo) : '이번 판은 몸풀기. 해설 보고 다시 보여주자.'}
           answerLabel={answerLabel} word={currentWord.word} meaning={gradingConflict ? '' : currentWord.meaning}
           explanation={gradingConflict ? undefined : quizItem?.explanation} example={gradingConflict ? undefined : currentWord.learningExample}
           pending={answerPending} submissionMessage={submissionMessage}
           combo={combo}
-          nextLabel={currentQuizIndex === quizQueue.length - 1 ? '결과 보기' : '다음 문제'} onNext={goNextQuestion}
+          nextLabel={currentQuizIndex === quizQueue.length - 1 ? completesNode ? '결과 보기' : navState?.nextRoute?.label ?? '계속하기' : '다음 문제'} onNext={goNextQuestion}
         />
       )}
     </div>

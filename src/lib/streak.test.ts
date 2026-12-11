@@ -72,8 +72,8 @@ describe('streakMessage', () => {
 
 describe('streakMilestone', () => {
   it('7·14·30·50·100일째에만 라벨을 준다', () => {
-    expect(streakMilestone(7)).toBe('일주일 연속!');
-    expect(streakMilestone(30)).toBe('한 달 연속!');
+    expect(streakMilestone(7)).toBe('일주일? 벌써 접수.');
+    expect(streakMilestone(30)).toBe('한 달째. 꾸준함도 실력이지.');
     for (const n of [0, 1, 6, 8, 13, 29, 31]) expect(streakMilestone(n)).toBeNull();
   });
 });

@@ -9,6 +9,7 @@ import { LeagueRules } from '../components/LeagueRules';
 import { MISSION_XP } from '../constants';
 import { logClick } from '../lib/analytics';
 import { shouldScheduleRetry } from '../lib/review';
+import { markNodeDone } from '../lib/pathProgress';
 import type { QuizAnswerResult } from '../lib/quizSubmission';
 import type { AchievementCard } from '../lib/achievementImage';
 
@@ -69,6 +70,7 @@ vi.mock('../lib/feedback', () => ({
   feedbackWrong: vi.fn(),
   feedbackQuizComplete: vi.fn(),
   feedbackTierUp: vi.fn(),
+  startCelebrationBgm: vi.fn(() => vi.fn()),
 }));
 vi.mock('../lib/review', async importOriginal => {
   const actual = await importOriginal<typeof import('../lib/review')>();
@@ -100,10 +102,11 @@ const mount = async (extraState: Record<string, unknown> = {}, screen: ReactNode
   const root = createRoot(container);
   await act(async () => {
     root.render(
-      <MemoryRouter initialEntries={[{ pathname: '/quiz', state: { quizQueue: [word(1), word(2)], reviewMode: true, backPath: '/course', ...extraState } }]}>
+      <MemoryRouter initialEntries={[{ pathname: '/quiz', state: { quizQueue: [word(1), word(2)], reviewMode: true, nodeId: 'test-node', mode: 'course_quiz', backPath: '/course', ...extraState } }]}>
         <Routes>
           <Route path="/quiz" element={screen} />
           <Route path="/course" element={<div>코스 화면</div>} />
+          <Route path="/daily-alarm" element={<div>별도 알림 안내 페이지</div>} />
         </Routes>
       </MemoryRouter>,
     );
@@ -133,6 +136,7 @@ const quizResult = (overrides: Partial<QuizAnswerResult> = {}): QuizAnswerResult
 
 beforeEach(() => {
   vi.clearAllMocks();
+  localStorage.setItem('daily_term_alarm_prompt_seen', '1');
   state.claimReward = vi.fn(() => Promise.resolve({ xpGained: MISSION_XP }));
   state.recordReview = vi.fn(() => Promise.resolve(true));
   state.submitQuizAnswer = vi.fn((id: number, answer: string) => Promise.resolve(quizResult({ correct: answer === `용어${id}`, combo: answer === `용어${id}` ? 1 : 0 })));
@@ -140,16 +144,86 @@ beforeEach(() => {
   state.shareImage = vi.fn();
 });
 
+it('결과에는 알림 카드를 넣지 않고 계속하기 후 별도 페이지로 이동한다', async () => {
+  localStorage.removeItem('daily_term_alarm_prompt_seen');
+  localStorage.removeItem('setting_notification_agreement');
+  const { container, click } = await mount();
+  await click('용어1');
+  await click('다음 문제');
+  await click('용어2');
+  await click('결과 보기');
+  expect(container.querySelector('.learning-completion-screen')).toBeInTheDocument();
+  expect(container).not.toHaveTextContent('꾸준함? 내일도 보여줄까?');
+  await click('주제로 돌아가기');
+  expect(container).toHaveTextContent('별도 알림 안내 페이지');
+});
+
 describe('QuizScreen review SRS', () => {
+  it.each([
+    { correct: true, next: false }, { correct: false, next: false },
+    { correct: true, next: true }, { correct: false, next: true },
+  ])('한 문제는 정답=$correct 다음경로=$next 해설 뒤 결과 없이 이동하고 완료를 기록한다', async ({ correct, next }) => {
+    const { container, click } = await mount({
+      quizQueue: [word(1)], nodeId: next ? 'single-node' : undefined, backPath: next ? '/home' : '/course',
+      nextRoute: next ? { pathname: '/course', state: { courseId: 'c1' }, label: '다음 학습으로' } : undefined,
+    });
+    await click(correct ? '용어1' : '오답');
+    expect(container.querySelector('.quiz-answer-feedback')).toHaveAttribute('data-correct', String(correct));
+    expect(container.querySelector('.learning-completion-screen')).toBeNull();
+    if (!correct) { await click('다음 문제'); await click('용어1'); }
+    await click(next ? '다음 학습으로' : '계속하기');
+    expect(container).toHaveTextContent('코스 화면');
+    expect(container.querySelector('.learning-completion-screen')).toBeNull();
+    expect(state.submitQuizAnswer).toHaveBeenCalledTimes(correct ? 1 : 2);
+    expect(state.recordReview).toHaveBeenCalledWith(1, correct, false);
+    expect(state.refreshWallet).toHaveBeenCalledTimes(1);
+    expect(markNodeDone).not.toHaveBeenCalled();
+    expect(logClick).toHaveBeenCalledWith('quiz_complete', expect.objectContaining({ total: 1, correct: correct ? 1 : 0, attempts: correct ? 1 : 2 }));
+  });
+
+  it.each(['course_quiz', 'course_review'])('한 문제도 %s 노드를 마치면 결과를 표시한다', async mode => {
+    const { container, click } = await mount({ quizQueue: [word(1)], mode });
+    await click('용어1');
+    expect(container.querySelector('[data-result-theme]')).toBeNull();
+    await click('결과 보기');
+    expect(container.querySelector('.learning-completion-screen')).not.toBeNull();
+    expect(container.querySelector('.review-complete-screen')).toBeNull();
+    expect(container).toHaveTextContent(mode === 'course_review' ? '유닛 총복습 완료!' : '퀴즈 한 판, 내가 접수!');
+    expect(markNodeDone).toHaveBeenCalledWith('test-node', undefined);
+    expect(state.refreshWallet).toHaveBeenCalledTimes(1);
+  });
+
+  it.each(['course_quiz', 'course_review'])('%s의 마지막 오답과 재오답도 맨 뒤에 붙이고 모두 맞힌 뒤에만 완료한다', async mode => {
+    const { container, click } = await mount({ reviewMode: false, mode });
+    await click('용어1'); await click('다음 문제');
+    const prompt = container.querySelector('.quiz-prompt-main')!.textContent;
+    await click('오답');
+    expect(markNodeDone).not.toHaveBeenCalled();
+    await click('다음 문제');
+    expect(container.querySelector('.quiz-prompt-main')).toHaveTextContent(prompt!);
+    expect(container).toHaveTextContent('다시 풀기');
+    await click('오답'); await click('다음 문제');
+    expect(container.querySelector('.quiz-prompt-main')).toHaveTextContent(prompt!);
+    expect(container.querySelector('.learning-completion-screen')).toBeNull();
+    expect(state.refreshWallet).not.toHaveBeenCalled();
+    await click('용어2'); await click('결과 보기');
+    expect(container).toHaveTextContent('2문제 중 1문제를 한 번에 맞혔어!');
+    expect(markNodeDone).toHaveBeenCalledTimes(1);
+    expect(state.recordReview.mock.calls).toEqual([[1, true, false], [2, false, false]]);
+    expect(new Set(state.submitQuizAnswer.mock.calls.map(call => call[5])).size).toBe(4);
+    expect(logClick).toHaveBeenCalledWith('quiz_complete', expect.objectContaining({ total: 2, correct: 1, attempts: 4 }));
+  });
+
   it('재시도 정답을 첫 시도 성과에 합치지 않고 복습 종류를 기록한다', async () => {
-    const { container, click } = await mount({ mode: 'lesson_warmup', lessonId: 'c1-l0', courseId: 'c1' });
+    const { container, click } = await mount({ nodeId: undefined, mode: 'lesson_warmup', lessonId: 'c1-l0', courseId: 'c1' });
     await click('오답');
     await click('다음 문제');
     await click('용어2');
     await click('다음 문제');
     await click('용어1');
-    await click('결과 보기');
-    expect(container.textContent).toContain('2문제 중 1문제를 한 번에 맞혔어!');
+    await click('계속하기');
+    expect(container).toHaveTextContent('코스 화면');
+    expect(container.querySelector('.learning-completion-screen')).toBeNull();
     expect(logClick).toHaveBeenCalledWith('quiz_complete', expect.objectContaining({ mode: 'lesson_warmup', total: 2, correct: 1, attempts: 3, node_id: 'c1-l0', course_id: 'c1' }));
   });
   it('첫 오답만 SRS에 기록하고 재정답은 같은 세션에서 다시 성공 기록하지 않는다', async () => {
@@ -269,6 +343,8 @@ describe('선택 후 정답 확인과 답안 전송 순서', () => {
     expect(options.every(option => option.disabled)).toBe(true);
     expect(options.find(option => option.textContent?.includes('용어1'))).toHaveTextContent('정답');
     expect(options.find(option => option.textContent?.includes('오답'))).toHaveTextContent('내 답');
+    expect(options.find(option => option.textContent?.includes('용어1'))).toHaveAttribute('data-option-state', 'correct');
+    expect(options.find(option => option.textContent?.includes('오답'))).toHaveAttribute('data-option-state', 'wrong');
   });
   it('서버 답안을 기다리는 동안 다음 문제와 중복 제출을 막는다', async () => {
     let resolve!: (value: QuizAnswerResult) => void;
@@ -317,9 +393,11 @@ describe('선택 정보와 문제 전환', () => {
     const { container, choose } = await mount();
     await choose('오답');
     const wrongClass = container.querySelector('.quiz-option[aria-pressed="true"]')!.className;
+    expect(container.querySelector('.quiz-option[aria-pressed="true"]')).toHaveAttribute('data-option-state', 'selected');
     const wrongMarker = container.querySelector('.quiz-option[aria-pressed="true"] > span')!.className;
     await choose('용어1');
     expect(container.querySelector('.quiz-option[aria-pressed="true"]')).toHaveClass(wrongClass);
+    expect(container.querySelector('.quiz-option[aria-pressed="true"]')).toHaveAttribute('data-option-state', 'selected');
     expect(container.querySelector('.quiz-option[aria-pressed="true"] > span')!.className).toBe(wrongMarker);
     expect(state.submitQuizAnswer).not.toHaveBeenCalled();
   });

@@ -1,5 +1,5 @@
 import { memo, useEffect, useId, useRef, useState } from 'react';
-import { ArrowDown, X } from './ui/OtterIcons';
+import { X } from './ui/OtterIcons';
 import { ArrowRight } from './ui/ControlIcons';
 import type { WordVisual } from '../types';
 import { Card } from './ui/Card';
@@ -8,7 +8,7 @@ import { StudyText } from './learning/StudyText';
 import './WordVisuals.css';
 
 // 단어 설명용 선 그래프·비교표·한국은행 실제 통계. 차트 라이브러리 없이 SVG로 그린다.
-const COLORS = ['var(--color-accent-foreground)', 'var(--color-ink-3)'];
+const COLORS = ['var(--color-brand-decoration)', 'var(--color-ink-3)'];
 const W = 320;
 const H = 160;
 const PAD = { l: 34, r: 8, t: 10, b: 22 };
@@ -17,9 +17,17 @@ const fmt = (v: number) => (Math.round(v * 100) / 100).toLocaleString('ko-KR', {
 
 const LineChart = ({ x, series, unit }: { x: string[]; series: { name: string; values: number[] }[]; unit?: string }) => {
   const [selected, setSelected] = useState<number | null>(null);
+  const chartRef = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState(W);
   const inputId = useId();
   const safeSeries = series.filter(s => s.values.length === x.length && s.values.every(Number.isFinite));
   const all = safeSeries.flatMap(s => s.values);
+  useEffect(() => {
+    if (!chartRef.current) return;
+    const observer = new ResizeObserver(([entry]) => setWidth(entry.contentRect.width || W));
+    observer.observe(chartRef.current);
+    return () => observer.disconnect();
+  }, [safeSeries.length, x.length]);
   if (x.length === 0 || all.length === 0) return null;
 
   const min = Math.min(...all);
@@ -27,18 +35,19 @@ const LineChart = ({ x, series, unit }: { x: string[]; series: { name: string; v
   const span = max - min || 1;
   const lo = min - span * 0.1;
   const hi = max + span * 0.1;
-  const px = (i: number) => PAD.l + (x.length === 1 ? 0 : (i / (x.length - 1)) * (W - PAD.l - PAD.r));
+  const left = Math.max(PAD.l, ...[max, (max + min) / 2, min].map(v => fmt(v).length * 8 + 8));
+  const px = (i: number) => left + (x.length === 1 ? 0 : (i / (x.length - 1)) * (width - left - PAD.r));
   const py = (v: number) => PAD.t + (1 - (v - lo) / (hi - lo)) * (H - PAD.t - PAD.b);
   const ticks = [0, Math.floor((x.length - 1) / 2), x.length - 1].filter((v, i, a) => a.indexOf(v) === i);
   const point = Math.min(selected ?? x.length - 1, x.length - 1);
 
   return (
-    <div className="word-line-chart">
-      <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto" role="img" aria-label={`${x[0]}부터 ${x[x.length - 1]}까지 ${safeSeries.map(s => s.name).join(', ')} 변화${unit ? `, 단위 ${unit}` : ''}`}>
+    <div ref={chartRef} className="word-line-chart">
+      <svg viewBox={`0 0 ${width} ${H}`} className="w-full h-auto" role="img" aria-label={`${x[0]}부터 ${x[x.length - 1]}까지 ${safeSeries.map(s => s.name).join(', ')} 변화${unit ? `, 단위 ${unit}` : ''}`}>
         {[max, (max + min) / 2, min].map((v, i) => (
           <g key={i}>
-            <line x1={PAD.l} x2={W - PAD.r} y1={py(v)} y2={py(v)} stroke="var(--color-line)" strokeDasharray="3 3" />
-            <text x={PAD.l - 4} y={py(v) + 3} textAnchor="end" className="type-caption" fill="currentColor">{fmt(v)}</text>
+            <line x1={left} x2={width - PAD.r} y1={py(v)} y2={py(v)} stroke="var(--color-line)" strokeDasharray="3 3" />
+            <text x={left - 4} y={py(v) + 3} textAnchor="end" className="type-caption" fill="currentColor">{fmt(v)}</text>
           </g>
         ))}
         {ticks.map(i => (
@@ -61,7 +70,7 @@ const LineChart = ({ x, series, unit }: { x: string[]; series: { name: string; v
         ))}
       </svg>
       {x.length > 1 && <div className="word-chart-control">
-        <label htmlFor={inputId} className="type-supporting">지점을 움직여 비교해 봐</label>
+        <label htmlFor={inputId} className="type-supporting">지점을 옮기면, 차이가 딱 보이지.</label>
         <input id={inputId} type="range" min={0} max={x.length - 1} step={1} value={point} onChange={event => setSelected(Number(event.target.value))} aria-valuetext={x[point]} />
       </div>}
       <div className="word-chart-values" aria-live="polite" aria-atomic="true">
@@ -84,7 +93,7 @@ const textWeight = (value: string) =>
 const tableMinWidth = (columns: string[], rows: string[][]) => {
   const count = columns.length;
   const maxCell = Math.max(0, ...columns.map((column, i) => Math.max(textWeight(column), ...rows.map(row => textWeight(row[i] ?? '')))));
-  return count >= 4 ? Math.max(520, count * 128) : maxCell >= 30 ? 430 : undefined;
+  return count >= 4 ? Math.max(520, count * 128) : count === 3 || maxCell >= 30 ? 430 : undefined;
 };
 
 const DemandComparison = ({ columns, rows }: { columns: string[]; rows: string[][] }) => {
@@ -179,7 +188,7 @@ const Table = ({ title, columns, rows }: { title: string; columns: string[]; row
         </tbody>
       </table>
       </div>
-      {minWidth && <p className="type-supporting">좌우로 밀어서 비교해 봐.</p>}
+      {minWidth && <p className="type-supporting">좌우로 밀면, 비교도 가볍게 끝.</p>}
     </div>
   );
 };
@@ -189,7 +198,6 @@ const Flow = ({ steps, caption }: { steps: string[]; caption?: string }) => (
     <ol className="word-flow-steps">
       {steps.map((step, i) => (
         <li key={i}>
-          {i > 0 && <ArrowDown size={16} className="word-flow-connector" aria-hidden="true" />}
           <div className="word-flow-step">
             <span className="word-flow-number type-supporting" aria-hidden="true">{i + 1}</span>
             <p className="type-reading">{step.split(/([↑↓])/).map((part, j) => /[↑↓]/.test(part)
@@ -243,7 +251,7 @@ const EcosChart = ({ v, onFail }: { v: Extract<WordVisual, { type: 'ecos' }>; on
   // 여러 통계는 모두 값이 있는 달만 맞춰 그린다
   const times = data.map(l => new Set(l.map(p => p.time)));
   const common = data[0].map(p => p.time).filter(t => times.every(s => s.has(t)));
-  if (common.length < 2) return null;
+  if (common.length < 2) return <p role="status" className="type-reading">통계 데이터를 표시할 수 없어요.</p>;
 
   const k = v.scale ?? 1;
   const last = label(common[common.length - 1]);
@@ -259,23 +267,24 @@ const EcosChart = ({ v, onFail }: { v: Extract<WordVisual, { type: 'ecos' }>; on
   );
 };
 
-// 통계를 못 받으면 카드 자체를 숨긴다(빈 카드·에러 문구를 보이지 않게)
+// 통계가 없으면 자료 제목 아래에 상태를 표시한다.
 const EcosCard = ({ v, showTitle }: { v: Extract<WordVisual, { type: 'ecos' }>; showTitle: boolean }) => {
   const [failed, setFailed] = useState(false);
-  if (failed || ecosDown) return null;
+  const unavailable = failed || ecosDown;
   return (
     <Card pad="none" className="pt-4 pb-5 flex flex-col gap-3">
       <div className="flex flex-col gap-1">
         <p className="type-caption">실제 통계</p>
         {showTitle && <h3 className="type-section-title break-keep">{v.title}</h3>}
       </div>
-      <EcosChart v={v} onFail={down => { if (down) ecosDown = true; setFailed(true); }} />
-      {v.caption && <p className="type-supporting break-keep whitespace-pre-line">{v.caption}</p>}
+      {unavailable ? <p role="status" className="type-reading">통계 데이터를 표시할 수 없어요.</p>
+        : <EcosChart v={v} onFail={down => { if (down) ecosDown = true; setFailed(true); }} />}
+      {!unavailable && v.caption && <p className="type-supporting break-keep whitespace-pre-line">{v.caption}</p>}
     </Card>
   );
 };
 
-// ponytail: 모듈 플래그. 서버 오류(인증키 없음 등)가 한 번 나면 이 세션에서는 통계 카드를 아예 숨긴다. 통계 하나가 비는 건 그 카드만 숨긴다.
+// shortcut: 서버 오류 후 이 세션의 추가 요청을 생략한다. 재시도가 필요해지면 요청 상태를 분리한다.
 let ecosDown = false;
 
 // 본문에서 고른 용어의 뜻과 등록된 예시를 밝은 설명 카드로 펼친다. 이동은 별도 버튼으로 구분한다.
@@ -349,7 +358,7 @@ const LinkedText = ({ text, terms, emphasisWord }: { text: string; terms?: Terms
               triggerRef.current?.focus({ preventScroll: true });
             }}><X size={20} strokeWidth={1.75} aria-hidden="true" /></button>
           </span>
-          <span className="word-term-panel-meaning type-body">{terms.meaningOf(open) || '이 용어 설명은 준비 중이야.'}</span>
+          <span className="word-term-panel-meaning type-body">{terms.meaningOf(open) || '이 용어는 준비 중. 다른 용어부터 접수하자.'}</span>
           {terms.exampleOf?.(open) && (
             <span className="word-term-example">
               <span className="word-term-example-label type-supporting type-emphasis">예를 들면</span>
@@ -392,7 +401,7 @@ const CARD_TYPES: string[] = ['line', 'table', 'ecos', 'flow', 'text'];
 
 export const WordVisuals = memo(({ visuals, terms, emphasisWord, showTitle = true }: { visuals: WordVisual[]; terms?: Terms; emphasisWord?: string; showTitle?: boolean }) => {
   // 그릴 수 있는 유형만 카드로 그린다. quiz와 문제용 blank·numeric(2026-12 새 용어)은 제외
-  const list = visuals.filter((v): v is Exclude<WordVisual, { type: 'quiz' }> => CARD_TYPES.includes(v.type) && (v.type !== 'ecos' || !ecosDown));
+  const list = visuals.filter((v): v is Exclude<WordVisual, { type: 'quiz' }> => CARD_TYPES.includes(v.type));
   const demandIndex = list.findIndex(v => v.type === 'table' && v.title === '햄버거 수요는 어떻게 움직일까');
   const comparisonIndex = list.findIndex(v => v.type === 'table' && v.title === '보완재와 대체재');
   if (demandIndex >= 0 && comparisonIndex > demandIndex) {

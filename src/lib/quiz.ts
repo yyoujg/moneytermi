@@ -127,7 +127,7 @@ export const buildCustomQuizItem = (quiz: CustomQuiz): QuizItem => {
   const options = quiz.options.map((label, i) => ({ label, answer: label, isCorrect: i === quiz.answer }));
   return {
     type: 'custom',
-    promptLabel: '어떤 답이 맞을까?',
+    promptLabel: '이 문제, 한번 풀어볼까?',
     promptMain: quiz.q,
     explanation: quiz.explanation,
     options: shuffle(options),
@@ -167,7 +167,7 @@ export const buildQuizItem = (
       { label: maskTerm(correctWord.meaning, correctWord.word), answer: correctWord.word, isCorrect: true },
       ...distractors.map(w => ({ label: maskTerm(w.meaning, w.word), answer: w.word, isCorrect: false })),
     ]);
-    return { type, promptLabel: '이 용어의 뜻은?', promptMain: correctWord.word, options: opts };
+    return { type, promptLabel: '이 용어, 무슨 뜻인지 볼까?', promptMain: correctWord.word, options: opts };
   }
 
   // meaning_to_word / cloze : 보기 = 단어
@@ -178,7 +178,7 @@ export const buildQuizItem = (
 
   if (type === 'cloze') {
     const blanked = clozeText(correctWord) ?? maskTerm(correctWord.meaning, correctWord.word);
-    return { type, promptLabel: '빈칸에 들어갈 용어는?', promptMain: blanked, options: opts };
+    return { type, promptLabel: '빈칸에 딱 맞는 용어, 골라볼까?', promptMain: blanked, options: opts };
   }
 
   if (type === 'scenario_to_word') {
@@ -186,7 +186,7 @@ export const buildQuizItem = (
     if (scenario) {
       return {
         type,
-        promptLabel: '상황에 맞는 용어는?',
+        promptLabel: '이 상황에 딱 맞는 용어는?',
         promptMain: scenario,
         promptSub: maskTerm(correctWord.meaning, correctWord.word),
         options: opts,
@@ -196,7 +196,7 @@ export const buildQuizItem = (
 
   return {
     type: 'meaning_to_word',
-    promptLabel: '이 뜻에 맞는 용어는?',
+    promptLabel: '이 뜻, 어떤 용어인지 골라볼까?',
     // detailedMeaning은 수백 자라 문제로 쓰기엔 길다. 첫 문장(meaning)만, 용어는 가려서.
     promptMain: maskTerm(correctWord.meaning, correctWord.word),
     options: opts,

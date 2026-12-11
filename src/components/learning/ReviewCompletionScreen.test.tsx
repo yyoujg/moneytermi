@@ -3,7 +3,6 @@ import { createRoot } from 'react-dom/client';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ReviewCompletionScreen } from './ReviewCompletionScreen';
 
-vi.mock('../DailyAlarmPromptCard', () => ({ DailyAlarmPromptCard: () => <div>알림 안내</div> }));
 vi.mock('../StreakCelebration', () => ({ StreakCelebration: () => <div>출석 안내</div> }));
 Object.defineProperty(globalThis, 'IS_REACT_ACT_ENVIRONMENT', { value: true, configurable: true });
 let cleanup = () => {};
@@ -33,10 +32,12 @@ describe('복습 완료 전용 화면', () => {
     expect(container).not.toHaveTextContent('획득');
     expect(container).not.toHaveTextContent('보너스');
   });
-  it('캐릭터 없이 알림·출석 안내를 유지하고 완료 제목으로 초점을 옮긴다', () => {
+  it('장식 수달과 말풍선을 보여주며 출석 안내와 제목 초점을 유지한다', () => {
     const { container } = mount(0);
-    expect(container.querySelector('.review-complete-mascot')).toBeNull();
-    expect(container).toHaveTextContent('알림 안내');
+    expect(container.querySelectorAll('img[src^="/otter/"]')).toHaveLength(1);
+    expect(container.querySelector('img[data-otter="complete"]')).toHaveAttribute('aria-hidden', 'true');
+    expect(container.querySelector('[data-speech-bubble]')).toHaveTextContent('복습도 접수. 기억력 좀 봐.');
+    expect(container).not.toHaveTextContent('꾸준함? 내일도 보여줄까?');
     expect(container).toHaveTextContent('출석 안내');
     expect(document.activeElement).toBe(container.querySelector('h1'));
   });

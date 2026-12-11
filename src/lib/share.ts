@@ -17,11 +17,11 @@ const LINK_BY_KIND: Record<AchievementCard['kind'], { path: string; og: string }
 // 토스 공유 시트로 보내는 텍스트. 줄마다 끊어 읽히게 한다
 export const achievementShareMessage = (card: AchievementCard): string => {
   switch (card.kind) {
-    case 'streak': return `머니터미 ${card.value}일 연속 출석 찍음\n작심삼일 아니고 진짜 갓생\n너도 같이 해 ㄱㄱ`;
-    case 'quest': return `머니터미 퀘스트 클리어${card.value.startsWith('+') ? ` ${card.value} XP` : ''}\n${card.description}\n오늘 할 일 끝, 퇴근합니다`;
-    case 'league': return `머니터미 ${card.value} 리그로 승급함\n다음 주엔 더 위로 간다`;
-    case 'badge': return `머니터미 새 배지 ${card.value}개 겟\n${card.description}\n수집욕 자극 제대로임`;
-    default: return `머니터미에서 ${card.description}\n${card.unit} ${card.value}, 나 좀 치는 듯`;
+    case 'streak': return `머니터미 ${card.value}일 연속 출석\n꾸준함도 재능이지. 내 얘기야.\n너도 한번 이어와 봐.`;
+    case 'quest': return `머니터미 퀘스트 클리어${card.value.startsWith('+') ? ` ${card.value} XP` : ''}\n${card.description}\n오늘 미션도 접수. 자랑은 지금부터.`;
+    case 'league': return `머니터미 ${card.value} 리그로 승급\n올라갈 줄 알았지. 다음 자리도 봐뒀어.`;
+    case 'badge': return `머니터미 새 배지 ${card.value}개\n${card.description}\n이거 없지? 난 또 생김.`;
+    default: return `머니터미에서 ${card.description}\n${card.unit} ${card.value}. 내 기록 좀 봐.`;
   }
 };
 

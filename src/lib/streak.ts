@@ -39,15 +39,15 @@ export const weekDays = (attendanceDates: string[], today: Date = new Date()): W
 
 // 특별히 크게 축하하는 연속 일수. 정확히 그 날에만 (7일째 하루) 마일스톤 화면을 띄운다.
 const MILESTONES: Record<number, string> = {
-  7: '일주일 연속!', 14: '2주 연속!', 30: '한 달 연속!', 50: '50일 연속!', 100: '100일 연속!',
+  7: '일주일? 벌써 접수.', 14: '2주째. 이게 내 루틴.', 30: '한 달째. 꾸준함도 실력이지.', 50: '50일째. 내가 이 정도야.', 100: '100일째. 이쯤 되면 인정이지.',
 };
 export const streakMilestone = (streak: number): string | null => MILESTONES[streak] ?? null;
 
 export const streakMessage = (streak: number): string => {
-  if (streak >= 30) return '한 달째 또 너야. 이제 단골 할인이라도 해줘야 하나.';
-  if (streak >= 14) return '2주째 출석. 수달보다 여기 자주 오는 중.';
-  if (streak >= 7) return '일주일 꽉 채웠네. 작심삼일이 두 번 지나갔는데?';
-  if (streak >= 3) return '또 왔네. 이제 꾸준한 사람인 거 받아들여.';
-  if (streak >= 2) return '이틀째네. 첫날은 우연인 줄 알았지.';
-  return '출석 접수. 일단 얼굴은 기억해 둘게.';
+  if (streak >= 30) return '한 달째 돈 공부. 꾸준함도 내 재능이지.';
+  if (streak >= 14) return '2주째 돈 공부. 내가 괜히 당당하겠어?';
+  if (streak >= 7) return '일주일 꽉 채웠다. 이게 내 꾸준함이지.';
+  if (streak >= 3) return '하루하루 쌓이는 기록. 내 페이스 좀 봐.';
+  if (streak >= 2) return '이틀 연속. 내일도 내가 와주지.';
+  return '오늘도 출석. 내 실력 쌓으러 왔지.';
 };

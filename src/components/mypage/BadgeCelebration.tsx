@@ -55,13 +55,12 @@ export const BadgeCelebration = () => {
     <CelebrationScreen
       key={badge.id}
       label="배지 획득"
-      title="새 배지 획득!"
-      subtitle={fresh.length > 1 ? `컬렉션에 추가! ${index + 1}/${fresh.length}` : '컬렉션에 추가!'}
-      confetti
+      title="배지? 나 또 받음."
+      subtitle={fresh.length > 1 ? `내 컬렉션, 또 늘었네. ${index + 1}/${fresh.length}` : '내 컬렉션, 또 늘었네.'}
       art={<BadgeGlyph id={badge.id} size={160} />}
       record={<p className="celebration-record">{badge.title}</p>}
-      description="꾸준히 쌓은 기록이 배지가 됐어. 마이페이지에서 꺼내 봐!"
-      shareCard={{ kind: 'badge', title: '새 배지 획득!', value: '1', unit: '개의 새로운 배지', description: badge.title }}
+      description="쌓아 둔 기록이 티가 나네. 마이페이지에서 자랑해 봐."
+      shareCard={{ kind: 'badge', title: '배지? 나 또 받음.', value: '1', unit: '개의 새로운 배지', description: badge.title }}
       onClose={next}
     />
   );
