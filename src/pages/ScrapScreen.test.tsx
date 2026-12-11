@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import ScrapScreen from './ScrapScreen';
 import ScrapNewScreen from './ScrapNewScreen';
-import { monthGrid } from '../lib/scraps';
+import { findWordsInText, monthGrid } from '../lib/scraps';
 import { toDateStr } from '../lib/date';
 
 const state = vi.hoisted(() => ({
@@ -45,7 +45,7 @@ Object.defineProperty(globalThis, 'IS_REACT_ACT_ENVIRONMENT', { value: true, con
 const today = toDateStr();
 const scrap = {
   id: 's1', scrap_date: today,
-  images: ['data:image/jpeg;base64,AAA', 'data:image/jpeg;base64,CCC'],
+  images: ['data:image/jpeg;base64,AAA', 'data:image/jpeg;base64,CCC'], article_text: '',
   what: '금리 동결', why: '물가 둔화', so_what: '대출 이자 유지', word_ids: [7],
 };
 
@@ -93,6 +93,14 @@ describe('monthGrid', () => {
     expect(grid.slice(0, 3)).toEqual([null, null, '2026-12-01']);
     expect(grid.at(-1)).toBe('2026-12-31');
     expect(monthGrid(2028, 1).filter(Boolean)).toHaveLength(29);
+  });
+});
+
+describe('findWordsInText', () => {
+  it('본문에 나온 용어를 찾고 더 긴 용어 안의 짧은 용어는 뺀다', () => {
+    const words = [{ word: '금리' }, { word: '기준 금리' }, { word: '환율' }, { word: '채권' }, { word: '물' }];
+    expect(findWordsInText(words, '한은이 기준금리를 동결했다. 환율이 올랐다').map(w => w.word)).toEqual(['기준 금리', '환율']);
+    expect(findWordsInText(words, '')).toEqual([]);
   });
 });
 
@@ -175,7 +183,7 @@ describe('기사 스크랩하기', () => {
     await click(saveButton());
 
     expect(state.save).toHaveBeenCalledWith({}, {
-      p_images: ['data:image/jpeg;base64,BBB', 'data:image/jpeg;base64,BBB'],
+      p_images: ['data:image/jpeg;base64,BBB', 'data:image/jpeg;base64,BBB'], p_article_text: '',
       p_what: '금리 동결', p_why: '물가 둔화', p_so_what: '대출 이자 유지',
       p_word_ids: [8, 7], p_requests: ['빅스텝'],
     });
@@ -183,6 +191,34 @@ describe('기사 스크랩하기', () => {
     const updater = state.setUnknownWords.mock.calls[0][0] as (prev: { id: number }[]) => { id: number }[];
     expect(updater([]).map(w => w.id)).toEqual([8]);
     expect(lastLocation.pathname + lastLocation.search).toBe(`/scrap?date=${today}`);
+  });
+
+  it('사진 대신 기사 글을 붙여 넣어도 저장된다', async () => {
+    state.dates.mockResolvedValue([]);
+    const container = await mount('/scrap/new');
+    await click(buttonByText(container, '글'));
+    expect(container.querySelector('.scrap-upload')).toBeNull();
+    expect(container.textContent).toContain('기사 글을 붙여 넣어 줘');
+    await type(container.querySelector('textarea[aria-label="기사 글"]'), '한은이 기준금리를 동결했다. 물가가 둔화했다');
+    // 본문에 나온 용어를 찾아 띄우고 누르면 추가된다
+    await click(container.querySelector('button[aria-label="기준금리 추가"]'));
+    expect(container.querySelector('button[aria-label="기준금리 빼기"]')).toBeInTheDocument();
+    expect(container.querySelector('button[aria-label="기준금리 추가"]')).toBeNull();
+    const areas = container.querySelectorAll('.scrap-field textarea');
+    await type(areas[0], '금리 동결');
+    await type(areas[1], '물가 둔화');
+    await type(areas[2], '대출 이자 유지');
+    await click(buttonByText(container, '스크랩 저장하기'));
+    expect(state.save).toHaveBeenCalledWith({}, expect.objectContaining({
+      p_images: [], p_article_text: '한은이 기준금리를 동결했다. 물가가 둔화했다', p_what: '금리 동결', p_word_ids: [7],
+    }));
+  });
+
+  it('글로 저장한 스크랩은 달력에서 기사 글을 보여준다', async () => {
+    state.day.mockResolvedValue({ ...scrap, images: [], article_text: '기사 본문' });
+    const container = await mount('/scrap');
+    expect(container.querySelector('.scrap-article-view')).toHaveTextContent('기사 본문');
+    expect(container.querySelector('.pinch-image')).toBeNull();
   });
 
   it('수정 모드는 그날 스크랩으로 칸을 채우고 같은 스크랩을 고쳐 저장한다', async () => {

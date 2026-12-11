@@ -143,9 +143,12 @@ const ScrapScreen = () => {
         {hasDay && !scrap && <p className="type-supporting" role="status">불러오는 중</p>}
         {scrap && (
           <article className="scrap-item card-surface">
-            <div className="scrap-images">
-              {scrap.images.map((src, i) => <PinchImage key={i} src={src} alt={`스크랩한 기사 캡처 ${i + 1}`} />)}
-            </div>
+            {scrap.images.length > 0 && (
+              <div className="scrap-images">
+                {scrap.images.map((src, i) => <PinchImage key={i} src={src} alt={`스크랩한 기사 캡처 ${i + 1}`} />)}
+              </div>
+            )}
+            {scrap.article_text && <p className="scrap-article-view">{scrap.article_text}</p>}
             <dl className="scrap-item-fields">
               {FIELDS.map(([label, key]) => (
                 <div key={key}>

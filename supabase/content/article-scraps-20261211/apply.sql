@@ -1,5 +1,5 @@
 -- 경제신문 스크랩(2026-12-11)
--- 하루 1개(KST). 표시가 끝난 기사 캡처 1~3장 + WHAT/WHY/SO WHAT + 모르는 단어
+-- 하루 1개(KST). 기사는 캡처 1~3장 또는 기사 글 + WHAT/WHY/SO WHAT + 모르는 단어
 -- 이미지는 클라이언트가 폭 1080px JPEG로 줄인 data URL을 행에 넣는다.
 -- 게스트는 x-guest-token 헤더로 식별해서 Storage 버킷의 본인 전용 규칙(auth.uid)을 쓸 수 없다.
 -- 저장, 수정은 save_user_scrap RPC 하나로만 한다(스크랩, 단어, 추가 요청을 한 트랜잭션에). 삭제는 본인 행 DELETE.
@@ -9,12 +9,14 @@ CREATE TABLE public.user_scraps (
   id           UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id      UUID        NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
   scrap_date   DATE        NOT NULL,
-  images       TEXT[]      NOT NULL CHECK (cardinality(images) BETWEEN 1 AND 3 AND length(array_to_string(images, '')) <= 3000000),
+  images       TEXT[]      NOT NULL DEFAULT '{}' CHECK (cardinality(images) <= 3 AND length(array_to_string(images, '')) <= 3000000),
+  article_text TEXT        NOT NULL DEFAULT '' CHECK (length(article_text) <= 20000),
   what         TEXT        NOT NULL CHECK (length(what) BETWEEN 1 AND 1000),
   why          TEXT        NOT NULL CHECK (length(why) BETWEEN 1 AND 1000),
   so_what      TEXT        NOT NULL CHECK (length(so_what) BETWEEN 1 AND 1000),
   created_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
-  UNIQUE (user_id, scrap_date)
+  UNIQUE (user_id, scrap_date),
+  CHECK (cardinality(images) > 0 OR btrim(article_text) <> '')
 );
 
 CREATE TABLE public.user_scrap_words (
@@ -69,6 +71,7 @@ GRANT DELETE ON public.user_scraps TO anon, authenticated;
 
 CREATE OR REPLACE FUNCTION public.save_user_scrap(
   p_images       TEXT[],
+  p_article_text TEXT,
   p_what         TEXT,
   p_why          TEXT,
   p_so_what      TEXT,
@@ -89,17 +92,18 @@ BEGIN
   IF cardinality(coalesce(p_word_ids, '{}')) > 30 OR cardinality(coalesce(p_requests, '{}')) > 10 THEN
     RAISE EXCEPTION 'too many words';
   END IF;
-  IF EXISTS (SELECT 1 FROM unnest(p_images) i WHERE i NOT LIKE 'data:image/jpeg;base64,%') THEN
+  IF EXISTS (SELECT 1 FROM unnest(coalesce(p_images, '{}')) i WHERE i NOT LIKE 'data:image/jpeg;base64,%') THEN
     RAISE EXCEPTION 'invalid image';
   END IF;
 
   IF p_scrap_id IS NULL THEN
-    INSERT INTO public.user_scraps (user_id, scrap_date, images, what, why, so_what)
-    VALUES (v_user, (now() AT TIME ZONE 'Asia/Seoul')::date, p_images, btrim(p_what), btrim(p_why), btrim(p_so_what))
+    INSERT INTO public.user_scraps (user_id, scrap_date, images, article_text, what, why, so_what)
+    VALUES (v_user, (now() AT TIME ZONE 'Asia/Seoul')::date, coalesce(p_images, '{}'), btrim(coalesce(p_article_text, '')),
+            btrim(p_what), btrim(p_why), btrim(p_so_what))
     RETURNING id INTO v_scrap;
   ELSE
     UPDATE public.user_scraps
-    SET images = p_images, what = btrim(p_what), why = btrim(p_why), so_what = btrim(p_so_what)
+    SET images = coalesce(p_images, '{}'), article_text = btrim(coalesce(p_article_text, '')), what = btrim(p_what), why = btrim(p_why), so_what = btrim(p_so_what)
     WHERE id = p_scrap_id AND user_id = v_user
     RETURNING id INTO v_scrap;
     IF v_scrap IS NULL THEN RAISE EXCEPTION 'scrap not found'; END IF;
@@ -115,7 +119,7 @@ BEGIN
   RETURN v_scrap;
 END $$;
 
-REVOKE EXECUTE ON FUNCTION public.save_user_scrap(TEXT[], TEXT, TEXT, TEXT, INTEGER[], TEXT[], UUID) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION public.save_user_scrap(TEXT[], TEXT, TEXT, TEXT, INTEGER[], TEXT[], UUID) TO anon, authenticated;
+REVOKE EXECUTE ON FUNCTION public.save_user_scrap(TEXT[], TEXT, TEXT, TEXT, TEXT, INTEGER[], TEXT[], UUID) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.save_user_scrap(TEXT[], TEXT, TEXT, TEXT, TEXT, INTEGER[], TEXT[], UUID) TO anon, authenticated;
 
 COMMIT;

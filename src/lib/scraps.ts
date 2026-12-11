@@ -56,7 +56,7 @@ export const fetchScrapCount = async (db: Db, userId: string): Promise<number> =
 
 export const fetchDayScrap = async (db: Db, userId: string, date: string): Promise<Scrap | null> => {
   const { data, error } = await db.from('user_scraps')
-    .select('id, scrap_date, images, what, why, so_what')
+    .select('id, scrap_date, images, article_text, what, why, so_what')
     .eq('user_id', userId).eq('scrap_date', date).maybeSingle();
   if (error) throw error;
   if (!data) return null;
@@ -73,4 +73,17 @@ export const saveScrap = async (db: Db, args: Database['public']['Functions']['s
 export const deleteScrap = async (db: Db, userId: string, id: string) => {
   const { error } = await db.from('user_scraps').delete().eq('user_id', userId).eq('id', id);
   if (error) throw error;
+};
+
+// 기사 글에 나온 앱 용어. 긴 용어 안에 들어 있는 짧은 용어(기준금리 속 금리)는 뺀다
+// ponytail: 용어 수(약 1500) x 본문 길이 includes 스캔. 용어가 수만 개로 늘면 Aho-Corasick으로
+export const findWordsInText = <W extends { word: string }>(words: W[], text: string): W[] => {
+  const body = text.replace(/\s/g, '').toLowerCase();
+  if (!body) return [];
+  const hits = words.filter(w => {
+    const key = w.word.replace(/\s/g, '').toLowerCase();
+    return key.length >= 2 && body.includes(key);
+  });
+  const keys = hits.map(w => w.word.replace(/\s/g, '').toLowerCase());
+  return hits.filter((_, i) => !keys.some((k, j) => j !== i && k.length > keys[i].length && k.includes(keys[i])));
 };

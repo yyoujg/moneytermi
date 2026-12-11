@@ -8,10 +8,10 @@
 |---|---|---|
 | 1 지면 고르기, 캡처 | 앱 밖(프레스리더) | 1면 / 1면 연계 기사 캡처 |
 | 2 박스, 형광펜 | 앱 밖(사진 편집 등) | WHAT / WHY / SO WHAT 박스, 노란 밑줄 |
-| 3 업로드 | 앱 | 표시가 끝난 이미지 1~3장(필수) |
-| 4 단어 | 앱 | 용어 검색 -> 스크랩에 추가, 저장 때 처음 보는 단어는 단어장(모르는 단어)과 SRS(내일 복습)에 넣음 / DB에 없으면 추가 요청 |
-| 5 3줄 정리 | 앱 | WHAT / WHY / SO WHAT 입력칸 3개. 위에 이미지를 붙여 두고(sticky) 핀치 줌으로 보면서 작성 |
-| 6 저장 | 앱 | 이미지와 3줄이 있으면 저장. 아카이브 N/30 |
+| 3 기사 넣기 | 앱 | `사진` / `글` 중 하나. 사진은 표시가 끝난 이미지 1~3장, 글은 기사 제목과 본문 붙여 넣기 |
+| 4 단어 | 앱 | 글로 넣으면 본문에 나온 앱 용어를 자동으로 찾아 띄움(눌러서 추가, 모두 추가). 용어 검색 -> 스크랩에 추가, 저장 때 처음 보는 단어는 단어장(모르는 단어)과 SRS(내일 복습)에 넣음 / DB에 없으면 추가 요청 |
+| 5 3줄 정리 | 앱 | WHAT / WHY / SO WHAT 입력칸 3개. 위에 기사(사진은 핀치 줌, 글은 스크롤)를 붙여 두고(sticky) 보면서 작성 |
+| 6 저장 | 앱 | 기사(사진 또는 글)와 3줄이 있으면 저장. 아카이브 N/30 |
 
 - 진입: 하단 탭(퀘스트 자리) `/scrap`, 작성 `/scrap/new`
 - `/scrap`: 아카이브 N/30, 달력(스크랩한 날 점), 날짜를 누르면 그날 스크랩(이미지, 3줄, 단어 칩 -> `/word-card`)
@@ -23,7 +23,7 @@
 
 | 테이블 | 컬럼 |
 |---|---|
-| `user_scraps` | user_id, scrap_date(KST, UNIQUE(user_id, scrap_date)), images[], what, why, so_what |
+| `user_scraps` | user_id, scrap_date(KST, UNIQUE(user_id, scrap_date)), images[](0~3), article_text(2만 자 이하), what, why, so_what. CHECK(사진 1장 이상 또는 글) |
 | `user_scrap_words` | scrap_id, word_id |
 | `word_requests` | user_id, term, scrap_id |
 

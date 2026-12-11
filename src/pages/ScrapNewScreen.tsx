@@ -1,11 +1,11 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Device } from '@apps-in-toss/web-framework';
 import { useAppContext } from '../context/AppContext';
 import { useAuth } from '../hooks/useAuth';
 import { getGuestClient, supabase } from '../lib/supabase';
 import { toDateStr } from '../lib/date';
-import { fetchDayScrap, fetchScrapDates, MAX_IMAGES, saveScrap, shrinkImage } from '../lib/scraps';
+import { fetchDayScrap, fetchScrapDates, findWordsInText, MAX_IMAGES, saveScrap, shrinkImage } from '../lib/scraps';
 import { ActionButton } from '../components/ui/ActionButton';
 import { PinchImage } from '../components/PinchImage';
 import { Plus, X } from '../components/ui/OtterIcons';
@@ -35,7 +35,9 @@ const ScrapNewScreen = () => {
   const db = useMemo(() => guestToken ? getGuestClient(guestToken) : supabase, [guestToken]);
   const today = toDateStr();
   const fileRef = useRef<HTMLInputElement>(null);
+  const [mode, setMode] = useState<'photo' | 'text'>('photo');
   const [images, setImages] = useState<string[]>([]);
+  const [articleText, setArticleText] = useState('');
   const [text, setText] = useState<Record<FieldKey, string>>({ what: '', why: '', so_what: '' });
   // 단어는 id로 들고 있는다. 수정 모드에서 콘텐츠가 늦게 로드돼도 다시 불러오지 않게
   const [wordIds, setWordIds] = useState<number[]>([]);
@@ -66,6 +68,8 @@ const ScrapNewScreen = () => {
         if (!scrap) return setEditFailed(true);
         setEditId(scrap.id);
         setImages(scrap.images);
+        setArticleText(scrap.article_text);
+        setMode(scrap.images.length > 0 ? 'photo' : 'text');
         setText({ what: scrap.what, why: scrap.why, so_what: scrap.so_what });
         setWordIds(scrap.word_ids);
       })
@@ -74,9 +78,15 @@ const ScrapNewScreen = () => {
   }, [db, profileId, editDate]);
 
   const q = norm(query);
+  // 글로 넣으면 본문에 나온 앱 용어를 찾아 바로 고를 수 있게 띄운다
+  const deferredText = useDeferredValue(mode === 'text' ? articleText : '');
+  const foundInText = useMemo(() => findWordsInText(allWords, deferredText), [allWords, deferredText]);
+  const suggestions = foundInText.filter(w => !wordIds.includes(w.id));
+  const addWords = (ids: number[]) => setWordIds(prev => [...prev, ...ids.filter(id => !prev.includes(id))].slice(0, 30));
   const results = q ? allWords.filter(word => norm(word.word).includes(q)).slice(0, 5) : [];
   const canRequest = !!q && !allWords.some(word => norm(word.word) === q) && !requests.some(r => norm(r) === q) && requests.length < 10;
-  const canSave = images.length > 0 && FIELDS.every(([key]) => text[key].trim())
+  const hasArticle = mode === 'photo' ? images.length > 0 : !!articleText.trim();
+  const canSave = hasArticle && FIELDS.every(([key]) => text[key].trim())
     && !!profileId && !saving && !doneToday && (!editDate || !!editId);
 
   const addImages = async (sources: string[]) => {
@@ -104,7 +114,8 @@ const ScrapNewScreen = () => {
     setSaving(true);
     try {
       await saveScrap(db, {
-        p_images: images,
+        p_images: mode === 'photo' ? images : [],
+        p_article_text: mode === 'text' ? articleText.trim() : '',
         p_what: text.what.trim(),
         p_why: text.why.trim(),
         p_so_what: text.so_what.trim(),
@@ -151,13 +162,18 @@ const ScrapNewScreen = () => {
     <div className="scrap-screen flex flex-col h-full overflow-y-auto [&::-webkit-scrollbar]:hidden">
       <header className="scrap-header">
         <h1 className="type-page-title">{editId ? '스크랩 수정하기' : '기사 스크랩하기'}</h1>
-        <p className="type-supporting">박스와 밑줄 표시를 끝낸 캡처를 올려 줘</p>
+        <p className="type-supporting">표시를 끝낸 캡처를 올리거나 기사 글을 붙여 넣어 줘</p>
       </header>
 
       <section className="scrap-form-section" aria-labelledby="scrap-image-title">
         <div className="scrap-section-head">
-          <h2 id="scrap-image-title" className="type-section-title">기사 캡처</h2>
-          <span className="scrap-count">{images.length}/{MAX_IMAGES}</span>
+          <h2 id="scrap-image-title" className="type-section-title">기사</h2>
+          {mode === 'photo' && <span className="scrap-count">{images.length}/{MAX_IMAGES}</span>}
+        </div>
+        <div className="scrap-mode" role="group" aria-label="기사 넣는 방법">
+          {([['photo', '사진'], ['text', '글']] as const).map(([value, label]) => (
+            <button key={value} type="button" aria-pressed={mode === value} onClick={() => setMode(value)}>{label}</button>
+          ))}
         </div>
         <input ref={fileRef} type="file" accept="image/*" multiple hidden aria-label="기사 사진 파일"
           onChange={event => {
@@ -165,7 +181,7 @@ const ScrapNewScreen = () => {
             event.target.value = '';
             if (files.length) void Promise.all(files.map(readFile)).then(addImages);
           }} />
-        {images.length === 0 ? (
+        {mode === 'text' ? null : images.length === 0 ? (
           <button type="button" className="scrap-upload" onClick={() => void pickImages()}>
             <Plus size={24} aria-hidden="true" />
             <span className="scrap-upload-title">사진첩에서 캡처 고르기</span>
@@ -190,7 +206,11 @@ const ScrapNewScreen = () => {
         )}
       </section>
       {/* 단어와 세 줄을 쓰는 동안 기사를 계속 보도록 화면 위에 붙여 둔다(섹션 밖이어야 끝까지 붙는다) */}
-      {images.length > 0 && (
+      {mode === 'text' && (
+        <textarea className="scrap-article-text scrap-images-sticky" value={articleText} maxLength={20000} aria-label="기사 글"
+          placeholder="기사 제목과 본문을 붙여 넣어 줘" onChange={event => setArticleText(event.target.value)} />
+      )}
+      {mode === 'photo' && images.length > 0 && (
         <div className="scrap-images scrap-images-sticky">
           {images.map((src, i) => <PinchImage key={i} src={src} alt={`기사 캡처 ${i + 1}`} />)}
         </div>
@@ -217,6 +237,23 @@ const ScrapNewScreen = () => {
               </li>
             ))}
           </ul>
+        )}
+        {suggestions.length > 0 && (
+          <div className="scrap-found">
+            <div className="scrap-section-head">
+              <p className="scrap-found-title">기사에 나온 용어 {suggestions.length}개</p>
+              <button type="button" className="scrap-found-all" onClick={() => addWords(suggestions.map(w => w.id))}>모두 추가</button>
+            </div>
+            <ul className="scrap-chips" aria-label="기사에 나온 용어">
+              {suggestions.map(word => (
+                <li key={word.id}>
+                  <button type="button" className="scrap-chip" data-suggestion aria-label={`${word.word} 추가`} onClick={() => addWords([word.id])}>
+                    <Plus size={14} aria-hidden="true" />{word.word}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
         )}
         <input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="용어 검색" aria-label="용어 검색" enterKeyHint="search" className="course-word-search" />
         <ul className="course-word-results scrap-word-results">
@@ -261,7 +298,7 @@ const ScrapNewScreen = () => {
       </section>
 
       <div className="scrap-save">
-        {!canSave && !error && <p className="scrap-save-hint">{images.length === 0 ? '기사 캡처를 올려 줘' : '세 줄을 모두 채우면 저장할 수 있어'}</p>}
+        {!canSave && !error && <p className="scrap-save-hint">{!hasArticle ? (mode === 'photo' ? '기사 캡처를 올려 줘' : '기사 글을 붙여 넣어 줘') : '세 줄을 모두 채우면 저장할 수 있어'}</p>}
         {error && <p className="scrap-error" role="alert">{error}</p>}
         <ActionButton fullWidth size="lg" disabled={!canSave} onClick={() => void save()}>{saving ? '저장하는 중' : editId ? '수정 저장하기' : '스크랩 저장하기'}</ActionButton>
       </div>

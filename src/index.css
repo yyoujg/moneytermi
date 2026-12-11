@@ -1561,3 +1561,13 @@ button.lesson-question-option[data-scenario-result="wrong"] { border-color: var(
 .scrap-word-results li:last-child .course-word-result { border-bottom: 0; }
 .scrap-save { position: sticky; bottom: calc(var(--space-6) * -1); z-index: 2; display: flex; flex-direction: column; gap: var(--space-2); margin: 0 calc(var(--space-5) * -1) calc(var(--space-6) * -1); padding: var(--space-3) var(--space-5) calc(var(--space-4) + env(safe-area-inset-bottom)); border-top: 1px solid var(--color-line); background: var(--color-canvas); }
 .scrap-save-hint { color: var(--color-ink-3); font-size: var(--font-size-label); text-align: center; }
+.scrap-mode { display: grid; grid-template-columns: 1fr 1fr; padding: var(--space-1); border-radius: var(--shape-card); background: var(--color-surface); }
+.scrap-mode button { min-height: 40px; border-radius: var(--shape-card); color: var(--color-ink-3); font-size: var(--font-size-label); font-weight: 700; }
+.scrap-mode button[aria-pressed="true"] { background: var(--color-card); color: var(--color-ink); box-shadow: var(--shadow-card); }
+.scrap-article-text { display: block; width: 100%; height: 30vh; padding: var(--space-3) var(--space-4); border: 1px solid var(--color-line); border-radius: var(--shape-card); background: var(--color-card); color: var(--color-ink); font-size: 16px; line-height: var(--line-height-body); resize: none; }
+.scrap-article-text::placeholder { color: var(--color-placeholder); }
+.scrap-article-view { max-height: 240px; overflow-y: auto; padding: var(--space-3) var(--space-4); border-radius: var(--shape-card); background: var(--color-surface); color: var(--color-ink); font-size: var(--font-size-body); line-height: var(--line-height-body); white-space: pre-wrap; }
+.scrap-found { display: flex; flex-direction: column; gap: var(--space-2); }
+.scrap-found-title { color: var(--color-ink-2); font-size: var(--font-size-label); font-weight: 700; }
+.scrap-found-all { min-height: 44px; color: var(--color-accent-foreground); font-size: var(--font-size-label); font-weight: 700; }
+.scrap-chip[data-suggestion] { border: 1px solid var(--color-line); background: var(--color-card); color: var(--color-ink); }
