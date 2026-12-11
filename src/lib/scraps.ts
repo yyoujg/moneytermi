@@ -75,15 +75,39 @@ export const deleteScrap = async (db: Db, userId: string, id: string) => {
   if (error) throw error;
 };
 
-// 기사 글에 나온 앱 용어. 긴 용어 안에 들어 있는 짧은 용어(기준금리 속 금리)는 뺀다
-// ponytail: 용어 수(약 1500) x 본문 길이 includes 스캔. 용어가 수만 개로 늘면 Aho-Corasick으로
+// 기사 글에 나온 앱 용어.
+// - 낱말 첫머리에서만 잡는다(띄어쓰기, 문장부호 뒤). 발주가 속 주가 같은 오탐을 막는다
+// - 괄호 별칭도 본다: 예대금리차(예대마진) -> 예대금리차, 예대마진. 영문 별칭은 3자 이상
+// - 더 긴 용어 안에 들어간 짧은 용어(주가지수 속 주가)는 그 자리에서는 빼고, 따로 나오면 잡는다
+// ponytail: 용어 수(약 1500) x indexOf 스캔. 용어가 수만 개로 늘면 Aho-Corasick으로
+const norm = (s: string) => s.replace(/\s/g, '').toLowerCase();
+const wordKeys = (word: string) => {
+  const m = word.match(/^(.+?)\s*\((.+)\)$/);
+  // 영문 별칭은 3자 이상만(AI 한 단어로 생성형 인공지능(AI)을 잡지 않게)
+  const aliases = m ? [m[1], m[2]].filter(k => !/^[a-z&]+$/i.test(k) || k.length >= 3) : [];
+  return [word, ...aliases].map(norm).filter(k => k.length >= 2);
+};
 export const findWordsInText = <W extends { word: string }>(words: W[], text: string): W[] => {
-  const body = text.replace(/\s/g, '').toLowerCase();
+  const chars: string[] = [];
+  const starts = new Set<number>();
+  let afterSpace = true;
+  for (const ch of text.toLowerCase()) {
+    if (/\s/.test(ch)) { afterSpace = true; continue; }
+    if (afterSpace || !/[\p{L}\p{N}]/u.test(chars[chars.length - 1])) starts.add(chars.length);
+    chars.push(ch);
+    afterSpace = false;
+  }
+  const body = chars.join('');
   if (!body) return [];
-  const hits = words.filter(w => {
-    const key = w.word.replace(/\s/g, '').toLowerCase();
-    return key.length >= 2 && body.includes(key);
+  const hits: { w: number; s: number; e: number }[] = [];
+  words.forEach((word, w) => {
+    for (const key of wordKeys(word.word)) {
+      for (let s = body.indexOf(key); s !== -1; s = body.indexOf(key, s + 1)) {
+        if (starts.has(s)) hits.push({ w, s, e: s + key.length });
+      }
+    }
   });
-  const keys = hits.map(w => w.word.replace(/\s/g, '').toLowerCase());
-  return hits.filter((_, i) => !keys.some((k, j) => j !== i && k.length > keys[i].length && k.includes(keys[i])));
+  const inside = (a: typeof hits[number]) => hits.some(b => b.e - b.s > a.e - a.s && b.s <= a.s && a.e <= b.e);
+  const kept = new Set(hits.filter(h => !inside(h)).map(h => h.w));
+  return words.filter((_, w) => kept.has(w));
 };

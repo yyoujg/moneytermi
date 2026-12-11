@@ -101,6 +101,15 @@ describe('findWordsInText', () => {
     const words = [{ word: '금리' }, { word: '기준 금리' }, { word: '환율' }, { word: '채권' }, { word: '물' }];
     expect(findWordsInText(words, '한은이 기준금리를 동결했다. 환율이 올랐다').map(w => w.word)).toEqual(['기준 금리', '환율']);
     expect(findWordsInText(words, '')).toEqual([]);
+    // 낱말 첫머리에서만: 발주가 속 주가는 잡지 않는다
+    expect(findWordsInText([{ word: '주가' }], '반도체 발주가 둔화하면')).toEqual([]);
+    // 긴 용어 안의 짧은 용어는 빼되, 따로 나오면 잡는다
+    expect(findWordsInText([{ word: '주가' }, { word: '주가지수' }], '주가지수가 올랐다').map(w => w.word)).toEqual(['주가지수']);
+    expect(findWordsInText([{ word: '주가' }, { word: '주가지수' }], '주가지수와 주가').map(w => w.word)).toEqual(['주가', '주가지수']);
+    // 괄호 별칭과 문장부호 뒤
+    expect(findWordsInText([{ word: '예대금리차(예대마진)' }, { word: 'HBM' }], '은행 예대마진이 커졌다. 고대역폭메모리(HBM) 발주')
+      .map(w => w.word)).toEqual(['예대금리차(예대마진)', 'HBM']);
+    expect(findWordsInText([{ word: '생성형 인공지능(AI)' }], '빅테크의 AI 투자')).toEqual([]);
   });
 });
 
