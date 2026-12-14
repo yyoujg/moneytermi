@@ -58,6 +58,12 @@ export type Database = {
         };
         Relationships: [];
       };
+      dialogue_study_progress: {
+        Row: { user_id: string; course_id: string; word_id: number; completed_at: string };
+        Insert: { user_id: string; course_id: string; word_id: number; completed_at?: string };
+        Update: never;
+        Relationships: [];
+      };
       word_progress: {
         Row: {
           id: string;
