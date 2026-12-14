@@ -5,9 +5,10 @@ import { useAuth } from '../hooks/useAuth';
 import { buildQuizItem, lessonChecks, buildCustomQuizItem } from '../lib/quiz';
 import { Storage } from '../lib/storage';
 import { supabase, getGuestClient } from '../lib/supabase';
-import { buildCourseContent } from '../lib/courseContent';
-import type { Course } from '../types';
+import { useLearningWordDetail } from '../lib/useLearningWordDetail';
+import type { Course, Word } from '../types';
 
+type StudyCourse = Pick<Course, 'id' | 'title' | 'category'> & { words: Pick<Word, 'id' | 'word'>[] };
 type Progress = { completed: number[] };
 const normalize = (s: string) => s.normalize('NFKC').trim().toLowerCase().replace(/\s+/g, '');
 const bubble = 'rounded-2xl bg-[var(--color-card)] p-4 leading-relaxed whitespace-pre-wrap break-words';
@@ -22,7 +23,7 @@ export default function DialogueStudyScreen() {
   const [catalogStatus, setCatalogStatus] = useState<'loading' | 'ready' | 'fallback'>('loading');
   const [retry, setRetry] = useState(0);
   const courseId = params.get('course');
-  const [detailResult, setDetailResult] = useState<{ id: string; course: Course | null; failed: boolean; retry: number } | null>(null);
+  const [detailResult, setDetailResult] = useState<{ id: string; course: StudyCourse | null; failed: boolean; retry: number } | null>(null);
   const fallbackCatalog = useMemo(() => courses.filter(c => c.level.toUpperCase() === 'TESAT'), [courses]);
 
   useEffect(() => {
@@ -46,23 +47,16 @@ export default function DialogueStudyScreen() {
     const controller = new AbortController();
     const load = async () => {
       try {
-        const { data, error } = await supabase.rpc('get_tesat_course_content', { p_course_id: courseId }, { get: true }).abortSignal(controller.signal);
+        const { data, error } = await supabase.rpc('get_learning_course_word_index', { p_course_id: courseId }, { get: true }).abortSignal(controller.signal);
         if (error) throw error;
         if (data === null) {
           if (active) setDetailResult({ id: courseId, course: null, failed: false, retry });
           return;
         }
-        if (typeof data !== 'object' || Array.isArray(data) || !data.course || !Array.isArray(data.words) || !Array.isArray(data.links)) throw new Error('invalid course');
-        type Payload = {
-          course: Parameters<typeof buildCourseContent>[2][number];
-          words: Parameters<typeof buildCourseContent>[0];
-          links: Parameters<typeof buildCourseContent>[1];
-        };
-        const payload = data as unknown as Payload;
-        if (payload.course.id !== courseId || payload.course.level !== 'TESAT') throw new Error('wrong course');
-        const built = buildCourseContent(payload.words, payload.links, [payload.course]).courses[0];
-        if (!built || built.words.length !== payload.links.length) throw new Error('incomplete course');
-        if (active) setDetailResult({ id: courseId, course: built, failed: false, retry });
+        if (typeof data !== 'object' || Array.isArray(data) || !data.course || !Array.isArray(data.words)) throw new Error('invalid course');
+        const payload = data as unknown as { course: StudyCourse & { level: string }; words: StudyCourse['words'] };
+        if (payload.course.id !== courseId || payload.course.level !== 'TESAT' || !payload.words.every(w => Number.isInteger(w.id) && typeof w.word === 'string')) throw new Error('invalid course');
+        if (active) setDetailResult({ id: courseId, course: { ...payload.course, words: payload.words }, failed: false, retry });
       } catch { if (active) setDetailResult({ id: courseId, course: null, failed: true, retry }); }
     };
     void load();
@@ -87,10 +81,10 @@ export default function DialogueStudyScreen() {
     {!tesat.length && <p>학습 가능한 TESAT 코스가 없어.</p>}
     <button className={button} onClick={() => navigate('/course/topics')}>주제 목록</button>
   </div>;
-  return <Study key={JSON.stringify([user?.id, course.id])} course={course} contentFallback={detail?.failed ?? false} userId={user?.id ?? null} guestToken={guestToken} storageKey={'dialogue-study-v1:' + (user?.id ?? 'guest') + ':' + course.id} onExit={() => setParams({})} />;
+  return <Study key={JSON.stringify([user?.id, course.id])} course={course} fallbackWords={fallbackCatalog.find(c => c.id === course.id)?.words} contentFallback={detail?.failed ?? false} userId={user?.id ?? null} guestToken={guestToken} storageKey={'dialogue-study-v1:' + (user?.id ?? 'guest') + ':' + course.id} onExit={() => setParams({})} />;
 }
 
-function Study({ course, storageKey, onExit, userId, guestToken, contentFallback }: { contentFallback: boolean; userId: string | null; guestToken: string | null; course: ReturnType<typeof useAppContext>['courses'][number]; storageKey: string; onExit: () => void }) {
+function Study({ course, storageKey, onExit, userId, guestToken, contentFallback, fallbackWords }: { fallbackWords?: Word[]; contentFallback: boolean; userId: string | null; guestToken: string | null; course: StudyCourse; storageKey: string; onExit: () => void }) {
   const [progress, setProgress] = useState<Progress | null>(null);
   const [phase, setPhase] = useState<'concept' | 'question' | 'correct' | 'wrong'>('concept');
   const [detail, setDetail] = useState(false);
@@ -130,11 +124,13 @@ function Study({ course, storageKey, onExit, userId, guestToken, contentFallback
     return () => { active = false; if (typeof speechSynthesis !== 'undefined') speechSynthesis.cancel(); };
   }, [storageKey, userId, guestToken, db, course]);
   const words = useMemo(() => [...new Map(course.words.map(w => [w.id, w])).values()], [course.words]);
-  const word = progress ? words.find(w => !progress.completed.includes(w.id)) : undefined;
+  const activeWord = progress ? words.find(w => !progress.completed.includes(w.id)) : undefined;
+  const wordDetail = useLearningWordDetail(activeWord?.id, fallbackWords?.find(w => w.id === activeWord?.id));
+  const word = wordDetail.word;
   const quiz = useMemo(() => {
     if (!word) return null;
     const custom = lessonChecks([word])[0];
-    return custom ? buildCustomQuizItem(custom.quiz) : buildQuizItem('meaning_to_word', word, [], words);
+    return custom ? buildCustomQuizItem(custom.quiz) : buildQuizItem('meaning_to_word', word, [], words.map(w => ({ ...word, id: w.id, word: w.word })));
   }, [word, words]);
   const done = progress ? words.filter(w => progress.completed.includes(w.id)).length : 0;
   const speak = (value: string) => {
@@ -176,7 +172,8 @@ function Study({ course, storageKey, onExit, userId, guestToken, contentFallback
     <p aria-live="polite">{done} / {words.length} 완료 · {syncStatus === 'synced' ? '서버 동기화 완료' : syncStatus === 'pending' ? '기기 저장 · 재접속 시 동기화' : '이 기기에 저장'}</p>
     <progress className="w-full" value={done} max={Math.max(1, words.length)} />
     {error && <p role="alert">{error}</p>}
-    {!progress ? <p>{error ? '진도 확인 필요' : '진도 불러오는 중'}</p> : !word || !quiz ? <p>모든 개념을 완료했어.</p> : <>
+    {!progress ? <p>{error ? '진도 확인 필요' : '진도 불러오는 중'}</p> : !activeWord ? <p>모든 개념을 완료했어.</p> : wordDetail.loading ? <p role="status">용어를 불러오는 중이야.</p> : !word || !quiz ? <><p role="alert">용어 상세를 불러오지 못했어.</p><button className={button} onClick={wordDetail.retry}>다시 시도</button></> : <>
+      {wordDetail.failed && <p role="status">기기 내 기본 용어 상세</p>}
       <div className={bubble}><strong>{word.word}</strong><p>{word.meaning}</p>{word.learningExample && <p className="mt-3">{word.learningExample}</p>}{detail && <p className="mt-3">{word.detailedMeaning}</p>}</div>
       <div className="flex flex-wrap gap-2"><button className={button} onClick={() => speak([word.word, word.meaning, word.learningExample, detail ? word.detailedMeaning : ''].filter(Boolean).join('. '))}>개념 읽기</button><button className={button} onClick={() => setDetail(v => !v)}>{detail ? '간단히 보기' : '추가 설명'}</button></div>
       {phase === 'concept' ? <button className={button} onClick={() => setPhase('question')}>이해됐어 · 문제 내줘</button> : <>
