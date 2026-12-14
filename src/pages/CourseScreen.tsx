@@ -455,8 +455,10 @@ const CourseScreen = () => {
               <button type="button" disabled={locked} data-locked={locked || undefined} data-topic-index={topic.index} data-current={isCurrent || undefined} aria-current={isCurrent ? 'step' : undefined}
                 onClick={() => { if (!locked) navigate(`/course?topic=${topic.index}`); }} aria-disabled={locked || undefined} aria-label={`${levelLabel(topic.level)} ${topic.category} 주제 열기`} aria-describedby={`topic-summary-${topic.index}`} className="course-home-topic">
                 <span className="course-home-topic-body">
-                  {isCurrent && !locked && <span className="course-catalog-current-label">지금 배울 주제</span>}
-                  <span className="course-home-topic-title">{topic.category}</span>
+                  <span className="course-catalog-title-row">
+                    <span className="course-home-topic-title">{topic.category}</span>
+                    {isCurrent && !locked && <span className="course-catalog-current-label">지금 배울 주제</span>}
+                  </span>
                   <span id={`topic-summary-${topic.index}`} className="course-home-topic-meta">{topic.parts.length}개 코스 · {steps.done}/{steps.total}단계 완료</span>
                 </span>
                 {locked
