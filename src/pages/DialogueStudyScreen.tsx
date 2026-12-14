@@ -4,6 +4,9 @@ import { useAppContext } from '../context/AppContext';
 import { useAuth } from '../hooks/useAuth';
 import { buildQuizItem, lessonChecks, buildCustomQuizItem } from '../lib/quiz';
 import { Storage } from '../lib/storage';
+import { supabase } from '../lib/supabase';
+import { buildCourseContent } from '../lib/courseContent';
+import type { Course } from '../types';
 
 type Progress = { completed: number[] };
 const normalize = (s: string) => s.normalize('NFKC').trim().toLowerCase().replace(/\s+/g, '');
@@ -14,11 +17,45 @@ export default function DialogueStudyScreen() {
   const { user } = useAuth();
   const [params, setParams] = useSearchParams();
   const navigate = useNavigate();
-  const tesat = courses.filter(c => c.level.toUpperCase() === 'TESAT');
+  const [live, setLive] = useState<Course[] | null>(null);
+  const [status, setStatus] = useState<'loading' | 'ready' | 'fallback'>('loading');
+  const [retry, setRetry] = useState(0);
+  useEffect(() => {
+    let active = true;
+    const controller = new AbortController();
+    const load = async () => {
+      try {
+        const { data: catalog, error: catalogError } = await supabase.from('courses').select('*').eq('level', 'TESAT').order('sort_order').abortSignal(controller.signal);
+        if (catalogError || !catalog?.length) throw new Error('catalog');
+        const links: { course_id: string; word_id: number; position: number }[] = [];
+        for (let offset = 0; ; offset += 500) {
+          const { data, error } = await supabase.from('course_words').select('course_id,word_id,position').in('course_id', catalog.map(c => c.id)).order('course_id').order('position').order('word_id').range(offset, offset + 499).abortSignal(controller.signal);
+          if (error || !data) throw new Error('links');
+          links.push(...data);
+          if (data.length < 500) break;
+        }
+        const ids = [...new Set(links.map(l => l.word_id))];
+        const rows = [];
+        for (let offset = 0; offset < ids.length; offset += 100) {
+          const { data, error } = await supabase.from('words').select('*').in('id', ids.slice(offset, offset + 100)).abortSignal(controller.signal);
+          if (error || !data) throw new Error('words');
+          rows.push(...data);
+        }
+        if (!ids.length || rows.length !== ids.length) throw new Error('incomplete content');
+        if (active) { setLive(buildCourseContent(rows, links, catalog).courses); setStatus('ready'); }
+      } catch { if (active) setStatus('fallback'); }
+    };
+    void load();
+    return () => { active = false; controller.abort(); };
+  }, [retry]);
+  const tesat = live ?? courses.filter(c => c.level.toUpperCase() === 'TESAT');
   const course = tesat.find(c => c.id === params.get('course'));
+  if (status === 'loading') return <p className="p-5" role="status">최신 학습 내용을 불러오는 중이야.</p>;
   if (!course) return <div className="flex flex-col gap-3 overflow-y-auto p-5">
     <h1 className="text-xl font-bold">TESAT 대화형 학습</h1>
     <p>개념을 이해하고 한 문제씩 풀어 봐. AI 호출 없이 진행해.</p>
+    <p role="status">{status === 'ready' ? '최신 DB 콘텐츠' : live ? '마지막 조회 콘텐츠' : '기기 내 기본 콘텐츠 (연결 실패)'}</p>
+    <button className={button} onClick={() => { setStatus('loading'); setRetry(v => v + 1); }}>최신 콘텐츠 다시 불러오기</button>
     {tesat.map(c => <button className={button} key={c.id} onClick={() => setParams({ course: c.id })}>{c.title} · {c.words.length}개</button>)}
     {!tesat.length && <p>학습 가능한 TESAT 코스가 없어.</p>}
     <button className={button} onClick={() => navigate('/course/topics')}>주제 목록</button>
