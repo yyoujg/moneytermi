@@ -157,29 +157,6 @@ export type Database = {
         };
         Relationships: [];
       };
-      user_scraps: {
-        Row: {
-          id: string;
-          user_id: string;
-          scrap_date: string;
-          images: string[];
-          article_title: string;
-          article_text: string;
-          what: string;
-          why: string;
-          so_what: string;
-          created_at: string;
-        };
-        Insert: never;
-        Update: never;
-        Relationships: [];
-      };
-      user_scrap_words: {
-        Row: { scrap_id: string; word_id: number };
-        Insert: never;
-        Update: never;
-        Relationships: [];
-      };
       attendance: {
         Row: {
           id: string;
@@ -485,20 +462,6 @@ export type Database = {
       settle_league: {
         Args: Record<PropertyKey, never>;
         Returns: undefined;
-      };
-      save_user_scrap: {
-        Args: {
-          p_images: string[];
-          p_article_title: string;
-          p_article_text: string;
-          p_what: string;
-          p_why: string;
-          p_so_what: string;
-          p_word_ids: number[];
-          p_requests: string[];
-          p_scrap_id?: string;
-        };
-        Returns: string;
       };
       is_nickname_taken: {
         Args: {

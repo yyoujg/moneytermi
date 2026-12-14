@@ -35,7 +35,7 @@ describe('재화와 학습 그림 아이콘', () => {
 describe('공용 아이콘 export 호환', () => {
   it('기존 이름과 장식용 svg 접근성을 유지한다', () => {
     const names = Object.keys(OtterIcons) as (keyof typeof OtterIcons)[];
-    expect(names).toHaveLength(46);
+    expect(names).toHaveLength(45);
     const el = mount(<>{names.map(name => { const Icon = OtterIcons[name] as React.ComponentType; return <Icon key={name} />; })}</>);
     expect(el.querySelector('img')).toBeNull();
     const icons = [...el.querySelectorAll('svg')];
