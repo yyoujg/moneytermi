@@ -45,7 +45,7 @@ button.quest-rewards-link { display: flex; align-items: center; width: 100%; gap
 .quest-footnote { margin: var(--space-5) 0; color: var(--color-ink-3); font-size: var(--font-size-caption); text-align: center; }
 .quest-rewards-heading { padding: var(--space-2) var(--space-1) var(--space-3); }
 .quest-rewards-intro { display: flex; align-items: center; gap: var(--space-3); }
-.quest-rewards-heading h2 strong { color: var(--color-brand-text); font-weight: inherit; }
+.quest-rewards-heading h2 strong { font-weight: inherit; }
 .quest-rewards-heading h2 ~ p { margin-top: var(--space-2); color: var(--color-ink-3); font-size: var(--font-size-caption); line-height: var(--line-height-body); word-break: keep-all; }
 .quest-rewards-collected { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); margin-top: var(--space-3); padding-top: var(--space-2); border-top: 1px solid var(--color-line); color: var(--color-ink-3); font-size: var(--font-size-caption); }
 .quest-rewards-collected strong { color: var(--color-ink); font-size: var(--font-size-body); }
@@ -70,8 +70,6 @@ button.quest-rewards-link { display: flex; align-items: center; width: 100%; gap
 .quest-reward-delivery { display: inline-flex; align-items: center; gap: var(--space-1); }
 .quest-reward-delivery[data-state='claimed'] { color: var(--color-success-foreground); }
 .quest-reward-delivery[data-state='pending'] { color: var(--color-brand-text); }
-.quest-reward-group:has([data-period='month']) { border-top: 1px solid var(--color-line); padding-top: var(--space-4); }
-.quest-reward-card[data-period='month'] .quest-reward-amount { padding: var(--space-2) var(--space-3); border-radius: var(--shape-full); background: var(--color-brand-action); color: var(--color-on-brand); }
 button.quest-rewards-continue { display: flex; align-items: center; justify-content: center; gap: var(--space-2); margin-block: var(--space-3); }
 .quest-empty { display: flex; flex-direction: column; align-items: center; gap: var(--space-4); padding: var(--card-padding); border-radius: var(--shape-card); background: var(--color-card); color: var(--color-ink-3); font-size: var(--font-size-body); text-align: center; }
 @media (max-width: 359px) {
@@ -85,3 +83,13 @@ button.quest-rewards-continue { display: flex; align-items: center; justify-cont
 .quest-mission-icon[data-done] { background: var(--color-brand-action); color: var(--color-on-brand); }
 button.quest-mission-link { display: grid; grid-column: 1 / -1; grid-template-columns: 32px minmax(0, 1fr) 18px; align-items: center; gap: var(--space-4); width: 100%; color: var(--color-ink-3); text-align: left; transition: opacity var(--dur-tactile) ease-out; }
 button.quest-mission-link:active { opacity: 0.6; }
+.quest-panel > .quest-header { padding: 0; }
+.quest-reward-group { padding: var(--card-padding); border-radius: var(--shape-card); background: var(--color-card); }
+.quest-reward-group-heading { padding-inline: 0; margin-bottom: var(--space-1); }
+.quest-reward-group-heading h2 { font-size: var(--font-size-section-title); }
+.quest-reward-card { padding-inline: 0; }
+.quest-reward-card-body h3 { font-size: var(--font-size-body); }
+.quest-day-stamps { display: grid; flex: 1; gap: 3px; }
+.quest-day-stamps > span { height: 8px; border-radius: var(--shape-full); background: var(--color-line); transition: background var(--dur-fast) ease-out; }
+.quest-day-stamps > span[data-on] { background: var(--color-progress); }
+@media (prefers-reduced-motion: reduce) { .quest-day-stamps > span { transition: none; } }

@@ -65,7 +65,7 @@ describe('퀘스트 미션과 큰 보상', () => {
     expect(container.querySelector('#quest-panel-rewards')).toBeVisible();
     expect(container.querySelectorAll('.quest-header img[src^="/otter/"]')).toHaveLength(1);
     expect(container.querySelector('.quest-rewards-intro img[data-otter="reward"]')).toHaveAttribute('src', '/otter/poses/otter-reward.svg');
-    expect(container.querySelectorAll('#quest-panel-rewards img[src^="/otter/"]')).toHaveLength(0);
+    expect(container.querySelectorAll('#quest-panel-rewards img[src^="/otter/"]')).toHaveLength(1);
     expect(container.querySelector('[data-mission="w-xp"] [role="progressbar"]')).toHaveAttribute('aria-valuenow', '75');
     expect(container.querySelector('[data-mission="w-attend"] .quest-reward-amount')).toHaveTextContent('+20XP');
     expect(container.querySelector('[data-mission="w-xp"] .quest-reward-delivery')).toHaveTextContent('25 XP 더 모으면 달성');

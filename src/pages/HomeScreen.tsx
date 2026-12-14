@@ -61,22 +61,6 @@ const HomeScreen = () => {
   return (
     <div ref={screenRef} className="quest-screen flex flex-col h-full pb-nav overflow-y-auto [&::-webkit-scrollbar]:hidden">
       <h2 className="sr-only">퀘스트</h2>
-      {tab === 'rewards' && (
-        <header className="quest-header">
-          <div className="quest-rewards-heading">
-            <div className="quest-rewards-intro">
-              <div>
-                <p className="quest-eyebrow">이번 주 보상</p>
-                <h2>목표를 채우면<br /><strong>최대 {weeklyRewardXp} XP</strong></h2>
-                <p>출석과 XP, 두 가지 목표를 확인해 봐.</p>
-              </div>
-              <img className="quest-intro-character" src="/otter/poses/otter-reward.svg" data-otter="reward" alt="" aria-hidden="true" width={96} height={96} />
-            </div>
-            {periodClaimed && <p className="quest-rewards-collected">이번 주 받은 보상 <strong>{weeklyRewarded}<span> / {period.weekly.length}개</span></strong></p>}
-            {!periodClaimed && <p className="quest-reward-unavailable" role="status">아래는 보상 기준이야. 현재 지급 상태는 확인할 수 없어.</p>}
-          </div>
-        </header>
-      )}
       <div ref={tabsRef} className="quest-tabs" role="tablist" aria-label="미션 종류" onKeyDown={event => {
         if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
         event.preventDefault();
@@ -142,6 +126,22 @@ const HomeScreen = () => {
       </div>
 
       <div id="quest-panel-rewards" role="tabpanel" aria-labelledby="quest-tab-rewards" hidden={tab !== 'rewards'} className="quest-panel">
+        {tab === 'rewards' && (
+          <header className="quest-header">
+            <div className="quest-rewards-heading">
+              <div className="quest-rewards-intro">
+                <div>
+                  <p className="quest-eyebrow">이번 주 보상</p>
+                  <h2>목표를 채우면<br /><strong>최대 {weeklyRewardXp} XP</strong></h2>
+                  <p>{periodClaimed ? '출석과 XP 목표를 채우면 XP가 자동으로 쌓여' : '출석과 XP, 두 가지 목표를 확인해 봐.'}</p>
+                </div>
+                <img className="quest-intro-character" src="/otter/poses/otter-reward.svg" data-otter="reward" alt="" aria-hidden="true" width={96} height={96} />
+              </div>
+              {periodClaimed && <p className="quest-rewards-collected">이번 주 받은 보상 <strong>{weeklyRewarded}<span> / {period.weekly.length}개</span></strong></p>}
+              {!periodClaimed && <p className="quest-reward-unavailable" role="status">아래는 보상 기준이야. 현재 지급 상태는 확인할 수 없어.</p>}
+            </div>
+          </header>
+        )}
         <div className="quest-reward-cards">
           <section className="quest-reward-group" aria-labelledby="quest-weekly-title">
             <div className="quest-reward-group-heading"><h2 id="quest-weekly-title">이번 주 미션</h2><span>{daysLeftInWeek()}일 남음</span></div>
@@ -170,16 +170,25 @@ const PeriodMissionCard = ({ mission, claimed, period }: {
         <h3 id={`reward-${mission.id}`}>{mission.title}</h3>
         <p className="quest-reward-amount" aria-label={`보상 기준 ${mission.xp} XP`}><strong>+{mission.xp}</strong><span>XP</span></p>
       </div>
-      <div className="quest-reward-progress"><ProgressBar label={mission.title} current={mission.current} target={mission.target} /><span>{mission.current}/{mission.target}{mission.id === 'w-xp' ? ' XP' : '일'}</span></div>
+      <div className="quest-reward-progress">{mission.id === 'w-xp'
+        ? <ProgressBar label={mission.title} current={mission.current} target={mission.target} />
+        : <DayStamps label={mission.title} current={mission.current} target={mission.target} />}<span>{mission.current}/{mission.target}{mission.id === 'w-xp' ? ' XP' : '일'}</span></div>
       <div className="quest-reward-action">
         <p className="quest-reward-delivery" role="status" data-state={!claimed ? 'unknown' : rewarded ? 'claimed' : done ? 'pending' : 'ongoing'}>
           {!claimed ? '지급 상태 확인 불가' : rewarded ? <><Check size={14} aria-hidden="true" />보상 적립 완료</> : done ? <span aria-busy="true">적립 중</span> : `${mission.target - mission.current}${mission.id === 'w-xp' ? ' XP 더 모으면' : '일 더 출석하면'} 달성`}
         </p>
-        {claimed && !rewarded && !done && <span className="quest-reward-auto">달성하면 자동 적립</span>}
       </div>
     </section>
   );
 };
+
+// 출석 목표는 하루 한 칸씩 도장처럼 채운다(주 5칸, 달 20칸)
+const DayStamps = ({ label, current, target }: { label: string; current: number; target: number }) => (
+  <div className="quest-day-stamps" role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={target} aria-valuenow={Math.min(current, target)}
+    style={{ gridTemplateColumns: `repeat(${target}, minmax(0, 1fr))` }}>
+    {Array.from({ length: target }, (_, i) => <span key={i} data-on={i < current || undefined} />)}
+  </div>
+);
 
 const ProgressBar = ({ label, current, target }: { label: string; current: number; target: number }) => (
   <div className="quest-progress-track" role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={target} aria-valuenow={Math.min(current, target)}>
