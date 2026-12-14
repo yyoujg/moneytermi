@@ -301,6 +301,7 @@ export type Database = {
       };
     };
     Functions: {
+      get_learning_navigation_index: { Args: Record<PropertyKey, never>; Returns: Json };
       get_learning_course_catalog: {
         Args: Record<PropertyKey, never>;
         Returns: { id: string; title: string; category: string; level: string; word_count: number }[];
