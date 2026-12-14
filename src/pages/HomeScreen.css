@@ -1,6 +1,7 @@
 .quest-screen.quest-screen { background: var(--color-canvas); }
 .quest-header { flex-shrink: 0; padding: var(--space-5) var(--space-4) 0; }
 .quest-tabs { position: sticky; top: 0; z-index: 2; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); flex-shrink: 0; isolation: isolate; padding: 0 var(--space-5); background: var(--color-canvas); }
+.quest-screen > h2 + .quest-tabs { margin-top: var(--space-6); }
 /* 투명 여백을 포함한 에셋 높이를 고정해 좁은 화면에서도 44px 선택 영역이 바탕 안에 놓이게 한다. */
 .quest-tabs::before { position: absolute; inset: 0 var(--space-5); z-index: -1; background: url('/ui/clay/quest-tabs.webp') center / 100% 116px no-repeat; pointer-events: none; content: ''; }
 .quest-tabs:has(#quest-tab-rewards[aria-selected='true'])::before { transform: scaleX(-1); }
