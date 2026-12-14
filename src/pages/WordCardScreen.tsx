@@ -21,11 +21,12 @@ import { StudyText } from '../components/learning/StudyText';
 import { WordQuickCheck } from '../components/learning/WordQuickCheck';
 import { WordResourcesDialog, type WordResource } from '../components/learning/WordResourcesDialog';
 import { additionalMeaning } from '../lib/learningText';
-import { buildWordLessonCheck, wordLessonVisuals } from '../lib/wordLesson';
+import { wordLessonVisuals } from '../lib/wordLesson';
 import { WordVisuals, type Terms } from '../components/WordVisuals';
 import { lessonChecks, termPattern } from '../lib/quiz';
 import { selectLessonQuizWords } from '../lib/lessonQuiz';
 import { buildWordLookup, relatedWordNames, type WordLookup } from '../lib/wordLookup';
+import { useLearningQuizItem } from '../lib/useLearningQuizItem';
 import { useLearningWordDetail } from '../lib/useLearningWordDetail';
 import './WordCardScreen.css';
 
@@ -380,9 +381,8 @@ const WordCardScreen = () => {
   const activeEntry = words[wordIndex];
   const remote = useLearningWordDetail(activeEntry?.id, activeEntry);
   const currentWord = remote.word;
-  const question = React.useMemo(() => currentWord
-    ? buildWordLessonCheck(currentWord, knownWords, [...words, ...allWords])
-    : null, [currentWord, knownWords, words, allWords]);
+  const quizPool = React.useMemo(() => [...words, ...allWords], [words, allWords]);
+  const { item: question, loading: questionLoading } = useLearningQuizItem(currentWord, knownWords, quizPool, undefined, true);
 
   // autoAdvance 완료 화면
   if (autoAdvance && words.length > 0 && wordIndex >= words.length) {
@@ -435,7 +435,7 @@ const WordCardScreen = () => {
               </ActionButton>
             );
           })()}
-          <ActionButton tone="soft" fullWidth onClick={() => lessonChecks(words).length > 0
+          <ActionButton tone="soft" fullWidth onClick={() => words.some(w => w.hasLessonCheck) || lessonChecks(words).length > 0
             ? navigate('/lesson-check', { replace: true, state: { words, backPath, courseId: state?.courseId, nodeId: state?.nodeId } })
             : navigate('/quiz', { replace: true, state: { quizQueue: lessonQuizWords, backPath, reviewMode: true, mode: 'lesson_recall', courseId: state?.courseId, lessonId: state?.nodeId } })}>
             더 연습하기
@@ -447,7 +447,7 @@ const WordCardScreen = () => {
 
   if (!words.length) return null;
 
-  if (!currentWord) return <div className="flex flex-col items-center justify-center gap-4 p-5 h-full"><p role="status">{remote.loading ? '용어를 불러오는 중' : '용어 상세를 불러오지 못했어.'}</p>{!remote.loading && <ActionButton onClick={remote.retry}>다시 시도</ActionButton>}<button onClick={() => navigate(backPath, { replace: true })}>코스로 돌아가기</button></div>;
+  if (!currentWord || questionLoading) return <div className="flex flex-col items-center justify-center gap-4 p-5 h-full"><p role="status">{remote.loading || questionLoading ? '용어를 불러오는 중' : '용어 상세를 불러오지 못했어.'}</p>{!remote.loading && !questionLoading && <ActionButton onClick={remote.retry}>다시 시도</ActionButton>}<button onClick={() => navigate(backPath, { replace: true })}>코스로 돌아가기</button></div>;
   const word = currentWord;
   const { detail, related } = wordExtras(word, wordLookup);
   const textVisuals = word.visuals?.filter(v => v.type === 'text') ?? [];
