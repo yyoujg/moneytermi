@@ -80,3 +80,8 @@ button.quest-rewards-continue { display: flex; align-items: center; justify-cont
   .quest-mission-row, button.quest-rewards-link { gap: var(--space-3); }
 }
 @media (prefers-reduced-motion: reduce) { .quest-progress-track > span { transition: none; } }
+.quest-mission-icon:not([data-done]) { position: relative; background: conic-gradient(var(--color-progress) calc(var(--p, 0) * 1%), var(--color-line) 0); }
+.quest-mission-icon:not([data-done])::before { content: ''; position: absolute; inset: 4px; border-radius: 50%; background: var(--color-card); }
+.quest-mission-icon[data-done] { background: var(--color-brand-action); color: var(--color-on-brand); }
+button.quest-mission-link { display: grid; grid-column: 1 / -1; grid-template-columns: 32px minmax(0, 1fr) 18px; align-items: center; gap: var(--space-4); width: 100%; color: var(--color-ink-3); text-align: left; transition: opacity var(--dur-tactile) ease-out; }
+button.quest-mission-link:active { opacity: 0.6; }

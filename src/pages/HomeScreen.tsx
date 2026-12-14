@@ -10,7 +10,7 @@ import { msUntilNextSlot } from '../lib/date';
 import { PointCelebration, type PointReward } from '../components/PointCelebration';
 import type { Mission } from '../types';
 import { XpIcon } from '../components/StatIcons';
-import { Check, ChevronRight, ListChecks } from '../components/ui/OtterIcons';
+import { Check, ChevronRight } from '../components/ui/OtterIcons';
 import { useAuth } from '../hooks/useAuth';
 import { m } from 'motion/react';
 import { supabase, getGuestClient } from '../lib/supabase';
@@ -109,18 +109,24 @@ const HomeScreen = () => {
           <div className="quest-mission-list">
             {missionList.map(mission => {
               const done = mission.current >= mission.target;
+              // 왼쪽 고리가 미션 진행만큼 차오른다(주제 고르기의 진행 고리와 같은 모양). 끝내면 채운 원 + 체크
+              const body = <>
+                <span className="quest-mission-icon" data-done={done || undefined} aria-hidden="true"
+                  style={{ '--p': Math.round(Math.min(mission.current / mission.target, 1) * 100) } as React.CSSProperties}>
+                  {done && <Check size={18} />}
+                </span>
+                <div className="quest-mission-info">
+                  <p className="quest-mission-title">{mission.title}</p>
+                  <p className="quest-mission-meta"><span><XpIcon size={14} />+{MISSION_XP} XP</span>{!done && <span>{mission.current}/{mission.target}</span>}</p>
+                </div>
+              </>;
               return (
                 <m.div layout="position" transition={{ type: 'spring', stiffness: 420, damping: 36 }} key={mission.id} className="quest-mission-row" data-rewarded={mission.isRewarded || undefined}>
-                  <span className="quest-mission-icon" data-done={done || undefined} aria-hidden="true">
-                    {done ? <Check size={18} /> : <ListChecks size={20} />}
-                  </span>
-                  <div className="quest-mission-info">
-                    <p className="quest-mission-title">{mission.title}</p>
-                    <p className="quest-mission-meta"><span><XpIcon size={14} />+{MISSION_XP} XP</span>{!done && <span>{mission.current}/{mission.target}</span>}</p>
-                  </div>
                   {mission.isRewarded || done
-                    ? <MissionRewardStatus isRewarded={mission.isRewarded} pending={claimingMissionIds?.has(mission.id)} onClaim={() => handleClaim(mission.id)} />
-                    : <button type="button" className="quest-go" aria-label={`${mission.title} 도전`} onClick={() => navigate('/course')}>도전</button>}
+                    ? <>{body}<MissionRewardStatus isRewarded={mission.isRewarded} pending={claimingMissionIds?.has(mission.id)} onClaim={() => handleClaim(mission.id)} /></>
+                    : <button type="button" className="quest-mission-link" aria-label={`${mission.title} 도전`} onClick={() => navigate('/course')}>
+                        {body}<ChevronRight size={18} aria-hidden="true" />
+                      </button>}
                 </m.div>
               );
             })}
