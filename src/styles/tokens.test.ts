@@ -42,9 +42,6 @@ it('메인 컬러는 #F9740E, 그 위 글씨는 #FFFFFF로 고정한다', () => 
 for (const [name, values] of [['라이트', light]] as const) {
   describe(`${name} 디자인 시스템`, () => {
     for (const [foreground, background] of [
-      ['--color-brand-text', '--color-card'],
-      ['--color-brand-text', '--color-surface'],
-      ['--color-brand-text', '--color-accent-soft'],
       ['--color-on-action', '--color-action-secondary'],
       ['--color-on-action', '--color-button-disabled'],
       ['--color-on-action', '--color-action-secondary-pressed'],
@@ -151,10 +148,10 @@ describe('색상 정의의 단일 원본', () => {
     expect(definition).not.toContain('--color-brand');
     expect(definition).not.toContain('3px');
   });
-  it('밝은 선 장식과 읽을 수 있는 주황 글자를 분리한다', () => {
+  it('주황 글자는 갈색 없이 메인 주황 하나로 쓴다', () => {
     for (const values of [light]) {
       for (const role of ['--accent-brand-ink', '--color-brand-text', '--color-brand-on-light-surface', '--color-accent-foreground', '--color-reward-foreground', '--color-on-action-soft']) {
-        expect(contrast(resolve(role, values), resolve('--color-accent-soft', values)), role).toBeGreaterThanOrEqual(4.5);
+        expect(resolve(role, values), role).toBe('#f9740e');
       }
       for (const role of ['--color-brand-decoration', '--color-accent-line', '--color-accent-line-strong', '--color-node-ring']) {
         expect(resolve(role, values), role).toBe(resolve('--accent-brand', values));

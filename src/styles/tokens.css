@@ -74,7 +74,7 @@
   --gray-900: #142e52;
 
   --accent-brand: var(--orange-500);
-  --accent-brand-ink: var(--orange-700);
+  --accent-brand-ink: var(--orange-500);
 
   /* 상태색 2개: 정답·완료와 오답·오류 전달에만 쓴다. */
   --accent-green: #3fa67e;
@@ -234,7 +234,7 @@
   --color-danger-action: var(--accent-rose-ink);
   --color-danger-line: var(--accent-rose);
   --color-danger-soft: var(--accent-rose-soft);
-  --color-warning-foreground: var(--orange-700);
+  --color-warning-foreground: var(--orange-500);
   --color-info: var(--color-ink-2);
   --color-info-soft: var(--color-surface);
   --color-info-line: var(--color-line);
