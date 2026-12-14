@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import { apiFetch } from '../lib/apiInterceptor';
 import type { Word } from '../types';
 import { termPattern } from '../lib/quiz';
 
@@ -14,7 +15,7 @@ export const titleMentions = (item: NaverNewsItem, word: string) => {
 const fetchNews = async (word: string): Promise<NaverNewsItem[]> => {
   const supabaseUrl = import.meta.env.VITE_SUPABASE_URL as string;
   const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string;
-  const response = await fetch(`${supabaseUrl}/functions/v1/naver-news`, {
+  const response = await apiFetch(`${supabaseUrl}/functions/v1/naver-news`, {
     method: 'POST',
     headers: { 'Authorization': `Bearer ${anonKey}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({ query: word }),
