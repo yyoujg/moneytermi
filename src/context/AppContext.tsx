@@ -14,7 +14,7 @@ import { feedbackClaim } from '../lib/feedback';
 import { addEnergyState, fillEnergyState, nextEnergyAt as calcNextEnergyAt, normalizeEnergy, spendEnergyState, spendEnergyOnce, type EnergyState } from '../lib/energy';
 import { runEnergyRefill, type EnergyRefillResult } from '../lib/energyRefill';
 import { nextReviewDateFromRows, selectDueReviewWords, selectRecallWords, type ReviewProgressRow } from '../lib/review';
-import { buildCourseContent } from '../lib/courseContent';
+import { buildNavigationContent, parseNavigationIndex } from '../lib/courseContent';
 import { monthStart, periodMissions, weekStart } from '../lib/periodMissions';
 import { createQuizRequestId, parseQuizAnswerResult, withStudyRequestTimeout, type QuizAnswerResult } from '../lib/quizSubmission';
 
@@ -209,15 +209,24 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
   useEffect(() => {
     const loadContent = async () => {
       try {
-      // 콘텐츠는 빌드 때 scripts/sync-content.mjs가 받아 둔 JSON을 쓴다(Supabase egress 절감).
-      // 1.6MB라 첫 번들에서 빼서 따로 받는다(첫 화면 JS 파싱 시간 절감). 미션 정의 요청은 기다리지 않고 같이 보낸다
-      const contentLoaded = import('../content/content.json').then(({ default: content }) => {
-        const built = buildCourseContent(content.words, content.courseWords, content.courses);
-        setCourses(built.courses);
-        setAllWords(built.allWords);
-        setContentStatus('ready');
-      }).catch(e => {
-        // 여기서 바로 잡지 않으면 미션 정의를 기다리는 동안 unhandledrejection으로 잡혀 index.html 오류 화면이 뜬다
+      // 초기에는 코스 경로와 단어 이름 등 경량 인덱스만 조회한다. 상세는 화면 단위 요청.
+      const contentLoaded = (async () => {
+        try {
+          const { data, error } = await supabase.rpc('get_learning_navigation_index', {}, { get: true });
+          if (error) throw error;
+          const built = buildNavigationContent(parseNavigationIndex(data));
+          setCourses(built.courses);
+          setAllWords(built.allWords);
+          setContentStatus('ready');
+        } catch (e) {
+          console.warn('[AppContext] 최신 인덱스 조회 실패, 기본 인덱스 사용:', e);
+          const { default: index } = await import('../content/content.json');
+          const built = buildNavigationContent(parseNavigationIndex(index));
+          setCourses(built.courses);
+          setAllWords(built.allWords);
+          setContentStatus('ready');
+        }
+      })().catch(e => {
         console.error('[AppContext] 콘텐츠 로드 실패:', e);
         setContentStatus('error');
       });
