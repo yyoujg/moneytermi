@@ -1,0 +1,109 @@
+import { useEffect, useMemo, useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useAppContext } from '../context/AppContext';
+import { useAuth } from '../hooks/useAuth';
+import { buildQuizItem, lessonChecks, buildCustomQuizItem } from '../lib/quiz';
+import { Storage } from '../lib/storage';
+
+type Progress = { completed: number[] };
+const normalize = (s: string) => s.normalize('NFKC').trim().toLowerCase().replace(/\s+/g, '');
+const bubble = 'rounded-2xl bg-[var(--color-card)] p-4 leading-relaxed whitespace-pre-wrap break-words';
+const button = 'rounded-button border border-[var(--color-ink-3)] px-4 py-3 text-left min-h-[44px]';
+export default function DialogueStudyScreen() {
+  const { courses } = useAppContext();
+  const { user } = useAuth();
+  const [params, setParams] = useSearchParams();
+  const navigate = useNavigate();
+  const tesat = courses.filter(c => c.level.toUpperCase() === 'TESAT');
+  const course = tesat.find(c => c.id === params.get('course'));
+  if (!course) return <div className="flex flex-col gap-3 overflow-y-auto p-5">
+    <h1 className="text-xl font-bold">TESAT 대화형 학습</h1>
+    <p>개념을 이해하고 한 문제씩 풀어 봐. AI 호출 없이 진행해.</p>
+    {tesat.map(c => <button className={button} key={c.id} onClick={() => setParams({ course: c.id })}>{c.title} · {c.words.length}개</button>)}
+    {!tesat.length && <p>학습 가능한 TESAT 코스가 없어.</p>}
+    <button className={button} onClick={() => navigate('/course/topics')}>주제 목록</button>
+  </div>;
+  return <Study key={JSON.stringify([user?.id, course.id])} course={course} storageKey={'dialogue-study-v1:' + (user?.id ?? 'guest') + ':' + course.id} onExit={() => setParams({})} />;
+}
+
+function Study({ course, storageKey, onExit }: { course: ReturnType<typeof useAppContext>['courses'][number]; storageKey: string; onExit: () => void }) {
+  const [progress, setProgress] = useState<Progress | null>(null);
+  const [phase, setPhase] = useState<'concept' | 'question' | 'correct' | 'wrong'>('concept');
+  const [detail, setDetail] = useState(false);
+  const [answer, setAnswer] = useState('');
+  const [picked, setPicked] = useState('');
+  const [showOptions, setShowOptions] = useState(false);
+  const [error, setError] = useState('');
+  const [saving, setSaving] = useState(false);
+  useEffect(() => {
+    let active = true;
+    Storage.getItem(storageKey).then(raw => {
+      if (!active) return;
+      const parsed: unknown = raw ? JSON.parse(raw) : null;
+      const ids = parsed && typeof parsed === 'object' && 'completed' in parsed && Array.isArray(parsed.completed) ? parsed.completed.filter((id): id is number => typeof id === 'number') : [];
+      setProgress({ completed: ids });
+    }).catch(() => { if (active) setError('진도를 불러오지 못했어. 화면을 다시 열어 줘.'); });
+    return () => { active = false; if (typeof speechSynthesis !== 'undefined') speechSynthesis.cancel(); };
+  }, [storageKey]);
+  const words = useMemo(() => [...new Map(course.words.map(w => [w.id, w])).values()], [course.words]);
+  const word = progress ? words.find(w => !progress.completed.includes(w.id)) : undefined;
+  const quiz = useMemo(() => {
+    if (!word) return null;
+    const custom = lessonChecks([word])[0];
+    return custom ? buildCustomQuizItem(custom.quiz) : buildQuizItem('meaning_to_word', word, [], words);
+  }, [word, words]);
+  const done = progress ? words.filter(w => progress.completed.includes(w.id)).length : 0;
+  const speak = (value: string) => {
+    if (typeof speechSynthesis === 'undefined' || typeof SpeechSynthesisUtterance === 'undefined') { setError('이 기기에서는 음성 읽기를 지원하지 않아.'); return; }
+    speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(value);
+    utterance.lang = 'ko-KR';
+    utterance.rate = 0.9;
+    utterance.onerror = e => { if (e.error !== 'canceled' && e.error !== 'interrupted') setError('음성 읽기를 사용할 수 없어.'); };
+    speechSynthesis.speak(utterance);
+  };
+  const grade = (value: string) => {
+    if (!quiz || phase !== 'question') return;
+    const choice = quiz.options.find(o => normalize(o.label) === normalize(value));
+    if (!choice) { setError('자동 채점할 수 없는 답변이야. 보기를 선택하거나 정답 용어를 입력해 줘.'); setShowOptions(true); return; }
+    setError(''); setPicked(value); setPhase(choice.isCorrect ? 'correct' : 'wrong');
+  };
+  const next = async () => {
+    if (!word || !progress || phase !== 'correct' || saving) return;
+    const updated = { completed: [...progress.completed, word.id] };
+    setSaving(true);
+    try {
+      await Storage.setItem(storageKey, JSON.stringify(updated));
+      setProgress(updated); setPhase('concept'); setDetail(false); setAnswer(''); setPicked(''); setShowOptions(false); setError('');
+    } catch { setError('진도 저장에 실패했어. 다시 시도해 줘.'); }
+    finally { setSaving(false); }
+  };
+  return <div className="app-soft-screen flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-5 pb-nav">
+    <button className={button} onClick={onExit}>다른 TESAT 코스</button>
+    <h1 className="text-lg font-bold">{course.title}</h1>
+    <p aria-live="polite">{done} / {words.length} 완료 · 이 기기에 저장</p>
+    <progress className="w-full" value={done} max={Math.max(1, words.length)} />
+    {error && <p role="alert">{error}</p>}
+    {!progress ? <p>{error ? '진도 확인 필요' : '진도 불러오는 중'}</p> : !word || !quiz ? <p>모든 개념을 완료했어.</p> : <>
+      <div className={bubble}><strong>{word.word}</strong><p>{word.meaning}</p>{word.learningExample && <p className="mt-3">{word.learningExample}</p>}{detail && <p className="mt-3">{word.detailedMeaning}</p>}</div>
+      <div className="flex flex-wrap gap-2"><button className={button} onClick={() => speak([word.word, word.meaning, word.learningExample, detail ? word.detailedMeaning : ''].filter(Boolean).join('. '))}>개념 읽기</button><button className={button} onClick={() => setDetail(v => !v)}>{detail ? '간단히 보기' : '추가 설명'}</button></div>
+      {phase === 'concept' ? <button className={button} onClick={() => setPhase('question')}>이해됐어 · 문제 내줘</button> : <>
+        <div className="self-end rounded-2xl border px-4 py-3">이해됐어</div>
+        <div className={bubble}><strong>{quiz.promptLabel}</strong><p>{quiz.promptMain}</p>{quiz.promptSub && <p>{quiz.promptSub}</p>}</div>
+        <button className={button} onClick={() => speak([quiz.promptMain, quiz.promptSub].filter(Boolean).join('. '))}>문제만 읽기</button>
+        {phase === 'question' ? <>
+          <form className="flex gap-2" onSubmit={e => { e.preventDefault(); grade(answer); }}>
+            <input aria-label="답변" className="min-w-0 flex-1 rounded-button border p-3" value={answer} onChange={e => setAnswer(e.target.value)} placeholder="답변 입력 또는 받아쓰기" />
+            <button className={button} disabled={!answer.trim()}>제출</button>
+          </form>
+          <button className={button} onClick={() => setShowOptions(v => !v)}>{showOptions ? '보기 숨기기' : '보기 표시'}</button>
+          {showOptions && quiz.options.map(o => <button key={o.label} className={button} onClick={() => grade(o.label)}>{o.label}</button>)}
+        </> : <>
+          <div className="self-end rounded-2xl border px-4 py-3">{picked}</div>
+          <div role="status" className={bubble}><strong>{phase === 'correct' ? '정답이야.' : '다시 확인해 보자.'}</strong><p>{quiz.explanation || word.meaning}</p><p>정답: {quiz.options.find(o => o.isCorrect)?.label}</p></div>
+          {phase === 'correct' ? <button className={button} disabled={saving} onClick={() => void next()}>완료 · 다음 개념</button> : <button className={button} onClick={() => { setPhase('question'); setAnswer(''); setPicked(''); }}>다시 풀기</button>}
+        </>}
+      </>}
+    </>}
+  </div>;
+}
