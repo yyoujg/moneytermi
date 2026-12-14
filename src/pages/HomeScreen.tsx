@@ -86,26 +86,26 @@ const HomeScreen = () => {
       }}>
         <button type="button" id="quest-tab-now" role="tab" aria-selected={tab === 'now'} aria-controls="quest-panel-now" tabIndex={tab === 'now' ? 0 : -1} onClick={() => setTab('now')}>
           <img src={`/icons/nav/quest${tab === 'now' ? '' : '-inactive'}.svg`} width={20} height={20} alt="" aria-hidden="true" />
-          <span>지금 미션</span>
+          <span>데일리</span>
           {readyMissions > 0 && <span className="quest-tab-dot" aria-label={`받을 보상 ${readyMissions}개`} />}
         </button>
         <button type="button" id="quest-tab-rewards" role="tab" aria-selected={tab === 'rewards'} aria-controls="quest-panel-rewards" tabIndex={tab === 'rewards' ? 0 : -1} onClick={() => setTab('rewards')}>
           <img src={`/icons/stat/icon-point${tab === 'rewards' ? '' : '-inactive'}.svg`} width={20} height={20} alt="" aria-hidden="true" />
-          <span>큰 보상</span>
+          <span>주간·월간</span>
         </button>
       </div>
 
       <div id="quest-panel-now" role="tabpanel" aria-labelledby="quest-tab-now" hidden={tab !== 'now'} className="quest-panel">
         {missionList.length > 0 ? <section className="quest-daily-card" aria-labelledby="quest-daily-title">
           <div className="quest-card-heading">
-            <h2 id="quest-daily-title">지금 미션</h2>
+            <h2 id="quest-daily-title">데일리 미션</h2>
             <span className="quest-reset">{resetLabel}</span>
           </div>
           <div className="quest-daily-progress">
-            <ProgressBar label="지금 미션 완료" current={doneMissions} target={missionList.length} />
+            <ProgressBar label="데일리 미션 완료" current={doneMissions} target={missionList.length} />
             <span><strong>{doneMissions}</strong> / {missionList.length}</span>
           </div>
-          <p className="quest-daily-caption" aria-live="polite">{allMissionsDone ? '지금 미션 올클. 역시 나지!' : readyMissions > 0 ? `받을 수 있는 보상 ${readyMissions}개` : '미션 하나쯤? 가볍게 접수하지.'}</p>
+          <p className="quest-daily-caption" aria-live="polite">{allMissionsDone ? '데일리 미션 올클. 역시 나지!' : readyMissions > 0 ? `받을 수 있는 보상 ${readyMissions}개` : '미션 하나쯤? 가볍게 접수하지.'}</p>
           <div className="quest-mission-list">
             {missionList.map(mission => {
               const done = mission.current >= mission.target;
@@ -135,10 +135,10 @@ const HomeScreen = () => {
 
         <button type="button" className="quest-rewards-link" onClick={() => setTab('rewards')}>
           <span className="quest-link-icon"><img src="/icons/stat/icon-point.svg" width={20} height={20} alt="" aria-hidden="true" /></span>
-          <span><strong>보상도 큰 게 내 취향이지</strong><span>미션당 최대 {maxPeriodXp} XP · 지금 미션의 {maxPeriodXp / MISSION_XP}배</span></span>
+          <span><strong>보상도 큰 게 내 취향이지</strong><span>미션당 최대 {maxPeriodXp} XP · 데일리 미션의 {maxPeriodXp / MISSION_XP}배</span></span>
           <ChevronRight size={18} />
         </button>
-        <p className="quest-footnote">지금 미션은 매일 0시·8시·16시에 새 판이 열려</p>
+        <p className="quest-footnote">데일리 미션은 매일 0시·8시·16시에 새 판이 열려</p>
       </div>
 
       <div id="quest-panel-rewards" role="tabpanel" aria-labelledby="quest-tab-rewards" hidden={tab !== 'rewards'} className="quest-panel">

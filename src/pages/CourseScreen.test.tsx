@@ -631,7 +631,7 @@ describe('퀘스트의 미션 동작', () => {
     const container = await mountHome();
     const card = container.querySelector('.quest-daily-card');
     expect(card).toHaveAttribute('aria-labelledby', 'quest-daily-title');
-    expect(card?.querySelector('h2')).toHaveTextContent('지금 미션');
+    expect(card?.querySelector('h2')).toHaveTextContent('데일리 미션');
     expect(container.querySelectorAll('.quest-mission-list .quest-mission-row')).toHaveLength(3);
     // 주간·월간 미션은 별도 탭에 두고 수동 수령 버튼은 제공하지 않는다.
     expect(container.querySelector('#quest-panel-rewards')).not.toBeVisible();
@@ -653,8 +653,8 @@ describe('퀘스트의 미션 동작', () => {
     expect(rows[1].querySelector('.quest-mission-icon')).not.toHaveAttribute('data-done');
     expect(rows[2].querySelector('button')).toBeNull();
     expect(rows[2].querySelector('[data-state=claimed]')).toHaveTextContent('완료');
-    // '지금 미션' 제목은 목록 위 한 곳에만
-    expect([...card!.querySelectorAll('h2')].filter(el => el.textContent?.trim() === '지금 미션')).toHaveLength(1);
+    // '데일리 미션' 제목은 목록 위 한 곳에만
+    expect([...card!.querySelectorAll('h2')].filter(el => el.textContent?.trim() === '데일리 미션')).toHaveLength(1);
     await act(async () => rows[0].querySelector<HTMLButtonElement>('button')!.click());
     expect(claimReward).toHaveBeenCalledExactlyOnceWith('quiz');
     expect(container).toHaveTextContent('미션 보상 축하');
