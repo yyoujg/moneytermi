@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
+import { apiFetch } from './apiInterceptor';
 import type { Database } from './database.types';
 
 const url = import.meta.env.VITE_SUPABASE_URL;
@@ -13,12 +14,13 @@ const noOpLock = <R>(_name: string, _acquireTimeout: number, fn: () => Promise<R
 
 // 기본 클라이언트 (Supabase Auth 세션용)
 export const supabase = createClient<Database>(url, key, {
+  global: { fetch: apiFetch },
   auth: { lock: noOpLock },
 });
 
 // 게스트용 클라이언트 — RLS 통과를 위해 x-guest-token 헤더 포함
 export const getGuestClient = (guestToken: string) =>
   createClient<Database>(url, key, {
-    global: { headers: { 'x-guest-token': guestToken } },
+    global: { fetch: apiFetch, headers: { 'x-guest-token': guestToken } },
     auth: { lock: noOpLock },
   });
