@@ -14,7 +14,6 @@ export function useLearningWordDetail(id: number | undefined, fallback?: Word) {
     if (id === undefined) return;
     let active = true;
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 10_000);
     void (async () => {
       try {
         const { data, error } = await supabase.rpc('get_learning_word_detail', { p_word_id: id }, { get: true }).abortSignal(controller.signal);
@@ -36,9 +35,9 @@ export function useLearningWordDetail(id: number | undefined, fallback?: Word) {
           if (value?.id === id && typeof value.meaning === 'string' && value.meaning.trim() && !value.isSummary) cached = value;
         } catch { /* unavailable */ }
         if (active) setResult({ id, word: cached, failed: true, attempt });
-      } finally { clearTimeout(timer); }
+      }
     })();
-    return () => { active = false; clearTimeout(timer); controller.abort(); };
+    return () => { active = false; controller.abort(); };
   }, [id, attempt]);
   const current = result && result.id === id && result.attempt === attempt ? result : null;
   return {
