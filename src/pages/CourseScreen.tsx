@@ -370,6 +370,7 @@ const CourseScreen = () => {
 
   return (
     <div onScroll={activeTopic ? syncTopicCard : undefined} className={`course-screen ${isCatalog ? 'bg-[var(--color-card)]' : activeTopic ? 'course-topic-screen' : 'app-soft-screen'} flex flex-col h-full pb-nav overflow-y-auto [&::-webkit-scrollbar]:hidden`}>
+      <button type="button" className="mx-5 my-2 rounded-button border border-[var(--color-ink-3)] px-4 py-3 text-left font-bold" onClick={() => navigate('/dialogue-study')}>TESAT 대화형 학습</button>
       {/* 에너지 칩은 주제 카드와 따로 화면 위에 고정한다 */}
       {activeTopic && <div className="course-energy-bar">
         {/* 마이의 학습 기록 중 리그를 뺀 세 가지와 에너지를 같은 모양으로 한 줄에 고르게 둔다. 에너지만 눌러서 충전 방법을 연다 */}
