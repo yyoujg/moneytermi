@@ -63,15 +63,11 @@ describe('퀘스트 미션과 큰 보상', () => {
     expect(screen.scrollTop).toBe(0);
     expect(container.querySelector('#quest-panel-now')).not.toBeVisible();
     expect(container.querySelector('#quest-panel-rewards')).toBeVisible();
-    expect(container.querySelectorAll('.quest-header img[src^="/otter/"]')).toHaveLength(1);
-    expect(container.querySelector('.quest-rewards-intro img[data-otter="reward"]')).toHaveAttribute('src', '/otter/poses/otter-reward.svg');
-    expect(container.querySelectorAll('#quest-panel-rewards img[src^="/otter/"]')).toHaveLength(1);
+    expect(container.querySelectorAll('#quest-panel-rewards img[src^="/otter/"]')).toHaveLength(0);
     expect(container.querySelector('[data-mission="w-xp"] [role="progressbar"]')).toHaveAttribute('aria-valuenow', '75');
     expect(container.querySelector('[data-mission="w-attend"] .quest-reward-amount')).toHaveTextContent('+20XP');
     expect(container.querySelector('[data-mission="w-xp"] .quest-reward-delivery')).toHaveTextContent('25 XP 더 모으면 달성');
     expect(container.querySelector('[data-period="month"] .quest-reward-amount')).toHaveTextContent('+50XP');
-    expect(container.querySelector('.quest-rewards-heading h2')).toHaveTextContent('최대 40 XP');
-    expect(container.querySelector('.quest-rewards-collected')).toHaveTextContent('0 / 2개');
     expect(container.querySelector('.quest-reward-unavailable')).toBeNull();
     act(() => now.click());
     expect(container.querySelector('#quest-panel-now')).toBeVisible();
@@ -98,7 +94,6 @@ describe('퀘스트 미션과 큰 보상', () => {
     const status = container.querySelector('[data-mission="w-xp"] [role="status"]')!;
     expect(status).toHaveAttribute('data-state', rewarded ? 'claimed' : 'pending');
     expect(status).toHaveTextContent(rewarded ? '보상 적립 완료' : '적립 중');
-    expect(container.querySelector('.quest-rewards-collected')).toHaveTextContent(`${rewarded ? 1 : 0} / 2개`);
     expect(status.querySelector('button')).toBeNull();
   });
 
@@ -139,7 +134,6 @@ describe('퀘스트 미션과 큰 보상', () => {
     expect(container.querySelector('.quest-reward-unavailable')).toHaveTextContent('현재 지급 상태는 확인할 수 없어');
     expect(container).not.toHaveTextContent('달성하면 자동 적립');
     expect(container.querySelector('[data-mission="w-xp"] [role="status"]')).toHaveAttribute('data-state', 'unknown');
-    expect(container.querySelector('.quest-rewards-collected')).toBeNull();
     expect(container.querySelector('#quest-panel-rewards [data-state="claimed"], #quest-panel-rewards [data-state="pending"]')).toBeNull();
   });
 });

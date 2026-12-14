@@ -33,8 +33,6 @@ const HomeScreen = () => {
     db.rpc('my_league_rank').then(({ data }) => setWeeklyXp((data as { points?: number } | null)?.points ?? 0), () => {});
   }, [guestToken]);
   const period = periodMissions(attendanceDates, weeklyXp);
-  const weeklyRewardXp = period.weekly.reduce((sum, mission) => sum + mission.xp, 0);
-  const weeklyRewarded = period.weekly.filter(mission => periodClaimed?.has(`${mission.id}:${mission.periodStart}`)).length;
 
   const missionRank = (m: Mission) => (m.isRewarded ? 2 : m.current >= m.target ? 0 : 1);
   const missionList = Object.values(missions).sort((a, b) => missionRank(a) - missionRank(b) || a.sortOrder - b.sortOrder);
@@ -120,22 +118,7 @@ const HomeScreen = () => {
       </div>
 
       <div id="quest-panel-rewards" role="tabpanel" aria-labelledby="quest-tab-rewards" hidden={tab !== 'rewards'} className="quest-panel">
-        {tab === 'rewards' && (
-          <header className="quest-header">
-            <div className="quest-rewards-heading">
-              <div className="quest-rewards-intro">
-                <div>
-                  <p className="quest-eyebrow">이번 주 보상</p>
-                  <h2>목표를 채우면<br /><strong>최대 {weeklyRewardXp} XP</strong></h2>
-                  <p>{periodClaimed ? '출석과 XP 목표를 채우면 XP가 자동으로 쌓여' : '출석과 XP, 두 가지 목표를 확인해 봐.'}</p>
-                </div>
-                <img className="quest-intro-character" src="/otter/poses/otter-reward.svg" data-otter="reward" alt="" aria-hidden="true" width={96} height={96} />
-              </div>
-              {periodClaimed && <p className="quest-rewards-collected">이번 주 받은 보상 <strong>{weeklyRewarded}<span> / {period.weekly.length}개</span></strong></p>}
-              {!periodClaimed && <p className="quest-reward-unavailable" role="status">아래는 보상 기준이야. 현재 지급 상태는 확인할 수 없어.</p>}
-            </div>
-          </header>
-        )}
+        {!periodClaimed && <p className="quest-reward-unavailable" role="status">아래는 보상 기준이야. 현재 지급 상태는 확인할 수 없어.</p>}
         <div className="quest-reward-cards">
           <section className="quest-reward-group" aria-labelledby="quest-weekly-title">
             <div className="quest-reward-group-heading"><h2 id="quest-weekly-title">이번 주 미션</h2><span>{daysLeftInWeek()}일 남음</span></div>
