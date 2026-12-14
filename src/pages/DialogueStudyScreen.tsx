@@ -4,7 +4,7 @@ import { useAppContext } from '../context/AppContext';
 import { useAuth } from '../hooks/useAuth';
 import { buildQuizItem, lessonChecks, buildCustomQuizItem } from '../lib/quiz';
 import { Storage } from '../lib/storage';
-import { supabase } from '../lib/supabase';
+import { supabase, getGuestClient } from '../lib/supabase';
 import { buildCourseContent } from '../lib/courseContent';
 import type { Course } from '../types';
 
@@ -14,7 +14,7 @@ const bubble = 'rounded-2xl bg-[var(--color-card)] p-4 leading-relaxed whitespac
 const button = 'rounded-button border border-[var(--color-ink-3)] px-4 py-3 text-left min-h-[44px]';
 export default function DialogueStudyScreen() {
   const { courses } = useAppContext();
-  const { user } = useAuth();
+  const { user, guestToken } = useAuth();
   const [params, setParams] = useSearchParams();
   const navigate = useNavigate();
   const [live, setLive] = useState<Course[] | null>(null);
@@ -60,10 +60,10 @@ export default function DialogueStudyScreen() {
     {!tesat.length && <p>학습 가능한 TESAT 코스가 없어.</p>}
     <button className={button} onClick={() => navigate('/course/topics')}>주제 목록</button>
   </div>;
-  return <Study key={JSON.stringify([user?.id, course.id])} course={course} storageKey={'dialogue-study-v1:' + (user?.id ?? 'guest') + ':' + course.id} onExit={() => setParams({})} />;
+  return <Study key={JSON.stringify([user?.id, course.id])} course={course} userId={user?.id ?? null} guestToken={guestToken} storageKey={'dialogue-study-v1:' + (user?.id ?? 'guest') + ':' + course.id} onExit={() => setParams({})} />;
 }
 
-function Study({ course, storageKey, onExit }: { course: ReturnType<typeof useAppContext>['courses'][number]; storageKey: string; onExit: () => void }) {
+function Study({ course, storageKey, onExit, userId, guestToken }: { userId: string | null; guestToken: string | null; course: ReturnType<typeof useAppContext>['courses'][number]; storageKey: string; onExit: () => void }) {
   const [progress, setProgress] = useState<Progress | null>(null);
   const [phase, setPhase] = useState<'concept' | 'question' | 'correct' | 'wrong'>('concept');
   const [detail, setDetail] = useState(false);
@@ -72,16 +72,36 @@ function Study({ course, storageKey, onExit }: { course: ReturnType<typeof useAp
   const [showOptions, setShowOptions] = useState(false);
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
+  const [syncStatus, setSyncStatus] = useState<'local' | 'synced' | 'pending'>('local');
+  const db = useMemo(() => guestToken ? getGuestClient(guestToken) : supabase, [guestToken]);
   useEffect(() => {
     let active = true;
-    Storage.getItem(storageKey).then(raw => {
+    Storage.getItem(storageKey).then(async raw => {
       if (!active) return;
       const parsed: unknown = raw ? JSON.parse(raw) : null;
       const ids = parsed && typeof parsed === 'object' && 'completed' in parsed && Array.isArray(parsed.completed) ? parsed.completed.filter((id): id is number => typeof id === 'number') : [];
-      setProgress({ completed: ids });
+      let completed = ids;
+      if (userId && guestToken) {
+        try {
+          const { data, error } = await db.from('dialogue_study_progress').select('word_id').eq('user_id', userId).eq('course_id', course.id);
+          if (error) throw error;
+          const remote = new Set((data ?? []).map(r => r.word_id));
+          completed = [...new Set([...ids, ...remote])];
+          const valid = new Set(course.words.map(w => w.id));
+          const pending = ids.filter(id => valid.has(id) && !remote.has(id));
+          if (pending.length) {
+            const { error: writeError } = await db.from('dialogue_study_progress').upsert(pending.map(word_id => ({ user_id: userId, course_id: course.id, word_id })), { onConflict: 'user_id,course_id,word_id', ignoreDuplicates: true });
+            if (writeError) throw writeError;
+          }
+          if (active) setSyncStatus('synced');
+        } catch { if (active) setSyncStatus('pending'); }
+      }
+      if (!active) return;
+      setProgress({ completed });
+      void Storage.setItem(storageKey, JSON.stringify({ completed })).catch(() => {});
     }).catch(() => { if (active) setError('진도를 불러오지 못했어. 화면을 다시 열어 줘.'); });
     return () => { active = false; if (typeof speechSynthesis !== 'undefined') speechSynthesis.cancel(); };
-  }, [storageKey]);
+  }, [storageKey, userId, guestToken, db, course]);
   const words = useMemo(() => [...new Map(course.words.map(w => [w.id, w])).values()], [course.words]);
   const word = progress ? words.find(w => !progress.completed.includes(w.id)) : undefined;
   const quiz = useMemo(() => {
@@ -111,6 +131,13 @@ function Study({ course, storageKey, onExit }: { course: ReturnType<typeof useAp
     setSaving(true);
     try {
       await Storage.setItem(storageKey, JSON.stringify(updated));
+      if (userId && guestToken) {
+        try {
+          const { error: syncError } = await db.from('dialogue_study_progress').upsert({ user_id: userId, course_id: course.id, word_id: word.id }, { onConflict: 'user_id,course_id,word_id', ignoreDuplicates: true });
+          if (syncError) throw syncError;
+          setSyncStatus(prev => prev === 'pending' ? 'pending' : 'synced');
+        } catch { setSyncStatus('pending'); }
+      }
       setProgress(updated); setPhase('concept'); setDetail(false); setAnswer(''); setPicked(''); setShowOptions(false); setError('');
     } catch { setError('진도 저장에 실패했어. 다시 시도해 줘.'); }
     finally { setSaving(false); }
@@ -118,7 +145,7 @@ function Study({ course, storageKey, onExit }: { course: ReturnType<typeof useAp
   return <div className="app-soft-screen flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-5 pb-nav">
     <button className={button} onClick={onExit}>다른 TESAT 코스</button>
     <h1 className="text-lg font-bold">{course.title}</h1>
-    <p aria-live="polite">{done} / {words.length} 완료 · 이 기기에 저장</p>
+    <p aria-live="polite">{done} / {words.length} 완료 · {syncStatus === 'synced' ? '서버 동기화 완료' : syncStatus === 'pending' ? '기기 저장 · 재접속 시 동기화' : '이 기기에 저장'}</p>
     <progress className="w-full" value={done} max={Math.max(1, words.length)} />
     {error && <p role="alert">{error}</p>}
     {!progress ? <p>{error ? '진도 확인 필요' : '진도 불러오는 중'}</p> : !word || !quiz ? <p>모든 개념을 완료했어.</p> : <>
