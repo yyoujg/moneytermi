@@ -33,7 +33,6 @@ const HomeScreen = () => {
     db.rpc('my_league_rank').then(({ data }) => setWeeklyXp((data as { points?: number } | null)?.points ?? 0), () => {});
   }, [guestToken]);
   const period = periodMissions(attendanceDates, weeklyXp);
-  const maxPeriodXp = Math.max(...period.weekly.map(mission => mission.xp), ...period.monthly.map(mission => mission.xp));
   const weeklyRewardXp = period.weekly.reduce((sum, mission) => sum + mission.xp, 0);
   const weeklyRewarded = period.weekly.filter(mission => periodClaimed?.has(`${mission.id}:${mission.periodStart}`)).length;
 
@@ -117,11 +116,6 @@ const HomeScreen = () => {
           </div>
         </section> : <div className="quest-empty"><p>새 미션은 준비 중. 그동안 실력 좀 쌓아둘까?</p><button type="button" className="quest-go" onClick={() => navigate('/course')}>학습하기</button></div>}
 
-        <button type="button" className="quest-rewards-link" onClick={() => setTab('rewards')}>
-          <span className="quest-link-icon"><img src="/icons/stat/icon-point.svg" width={20} height={20} alt="" aria-hidden="true" /></span>
-          <span><strong>보상도 큰 게 내 취향이지</strong><span>미션당 최대 {maxPeriodXp} XP · 데일리 미션의 {maxPeriodXp / MISSION_XP}배</span></span>
-          <ChevronRight size={18} />
-        </button>
         <p className="quest-footnote">데일리 미션은 매일 0시·8시·16시에 새 판이 열려</p>
       </div>
 
