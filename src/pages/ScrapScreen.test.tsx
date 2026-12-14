@@ -135,7 +135,8 @@ describe('스크랩 달력', () => {
     expect(container.textContent).toContain('금리 동결');
     expect(container.querySelectorAll('.pinch-image img')).toHaveLength(2);
     // 하루 1개라 오늘 이미 했으면 새 스크랩 버튼을 막는다
-    expect(buttonByText(container, '오늘 스크랩 완료')).toBeDisabled();
+    expect(container.querySelector('.scrap-archive-done')).toHaveTextContent('오늘 스크랩 완료');
+    expect(container.textContent).not.toContain('오늘 기사 스크랩하기');
 
     await click(buttonByText(container, '기준금리'));
     expect(lastLocation.pathname).toBe('/word-card');

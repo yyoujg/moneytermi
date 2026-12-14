@@ -6,12 +6,18 @@ import { useAuth } from '../hooks/useAuth';
 import { getGuestClient, supabase } from '../lib/supabase';
 import { toDateStr } from '../lib/date';
 import { deleteScrap, fetchDayScrap, fetchScrapCount, fetchScrapDates, monthGrid, SCRAP_GOAL, splitByWords, type Scrap } from '../lib/scraps';
-import { ChevronLeft, ChevronRight } from '../components/ui/OtterIcons';
+import { Check, ChevronLeft, ChevronRight } from '../components/ui/OtterIcons';
 import { ActionButton } from '../components/ui/ActionButton';
 import { PinchImage } from '../components/PinchImage';
 
 const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
-const FIELDS = [['WHAT', 'what'], ['WHY', 'why'], ['SO WHAT', 'so_what']] as const;
+const FIELDS = [
+  ['WHAT', 'what', '무슨 일이 있었어?'],
+  ['WHY', 'why', '왜 그런 일이 생겼을까?'],
+  ['SO WHAT', 'so_what', '나와 경제에 어떤 영향이 있을까?'],
+] as const;
+// ponytail: 글자 수로 접기 여부를 정한다. 실제 줄 수 측정은 필요해지면
+const LONG_ARTICLE = 180;
 
 const ScrapScreen = () => {
   const navigate = useNavigate();
@@ -29,6 +35,7 @@ const ScrapScreen = () => {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [deleteFailed, setDeleteFailed] = useState(false);
+  const [expandedDate, setExpandedDate] = useState('');
 
   const grid = monthGrid(month.y, month.m);
   const days = grid.filter((d): d is string => d !== null);
@@ -87,6 +94,8 @@ const ScrapScreen = () => {
     setDeleting(false);
   };
   const doneToday = today.slice(0, 7) === from.slice(0, 7) && scrapDates.has(today);
+  const isLong = (scrap?.article_text.length ?? 0) > LONG_ARTICLE;
+  const expanded = expandedDate === selected;
 
   return (
     <div className="scrap-screen flex flex-col h-full pb-nav overflow-y-auto [&::-webkit-scrollbar]:hidden">
@@ -95,17 +104,24 @@ const ScrapScreen = () => {
         <p className="type-supporting">하루 기사 하나를 WHAT, WHY, SO WHAT으로 정리해</p>
       </header>
 
-      {count !== null && (
-        <section className="scrap-archive card-surface" aria-label="스크랩 아카이브">
-          <div className="scrap-archive-head">
-            <span>아카이브</span>
-            <strong>{Math.min(count, SCRAP_GOAL)}/{SCRAP_GOAL}</strong>
-          </div>
-          <div className="scrap-archive-bar" role="progressbar" aria-valuemin={0} aria-valuemax={SCRAP_GOAL} aria-valuenow={Math.min(count, SCRAP_GOAL)} aria-label="30개 모으기">
-            <span style={{ width: `${Math.min(count, SCRAP_GOAL) / SCRAP_GOAL * 100}%` }} />
-          </div>
-        </section>
-      )}
+      <section className="scrap-archive card-surface" aria-label="스크랩 아카이브">
+        {count !== null && (
+          <>
+            <div className="scrap-archive-head">
+              <span>아카이브</span>
+              <strong>{Math.min(count, SCRAP_GOAL)}/{SCRAP_GOAL}</strong>
+            </div>
+            <div className="scrap-archive-bar" role="progressbar" aria-valuemin={0} aria-valuemax={SCRAP_GOAL} aria-valuenow={Math.min(count, SCRAP_GOAL)} aria-label="30개 모으기">
+              <span style={{ width: `${Math.min(count, SCRAP_GOAL) / SCRAP_GOAL * 100}%` }} />
+            </div>
+          </>
+        )}
+        {doneToday ? (
+          <p className="scrap-archive-done"><Check size={16} aria-hidden="true" />오늘 스크랩 완료. 내일 기사도 내가 접수하지</p>
+        ) : (
+          <ActionButton fullWidth size="lg" onClick={() => navigate('/scrap/new')}>오늘 기사 스크랩하기</ActionButton>
+        )}
+      </section>
 
       <section className="scrap-calendar card-surface" aria-label="스크랩 달력">
         <div className="scrap-calendar-head">
@@ -136,7 +152,15 @@ const ScrapScreen = () => {
       </section>
 
       <section className="scrap-day-section" aria-label={`${sm}월 ${sd}일 스크랩`}>
-        <h2 className="type-section-title">{sm}월 {sd}일</h2>
+        <div className="scrap-day-head">
+          <h2 className="type-section-title">{sm}월 {sd}일</h2>
+          {scrap && (
+            <div className="scrap-day-actions">
+              <button type="button" onClick={() => navigate(`/scrap/new?edit=${selected}`)}>수정</button>
+              <button type="button" onClick={() => { setDeleteFailed(false); setConfirmDelete(true); }}>삭제</button>
+            </div>
+          )}
+        </div>
         {failed && <p className="type-supporting" role="alert">스크랩을 불러오지 못했어. 잠시 후 다시 열어 줘</p>}
         {selectedInMonth && monthDates === null && !failed && <p className="type-supporting" role="status">불러오는 중</p>}
         {selectedInMonth && monthDates !== null && !hasDay && !failed && (
@@ -159,33 +183,39 @@ const ScrapScreen = () => {
             )}
             {/* 모르는 단어로 넣은 용어는 본문에 밑줄, 누르면 그 단어 카드 */}
             {scrap.article_text && (
-              <p className="scrap-article-view">
-                {splitByWords(scrapWords, scrap.article_text).map((part, i) => part.word
-                  ? <button key={i} type="button" className="scrap-article-link" onClick={() => openWord(part.word!)}>{part.text}</button>
-                  : part.text)}
-              </p>
+              <div className="scrap-article">
+                <p className="scrap-article-view" data-collapsed={(isLong && !expanded) || undefined}>
+                  {splitByWords(scrapWords, scrap.article_text).map((part, i) => part.word
+                    ? <button key={i} type="button" className="scrap-article-link" onClick={() => openWord(part.word!)}>{part.text}</button>
+                    : part.text)}
+                </p>
+                {isLong && (
+                  <button type="button" className="scrap-article-toggle" aria-expanded={expanded} onClick={() => setExpandedDate(expanded ? '' : selected)}>
+                    {expanded ? '본문 접기' : '본문 펼치기'}
+                  </button>
+                )}
+              </div>
             )}
-            <dl className="scrap-item-fields">
-              {FIELDS.map(([label, key]) => (
-                <div key={key}>
-                  <dt>{label}</dt>
+            <dl className="scrap-chain">
+              {FIELDS.map(([label, key, question]) => (
+                <div key={key} className="scrap-chain-step" data-filled>
+                  <dt className="scrap-chain-label"><b>{label}</b><span>{question}</span></dt>
                   <dd>{scrap[key]}</dd>
                 </div>
               ))}
             </dl>
-            {scrap.word_ids.length > 0 && (
-              <ul className="scrap-chips" aria-label="모르는 단어">
-                {scrapWords.map(word => (
-                  <li key={word.id}>
-                    <button type="button" className="scrap-chip" onClick={() => openWord(word)}>{word.word}</button>
-                  </li>
-                ))}
-              </ul>
+            {scrapWords.length > 0 && (
+              <div className="scrap-words">
+                <p className="scrap-words-title">모르는 단어 {scrapWords.length}개</p>
+                <ul className="scrap-chips" aria-label="모르는 단어">
+                  {scrapWords.map(word => (
+                    <li key={word.id}>
+                      <button type="button" className="scrap-chip" onClick={() => openWord(word)}>{word.word}</button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             )}
-            <div className="scrap-item-actions">
-              <ActionButton tone="secondary" onClick={() => navigate(`/scrap/new?edit=${selected}`)}>수정</ActionButton>
-              <ActionButton tone="secondary" onClick={() => { setDeleteFailed(false); setConfirmDelete(true); }}>삭제</ActionButton>
-            </div>
           </article>
         )}
         <BottomSheet open={confirmDelete} onDimmerClick={() => !deleting && setConfirmDelete(false)}
@@ -199,9 +229,6 @@ const ScrapScreen = () => {
             </div>
           </div>
         </BottomSheet>
-        <ActionButton fullWidth size="lg" disabled={doneToday} onClick={() => navigate('/scrap/new')}>
-          {doneToday ? '오늘 스크랩 완료' : '오늘 기사 스크랩하기'}
-        </ActionButton>
       </section>
     </div>
   );

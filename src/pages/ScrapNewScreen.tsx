@@ -169,15 +169,9 @@ const ScrapNewScreen = () => {
       </header>
 
       <section className="scrap-form-section" aria-labelledby="scrap-image-title">
-        <div className="scrap-section-head">
-          <h2 id="scrap-image-title" className="type-section-title">기사</h2>
-          {mode === 'photo' && <span className="scrap-count">{images.length}/{MAX_IMAGES}</span>}
-        </div>
-        <label className="scrap-field">
-          <span className="scrap-field-label">제목</span>
-          <input className="scrap-title-input" value={articleTitle} maxLength={200} placeholder="기사 제목"
-            onChange={event => setArticleTitle(event.target.value)} />
-        </label>
+        <h2 id="scrap-image-title" className="type-section-title">기사</h2>
+        <input className="scrap-title-input" value={articleTitle} maxLength={200} placeholder="기사 제목" aria-label="기사 제목"
+          onChange={event => setArticleTitle(event.target.value)} />
         <div className="scrap-mode" role="group" aria-label="기사 넣는 방법">
           {([['photo', '사진'], ['text', '본문']] as const).map(([value, label]) => (
             <button key={value} type="button" aria-pressed={mode === value} onClick={() => setMode(value)}>{label}</button>
@@ -191,12 +185,12 @@ const ScrapNewScreen = () => {
           }} />
         {mode === 'text' ? null : images.length === 0 ? (
           <button type="button" className="scrap-upload" onClick={() => void pickImages()}>
-            <Plus size={24} aria-hidden="true" />
+            <span className="scrap-upload-icon"><Plus size={22} aria-hidden="true" /></span>
             <span className="scrap-upload-title">사진첩에서 캡처 고르기</span>
             <span className="scrap-upload-hint">표시를 끝낸 사진을 3장까지 올릴 수 있어</span>
           </button>
         ) : (
-          <>
+          <div className="scrap-thumbs-row">
             <ul className="scrap-thumbs" aria-label="고른 사진">
               {images.map((src, i) => (
                 <li key={i}>
@@ -210,7 +204,8 @@ const ScrapNewScreen = () => {
                 </li>
               )}
             </ul>
-          </>
+            <span className="scrap-count">{images.length}/{MAX_IMAGES}</span>
+          </div>
         )}
       </section>
       {/* 단어와 세 줄을 쓰는 동안 기사를 계속 보도록 화면 위에 붙여 둔다(섹션 밖이어야 끝까지 붙는다) */}
@@ -296,13 +291,15 @@ const ScrapNewScreen = () => {
 
       <section className="scrap-form-section" aria-labelledby="scrap-text-title">
         <h2 id="scrap-text-title" className="type-section-title">세 줄 정리</h2>
-        {FIELDS.map(([key, label, hint]) => (
-          <label key={key} className="scrap-field">
-            <span className="scrap-field-label">{label}</span>
-            <textarea value={text[key]} maxLength={1000} rows={2} placeholder={hint}
-              onChange={event => setText(prev => ({ ...prev, [key]: event.target.value }))} />
-          </label>
-        ))}
+        <div className="scrap-chain">
+          {FIELDS.map(([key, label, hint]) => (
+            <label key={key} className="scrap-field scrap-chain-step" data-filled={text[key].trim() !== '' || undefined}>
+              <span className="scrap-chain-label"><b>{label}</b><span>{hint}</span></span>
+              <textarea value={text[key]} maxLength={1000} rows={2}
+                onChange={event => setText(prev => ({ ...prev, [key]: event.target.value }))} />
+            </label>
+          ))}
+        </div>
       </section>
 
       <div className="scrap-save">

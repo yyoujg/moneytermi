@@ -1545,7 +1545,7 @@ button.lesson-question-option[data-scenario-result="wrong"] { border-color: var(
 .scrap-sheet-body { display: flex; flex-direction: column; gap: var(--space-4); padding: 0 var(--space-5) var(--space-5); }
 .scrap-section-head { display: flex; align-items: baseline; justify-content: space-between; }
 .scrap-count { color: var(--color-ink-3); font-size: var(--font-size-label); font-weight: 600; }
-.scrap-upload { display: flex; width: 100%; min-height: 168px; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-2); border: 1px solid var(--color-line-strong); border-radius: var(--shape-card); background: var(--color-card); color: var(--color-accent-foreground); }
+.scrap-upload { display: flex; width: 100%; min-height: 168px; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-2); border: 2px dashed var(--color-line); border-radius: var(--shape-card); background: var(--color-card); color: var(--color-accent-foreground); }
 .scrap-upload-title { color: var(--color-ink); font-size: var(--font-size-body); font-weight: 700; }
 .scrap-upload-hint { color: var(--color-ink-3); font-size: var(--font-size-label); }
 .scrap-images-sticky { position: sticky; top: 0; z-index: 2; padding: var(--space-2) 0; background: var(--color-canvas); }
@@ -1566,7 +1566,7 @@ button.lesson-question-option[data-scenario-result="wrong"] { border-color: var(
 .scrap-mode button[aria-pressed="true"] { background: var(--color-card); color: var(--color-ink); box-shadow: var(--shadow-card); }
 .scrap-article-text { display: block; width: 100%; height: 30vh; padding: var(--space-3) var(--space-4); border: 1px solid var(--color-line); border-radius: var(--shape-card); background: var(--color-card); color: var(--color-ink); font-size: 16px; line-height: var(--line-height-body); resize: none; }
 .scrap-article-text::placeholder { color: var(--color-placeholder); }
-.scrap-article-view { max-height: 240px; overflow-y: auto; padding: var(--space-3) var(--space-4); border-radius: var(--shape-card); background: var(--color-surface); color: var(--color-ink); font-size: var(--font-size-body); line-height: var(--line-height-body); white-space: pre-wrap; }
+.scrap-article-view { padding: var(--space-3) var(--space-4); border-radius: var(--shape-card); background: var(--color-surface); color: var(--color-ink); font-size: var(--font-size-body); line-height: var(--line-height-body); white-space: pre-wrap; }
 .scrap-found { display: flex; flex-direction: column; gap: var(--space-2); }
 .scrap-found-title { color: var(--color-ink-2); font-size: var(--font-size-label); font-weight: 700; }
 .scrap-found-all { min-height: 44px; color: var(--color-accent-foreground); font-size: var(--font-size-label); font-weight: 700; }
@@ -1575,3 +1575,27 @@ button.lesson-question-option[data-scenario-result="wrong"] { border-color: var(
 .scrap-title-input { width: 100%; min-height: 48px; padding: 0 var(--space-4); border: 1px solid var(--color-line); border-radius: var(--shape-card); background: var(--color-card); color: var(--color-ink); font-size: 16px; font-weight: 700; }
 .scrap-title-input::placeholder { color: var(--color-placeholder); font-weight: 400; }
 .scrap-article-title { color: var(--color-ink); font-size: var(--font-size-headline); font-weight: 700; line-height: var(--line-height-body); }
+.scrap-archive-done { display: flex; align-items: center; gap: var(--space-2); color: var(--color-ink-2); font-size: var(--font-size-label); font-weight: 600; }
+.scrap-archive-done svg { flex-shrink: 0; color: var(--color-accent-foreground); }
+.scrap-day-head { display: flex; align-items: center; justify-content: space-between; }
+.scrap-day-actions { display: flex; }
+.scrap-day-actions button { min-width: 44px; min-height: 44px; padding: 0 var(--space-2); color: var(--color-ink-3); font-size: var(--font-size-label); font-weight: 600; }
+.scrap-article { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-1); }
+.scrap-article-view[data-collapsed] { max-height: calc(1.6em * 6 + var(--space-6)); overflow: hidden; -webkit-mask-image: linear-gradient(to bottom, black 55%, transparent); mask-image: linear-gradient(to bottom, black 55%, transparent); }
+.scrap-article-toggle { min-height: 44px; color: var(--color-accent-foreground); font-size: var(--font-size-label); font-weight: 700; }
+/* WHAT -> WHY -> SO WHAT 생각 사슬: 왼쪽 점을 선으로 잇고, 채운 단계는 점을 칠한다 */
+.scrap-chain { display: flex; flex-direction: column; gap: var(--space-5); margin: 0; }
+.scrap-chain-step { position: relative; padding-left: var(--space-6); }
+.scrap-chain-step::before { content: ''; position: absolute; top: 4px; left: 0; z-index: 1; box-sizing: border-box; width: 12px; height: 12px; border: 2px solid var(--color-line-strong); border-radius: 50%; background: var(--color-card); transition: background var(--dur-fast) ease-out, border-color var(--dur-fast) ease-out; }
+.scrap-chain-step[data-filled]::before { border-color: var(--color-brand-action); background: var(--color-brand-action); }
+.scrap-chain-step:not(:last-child)::after { content: ''; position: absolute; top: 16px; bottom: calc(var(--space-5) * -1 + 4px); left: 5px; width: 2px; border-radius: var(--shape-full); background: var(--color-line); }
+.scrap-chain-label { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--space-2); font-size: var(--font-size-label); line-height: 1.5; }
+.scrap-chain-label b { color: var(--color-ink); font-weight: 700; }
+.scrap-chain-label span { color: var(--color-ink-3); font-weight: 400; }
+.scrap-chain dd { margin: var(--space-1) 0 0; color: var(--color-ink); font-size: var(--font-size-body); line-height: var(--line-height-body); white-space: pre-wrap; }
+.scrap-words { display: flex; flex-direction: column; gap: var(--space-2); }
+.scrap-words-title { color: var(--color-ink-3); font-size: var(--font-size-label); font-weight: 600; }
+.scrap-upload-icon { display: flex; width: 48px; height: 48px; align-items: center; justify-content: center; border-radius: 50%; background: var(--color-accent-soft); }
+.scrap-thumbs-row { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-3); }
+@media (prefers-reduced-motion: reduce) { .scrap-chain-step::before { transition: none; } }
+.scrap-word-results:empty { display: none; }
