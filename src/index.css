@@ -1498,3 +1498,11 @@ button.lesson-question-option[data-scenario-result="wrong"] { border-color: var(
 .course-word-result-body { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: var(--space-1); }
 .course-word-result-title { color: var(--color-ink); font-weight: 700; }
 .course-word-result-meaning { overflow: hidden; color: var(--color-ink-2); font-size: 14px; text-overflow: ellipsis; white-space: nowrap; }
+/* 주제 고르기: 오른쪽 꺾쇠를 진행 고리로 감싸 숫자를 읽지 않아도 얼마나 했는지 보이게 한다(--p: 단계 완료 %) */
+.course-catalog-screen .course-home-topic-status { position: relative; width: 36px; height: 36px; background: conic-gradient(var(--color-progress) calc(var(--p, 0) * 1%), var(--color-line) 0); }
+.course-catalog-screen .course-home-topic-status::before { content: ''; position: absolute; inset: 3px; border-radius: 50%; background: var(--color-canvas); }
+.course-catalog-screen .course-home-topic-status > svg { position: relative; }
+.course-catalog-screen .course-home-topic[data-current] .course-home-topic-status { background: conic-gradient(var(--color-progress) calc(var(--p, 0) * 1%), var(--color-line) 0); }
+.course-catalog-screen .course-home-topic[data-current] .course-home-topic-status::before { inset: 4px; background: var(--color-brand-action); }
+.course-catalog-screen .course-home-topic[data-current] .course-home-topic-status > svg { color: var(--color-on-brand); }
+.course-catalog-screen .course-topic-lock { width: 36px; height: 36px; }

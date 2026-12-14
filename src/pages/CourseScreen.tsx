@@ -458,12 +458,10 @@ const CourseScreen = () => {
                   {isCurrent && !locked && <span className="course-catalog-current-label">지금 배울 주제</span>}
                   <span className="course-home-topic-title">{topic.category}</span>
                   <span id={`topic-summary-${topic.index}`} className="course-home-topic-meta">{topic.parts.length}개 코스 · {steps.done}/{steps.total}단계 완료</span>
-                  {/* 지금 배우는 주제만 진행 막대로 강조한다(숫자는 바로 위 글자가 맡고 막대는 그림으로만) */}
-                  {isCurrent && !locked && steps.total > 0 && <span className="course-home-progress-track" aria-hidden="true"><span style={{ width: `${Math.round(steps.done / steps.total * 100)}%` }} /></span>}
                 </span>
                 {locked
                   ? <span className="course-topic-lock"><LockKeyhole size={16} aria-hidden="true" /><span className="sr-only">잠김</span></span>
-                  : <span className="course-home-topic-status" data-complete={done || undefined}><span className="sr-only">{done ? '완료' : isCurrent ? '이어 배우기' : steps.done > 0 || topic.known > 0 ? '진행 중' : '시작 가능'}</span>{done ? <Check size={18} aria-hidden="true" /> : <ChevronRight size={18} aria-hidden="true" />}</span>}
+                  : <span className="course-home-topic-status" data-complete={done || undefined} style={{ '--p': done ? 100 : steps.total > 0 ? Math.round(steps.done / steps.total * 100) : 0 } as React.CSSProperties}><span className="sr-only">{done ? '완료' : isCurrent ? '이어 배우기' : steps.done > 0 || topic.known > 0 ? '진행 중' : '시작 가능'}</span>{done ? <Check size={18} aria-hidden="true" /> : <ChevronRight size={18} aria-hidden="true" />}</span>}
               </button>
               </React.Fragment>;
             })}
