@@ -301,6 +301,18 @@ export type Database = {
       };
     };
     Functions: {
+      get_learning_course_catalog: {
+        Args: Record<PropertyKey, never>;
+        Returns: { id: string; title: string; category: string; level: string; word_count: number }[];
+      };
+      get_learning_course_word_index: {
+        Args: { p_course_id: string };
+        Returns: Json;
+      };
+      get_learning_word_detail: {
+        Args: { p_word_id: number };
+        Returns: Json;
+      };
       get_tesat_course_word_index: {
         Args: { p_course_id: string };
         Returns: Json;
