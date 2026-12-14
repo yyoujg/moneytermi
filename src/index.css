@@ -1379,7 +1379,7 @@ button.course-home-rail-card { width: 160px; flex-direction: column; align-items
 .course-catalog-screen .course-home-topic-list .course-home-topic[data-current] { background: transparent; }
 .course-catalog-screen .course-home-topic-title { font-size: var(--font-size-headline); font-weight: var(--font-weight-bold); line-height: var(--line-height-title); }
 .course-catalog-screen .course-home-topic[data-locked] .course-home-topic-title { color: var(--color-ink-2); }
-.course-catalog-screen .course-home-topic-meta { margin-top: var(--space-2); color: var(--color-ink-3); font-size: var(--font-size-caption); }
+.course-catalog-screen .course-home-topic-meta { margin-top: var(--space-1); color: var(--color-ink-3); font-size: var(--font-size-label); }
 .course-catalog-current-label { flex-shrink: 0; padding: 2px var(--space-2); border-radius: var(--shape-full); background: var(--color-brand-action); color: var(--color-on-brand); font-size: var(--font-size-caption); font-weight: var(--font-weight-semibold); }
 .course-catalog-screen .course-home-topic[data-current] .course-home-progress-track { height: 4px; margin-top: var(--space-3); background: var(--color-line); }
 .course-catalog-screen :is(.course-home-topic-status, .course-topic-lock) { display: grid; flex-shrink: 0; place-items: center; width: 32px; height: 32px; border-radius: var(--shape-full); background: transparent; color: var(--color-ink-3); }
@@ -1510,3 +1510,6 @@ button.lesson-question-option[data-scenario-result="wrong"] { border-color: var(
 .course-catalog-search { position: relative; display: block; }
 .course-catalog-search > svg { position: absolute; top: 13px; left: var(--space-4); color: var(--color-ink-3); pointer-events: none; }
 .course-catalog-search > .course-word-search { padding-left: calc(var(--space-4) + 18px + var(--space-2)); }
+/* 주제 고르기 글자 위계: 화면 제목 28 > 주제 이름 17 > 난이도 탭 15 > 코스·단계 13 > 배지 12 */
+.course-catalog-hero h1 { font-size: var(--font-size-title-1); letter-spacing: var(--letter-spacing-title); }
+.course-catalog-screen .course-home-filters button.course-home-filter:not([aria-selected='true']) { color: var(--color-ink-3); }
