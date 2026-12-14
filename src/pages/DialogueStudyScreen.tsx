@@ -17,53 +17,80 @@ export default function DialogueStudyScreen() {
   const { user, guestToken } = useAuth();
   const [params, setParams] = useSearchParams();
   const navigate = useNavigate();
-  const [live, setLive] = useState<Course[] | null>(null);
-  const [status, setStatus] = useState<'loading' | 'ready' | 'fallback'>('loading');
+  type CatalogItem = { id: string; title: string; category: string; word_count: number };
+  const [liveCatalog, setLiveCatalog] = useState<CatalogItem[] | null>(null);
+  const [catalogStatus, setCatalogStatus] = useState<'loading' | 'ready' | 'fallback'>('loading');
   const [retry, setRetry] = useState(0);
+  const courseId = params.get('course');
+  const [detailResult, setDetailResult] = useState<{ id: string; course: Course | null; failed: boolean; retry: number } | null>(null);
+  const fallbackCatalog = useMemo(() => courses.filter(c => c.level.toUpperCase() === 'TESAT'), [courses]);
+
   useEffect(() => {
+    if (courseId) return;
     let active = true;
     const controller = new AbortController();
     const load = async () => {
       try {
-        const { data: catalog, error: catalogError } = await supabase.from('courses').select('*').eq('level', 'TESAT').order('sort_order').abortSignal(controller.signal);
-        if (catalogError || !catalog?.length) throw new Error('catalog');
-        const links: { course_id: string; word_id: number; position: number }[] = [];
-        for (let offset = 0; ; offset += 500) {
-          const { data, error } = await supabase.from('course_words').select('course_id,word_id,position').in('course_id', catalog.map(c => c.id)).order('course_id').order('position').order('word_id').range(offset, offset + 499).abortSignal(controller.signal);
-          if (error || !data) throw new Error('links');
-          links.push(...data);
-          if (data.length < 500) break;
-        }
-        const ids = [...new Set(links.map(l => l.word_id))];
-        const rows = [];
-        for (let offset = 0; offset < ids.length; offset += 100) {
-          const { data, error } = await supabase.from('words').select('*').in('id', ids.slice(offset, offset + 100)).abortSignal(controller.signal);
-          if (error || !data) throw new Error('words');
-          rows.push(...data);
-        }
-        if (!ids.length || rows.length !== ids.length) throw new Error('incomplete content');
-        if (active) { setLive(buildCourseContent(rows, links, catalog).courses); setStatus('ready'); }
-      } catch { if (active) setStatus('fallback'); }
+        const { data, error } = await supabase.rpc('get_tesat_course_catalog', {}, { get: true }).abortSignal(controller.signal);
+        if (error || !data) throw new Error('catalog');
+        if (active) { setLiveCatalog(data); setCatalogStatus('ready'); }
+      } catch { if (active) setCatalogStatus('fallback'); }
     };
     void load();
     return () => { active = false; controller.abort(); };
-  }, [retry]);
-  const tesat = live ?? courses.filter(c => c.level.toUpperCase() === 'TESAT');
-  const course = tesat.find(c => c.id === params.get('course'));
-  if (status === 'loading') return <p className="p-5" role="status">최신 학습 내용을 불러오는 중이야.</p>;
+  }, [retry, courseId]);
+
+  useEffect(() => {
+    if (!courseId) return;
+    let active = true;
+    const controller = new AbortController();
+    const load = async () => {
+      try {
+        const { data, error } = await supabase.rpc('get_tesat_course_content', { p_course_id: courseId }, { get: true }).abortSignal(controller.signal);
+        if (error) throw error;
+        if (data === null) {
+          if (active) setDetailResult({ id: courseId, course: null, failed: false, retry });
+          return;
+        }
+        if (typeof data !== 'object' || Array.isArray(data) || !data.course || !Array.isArray(data.words) || !Array.isArray(data.links)) throw new Error('invalid course');
+        type Payload = {
+          course: Parameters<typeof buildCourseContent>[2][number];
+          words: Parameters<typeof buildCourseContent>[0];
+          links: Parameters<typeof buildCourseContent>[1];
+        };
+        const payload = data as unknown as Payload;
+        if (payload.course.id !== courseId || payload.course.level !== 'TESAT') throw new Error('wrong course');
+        const built = buildCourseContent(payload.words, payload.links, [payload.course]).courses[0];
+        if (!built || built.words.length !== payload.links.length) throw new Error('incomplete course');
+        if (active) setDetailResult({ id: courseId, course: built, failed: false, retry });
+      } catch { if (active) setDetailResult({ id: courseId, course: null, failed: true, retry }); }
+    };
+    void load();
+    return () => { active = false; controller.abort(); };
+  }, [courseId, retry]);
+
+  const tesat = catalogStatus === 'ready' && liveCatalog ? liveCatalog : fallbackCatalog.map(c => ({ id: c.id, title: c.title, category: c.category, word_count: c.words.length }));
+  const detail = detailResult?.id === courseId && detailResult.retry === retry ? detailResult : null;
+  const course = courseId && detail ? detail.failed ? fallbackCatalog.find(c => c.id === courseId) : detail.course : null;
+  if (courseId && !detail || !courseId && catalogStatus === 'loading') return <p className="p-5" role="status">최신 학습 내용을 불러오는 중이야.</p>;
+  if (courseId && !course) return <div className="p-5 flex flex-col gap-3">
+    <p role="alert">{detail?.failed ? '코스 내용을 불러오지 못했어.' : '해당 TESAT 코스가 없어.'}</p>
+    <button className={button} onClick={() => setRetry(v => v + 1)}>다시 시도</button>
+    <button className={button} onClick={() => setParams({})}>코스 목록</button>
+  </div>;
   if (!course) return <div className="flex flex-col gap-3 overflow-y-auto p-5">
     <h1 className="text-xl font-bold">TESAT 대화형 학습</h1>
     <p>개념을 이해하고 한 문제씩 풀어 봐. AI 호출 없이 진행해.</p>
-    <p role="status">{status === 'ready' ? '최신 DB 콘텐츠' : live ? '마지막 조회 콘텐츠' : '기기 내 기본 콘텐츠 (연결 실패)'}</p>
-    <button className={button} onClick={() => { setStatus('loading'); setRetry(v => v + 1); }}>최신 콘텐츠 다시 불러오기</button>
-    {tesat.map(c => <button className={button} key={c.id} onClick={() => setParams({ course: c.id })}>{c.title} · {c.words.length}개</button>)}
+    <p role="status">{catalogStatus === 'ready' ? '최신 DB 코스 목록' : '기기 내 기본 코스 목록 (연결 실패)'}</p>
+    <button className={button} onClick={() => { setCatalogStatus('loading'); setRetry(v => v + 1); }}>최신 콘텐츠 다시 불러오기</button>
+    {tesat.map(c => <button className={button} key={c.id} onClick={() => setParams({ course: c.id })}>{c.title} · {c.word_count}개</button>)}
     {!tesat.length && <p>학습 가능한 TESAT 코스가 없어.</p>}
     <button className={button} onClick={() => navigate('/course/topics')}>주제 목록</button>
   </div>;
-  return <Study key={JSON.stringify([user?.id, course.id])} course={course} userId={user?.id ?? null} guestToken={guestToken} storageKey={'dialogue-study-v1:' + (user?.id ?? 'guest') + ':' + course.id} onExit={() => setParams({})} />;
+  return <Study key={JSON.stringify([user?.id, course.id])} course={course} contentFallback={detail?.failed ?? false} userId={user?.id ?? null} guestToken={guestToken} storageKey={'dialogue-study-v1:' + (user?.id ?? 'guest') + ':' + course.id} onExit={() => setParams({})} />;
 }
 
-function Study({ course, storageKey, onExit, userId, guestToken }: { userId: string | null; guestToken: string | null; course: ReturnType<typeof useAppContext>['courses'][number]; storageKey: string; onExit: () => void }) {
+function Study({ course, storageKey, onExit, userId, guestToken, contentFallback }: { contentFallback: boolean; userId: string | null; guestToken: string | null; course: ReturnType<typeof useAppContext>['courses'][number]; storageKey: string; onExit: () => void }) {
   const [progress, setProgress] = useState<Progress | null>(null);
   const [phase, setPhase] = useState<'concept' | 'question' | 'correct' | 'wrong'>('concept');
   const [detail, setDetail] = useState(false);
@@ -145,6 +172,7 @@ function Study({ course, storageKey, onExit, userId, guestToken }: { userId: str
   return <div className="app-soft-screen flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-5 pb-nav">
     <button className={button} onClick={onExit}>다른 TESAT 코스</button>
     <h1 className="text-lg font-bold">{course.title}</h1>
+    {contentFallback && <p role="status">연결 실패 · 기기 내 기본 콘텐츠로 학습 중</p>}
     <p aria-live="polite">{done} / {words.length} 완료 · {syncStatus === 'synced' ? '서버 동기화 완료' : syncStatus === 'pending' ? '기기 저장 · 재접속 시 동기화' : '이 기기에 저장'}</p>
     <progress className="w-full" value={done} max={Math.max(1, words.length)} />
     {error && <p role="alert">{error}</p>}
