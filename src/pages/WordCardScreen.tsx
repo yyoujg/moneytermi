@@ -26,6 +26,7 @@ import { WordVisuals, type Terms } from '../components/WordVisuals';
 import { lessonChecks, termPattern } from '../lib/quiz';
 import { selectLessonQuizWords } from '../lib/lessonQuiz';
 import { buildWordLookup, relatedWordNames, type WordLookup } from '../lib/wordLookup';
+import { useLearningWordDetail } from '../lib/useLearningWordDetail';
 import './WordCardScreen.css';
 
 
@@ -222,7 +223,9 @@ const RelatedWordPreview = ({ initialWord, lookup, onClose }: {
   const titleId = React.useId();
   const descriptionId = React.useId();
   const [stack, setStack] = React.useState([initialWord]);
-  const word = stack[stack.length - 1];
+  const entry = stack[stack.length - 1];
+  const remote = useLearningWordDetail(entry.id, entry);
+  const word = remote.word;
   useEffect(() => {
     const dialog = dialogRef.current;
     const trigger = document.activeElement instanceof HTMLElement ? document.activeElement : null;
@@ -269,14 +272,14 @@ const RelatedWordPreview = ({ initialWord, lookup, onClose }: {
     <div>
       <header className="sticky top-0 z-10 flex flex-col gap-2 bg-[var(--color-card)] px-5 py-4">
         <div className="flex items-center justify-between gap-3">
-          <h2 id={titleId} ref={titleRef} tabIndex={-1} className="type-section-title">{word.word} 미리보기</h2>
+          <h2 id={titleId} ref={titleRef} tabIndex={-1} className="type-section-title">{entry.word} 미리보기</h2>
           <button type="button" onClick={onClose} className="action-secondary rounded-button px-4 py-3 text-sm font-semibold">미리보기 닫기</button>
         </div>
         <p id={descriptionId} className="type-supporting">잠깐 구경하는 용어야. 닫으면 보던 곳으로 돌아가!</p>
         {stack.length > 1 && <button type="button" onClick={() => setStack(previous => previous.slice(0, -1))} className="self-start py-2 text-sm font-semibold">이전 미리보기</button>}
       </header>
-      <div key={stack.length + ':' + word.id} className="pt-4">
-        <RelatedWordPreviewContent word={word} lookup={lookup} onRelatedClick={openRelated} />
+      <div key={stack.length + ':' + entry.id} className="pt-4">
+        {remote.loading ? <p role="status" className="p-5">용어를 불러오는 중</p> : word ? <RelatedWordPreviewContent word={word} lookup={lookup} onRelatedClick={openRelated} /> : <button className="p-5" onClick={remote.retry}>용어 상세 다시 불러오기</button>}
       </div>
     </div>
   </dialog>;
@@ -374,7 +377,9 @@ const WordCardScreen = () => {
     () => ({ names: termNames, meaningOf, exampleOf, onClick: handleRelatedWordClick }),
     [handleRelatedWordClick, meaningOf, exampleOf, termNames],
   );
-  const currentWord = words[wordIndex];
+  const activeEntry = words[wordIndex];
+  const remote = useLearningWordDetail(activeEntry?.id, activeEntry);
+  const currentWord = remote.word;
   const question = React.useMemo(() => currentWord
     ? buildWordLessonCheck(currentWord, knownWords, [...words, ...allWords])
     : null, [currentWord, knownWords, words, allWords]);
@@ -442,7 +447,8 @@ const WordCardScreen = () => {
 
   if (!words.length) return null;
 
-  const word = words[wordIndex];
+  if (!currentWord) return <div className="flex flex-col items-center justify-center gap-4 p-5 h-full"><p role="status">{remote.loading ? '용어를 불러오는 중' : '용어 상세를 불러오지 못했어.'}</p>{!remote.loading && <ActionButton onClick={remote.retry}>다시 시도</ActionButton>}<button onClick={() => navigate(backPath, { replace: true })}>코스로 돌아가기</button></div>;
+  const word = currentWord;
   const { detail, related } = wordExtras(word, wordLookup);
   const textVisuals = word.visuals?.filter(v => v.type === 'text') ?? [];
   const { primary, more } = wordLessonVisuals(word);
