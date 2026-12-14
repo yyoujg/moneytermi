@@ -23,21 +23,23 @@ export function useLearningQuizItem(word: Word | undefined, known: Word[], all: 
     if (!requestKey || !ids) return;
     let active = true;
     const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 8_000);
     void (async () => {
       try {
         const { data, error } = await supabase.from('words').select('id,meaning').in('id', ids.split(',').map(Number)).abortSignal(controller.signal);
         if (error) throw error;
         if (active) setLoaded({ key: requestKey, meanings: Object.fromEntries((data ?? []).map(row => [row.id, row.meaning])) });
       } catch { if (active) setLoaded({ key: requestKey, meanings: {} }); }
+      finally { clearTimeout(timer); }
     })();
-    return () => { active = false; controller.abort(); };
+    return () => { active = false; clearTimeout(timer); controller.abort(); };
   }, [requestKey, ids]);
   const loading = !!requestKey && loaded?.key !== requestKey;
   const item = useMemo(() => {
     if (!word || !type || loading) return null;
     if (custom) return buildCustomQuizItem(custom.quiz);
     if (type !== 'word_to_meaning') return buildQuizItem(type, word, pool.known, pool.all, pool.categoryOf);
-    const meanings = loaded?.key === requestKey ? loaded.meanings : {};
+    const meanings = loaded && loaded.key === requestKey ? loaded.meanings : {};
     const options = candidates.map(w => ({ ...w, meaning: meanings[w.id] ?? w.meaning })).filter(w => w.meaning.trim());
     if (options.length < 2) return buildQuizItem('meaning_to_word', word, pool.known, pool.all, pool.categoryOf);
     const result = buildQuizItem(type, word, [], options, pool.categoryOf);
