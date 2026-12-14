@@ -28,7 +28,7 @@ type CourseRow = {
   category: string;
 };
 
-const toWord = (row: WordRow): Word => ({
+export const toWord = (row: WordRow): Word => ({
   id: row.id,
   word: row.word,
   meaning: row.meaning,
