@@ -1,14 +1,15 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import type { Word } from '../types';
-import { buildCustomQuizItem, lessonChecks } from '../lib/quiz';
+import { buildCustomQuizItem, buildQuizItem, lessonChecks } from '../lib/quiz';
 import { feedbackCorrect, feedbackWrong } from '../lib/feedback';
 import { logClick } from '../lib/analytics';
 import { ActionButton } from '../components/ui/ActionButton';
 import { LessonCheckFeedback } from '../components/learning/LessonCheckFeedback';
 import { LessonCheckSummary, type LessonCheckRoundResult } from '../components/learning/LessonCheckSummary';
 import { keepShortUnitsTogether } from '../lib/formatText';
-import { shuffle } from '../lib/random';
+import { useLearningWordDetail } from '../lib/useLearningWordDetail';
+import { useAppContext } from '../context/AppContext';
 import { scenarioFor } from '../lib/scenario';
 import { ScenarioQuiz } from '../components/learning/ScenarioQuiz';
 
@@ -17,7 +18,8 @@ const LessonCheckScreen = () => {
   const location = useLocation();
   const state = location.state as { words?: Word[]; backPath?: string; courseId?: string; nodeId?: string } | null;
   const backPath = state?.backPath ?? '/course';
-  const [questions, setQuestions] = useState(() => lessonChecks(state?.words ?? []).map(({ word, quiz }) => ({ ...buildCustomQuizItem(quiz), wordId: word.id })));
+  const { allWords } = useAppContext();
+  const [questions, setQuestions] = useState(() => (state?.words ?? []).filter(word => word.hasLessonCheck || lessonChecks([word]).length > 0));
   const [attempt, setAttempt] = useState(1);
   const [roundResults, setRoundResults] = useState<LessonCheckRoundResult[]>([]);
   const startedRef = useRef(false);
@@ -30,9 +32,16 @@ const LessonCheckScreen = () => {
   const [index, setIndex] = useState(0);
   const [selected, setSelected] = useState<number | null>(null);
   const [mistakes, setMistakes] = useState<typeof questions>([]);
-  const question = questions[index];
+  const entry = questions[index];
   // 연속 상황 문제가 있는 레슨은 4지선다 대신 그 문제로 확인한다
   const scenario = scenarioFor(state?.nodeId);
+  const remote = useLearningWordDetail(scenario ? undefined : entry?.id, entry);
+  const question = useMemo(() => {
+    const word = remote.word;
+    if (!word) return null;
+    const custom = lessonChecks([word])[0];
+    return { ...(custom ? buildCustomQuizItem(custom.quiz) : buildQuizItem('meaning_to_word', word, [], allWords)), wordId: word.id };
+  }, [remote.word, allWords, attempt]);
   const [scenarioResult, setScenarioResult] = useState<LessonCheckRoundResult | null>(null);
 
   if (scenario) {
@@ -71,12 +80,14 @@ const LessonCheckScreen = () => {
     );
   }
 
+  if (entry && !question) return <div className="flex h-full flex-col items-center justify-center gap-4 p-5"><p role="status">{remote.loading ? '확인 문제를 불러오는 중' : '문제를 불러오지 못했어.'}</p>{!remote.loading && <ActionButton onClick={remote.retry}>다시 시도</ActionButton>}<button onClick={() => navigate(backPath)}>돌아가기</button></div>;
+
   if (!question) {
     return (
       <LessonCheckSummary
         results={roundResults}
         reviewCount={mistakes.length}
-        onRetry={() => { setQuestions(mistakes.map(item => ({ ...item, options: shuffle(item.options) }))); setMistakes([]); setIndex(0); setSelected(null); setAttempt(value => value + 1); }}
+        onRetry={() => { setQuestions(mistakes); setMistakes([]); setIndex(0); setSelected(null); setAttempt(value => value + 1); }}
         onBack={() => navigate(backPath, { replace: true, state: { openFocus: true } })}
       />
     );
@@ -126,7 +137,7 @@ const LessonCheckScreen = () => {
                 setSelected(optionIndex);
                 logClick('lesson_check_answer', { course_id: state?.courseId, node_id: state?.nodeId, word_id: question.wordId, correct: option.isCorrect, attempt });
                 if (option.isCorrect) feedbackCorrect();
-                else { feedbackWrong(); setMistakes(prev => [...prev, question]); }
+                else { feedbackWrong(); setMistakes(prev => [...prev, entry]); }
               }}
               className="lesson-question-option"
             >
