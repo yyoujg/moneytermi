@@ -24,6 +24,7 @@ import { ArrowRight } from './components/ui/OtterIcons';
 import { Storage } from './lib/storage';
 import { LazyMotion, MotionConfig, domMax, m, useReducedMotion } from 'motion/react';
 
+const DialogueStudyScreen = React.lazy(() => import('./pages/DialogueStudyScreen'));
 const HomeScreen = React.lazy(() => import('./pages/HomeScreen'));
 const CourseScreen = React.lazy(() => import('./pages/CourseScreen'));
 const ReviewScreen = React.lazy(() => import('./pages/ReviewScreen'));
@@ -238,7 +239,7 @@ const Layout = () => {
   const { pathname } = location;
   const { ready, missionRewards, dismissMissionReward } = useAppContext();
   // 문제를 풀거나 읽는 중엔 미션 축하로 흐름을 끊지 않는다. 학습 화면을 나가면 대기열을 보여준다
-  const learning = ['/quiz', '/word-card', '/review', '/lesson-check', '/lesson-intro'].some(p => pathname.startsWith(p));
+  const learning = ['/quiz', '/word-card', '/review', '/lesson-check', '/lesson-intro', '/dialogue-study'].some(p => pathname.startsWith(p));
   // 학습 화면은 오른쪽에서 들어오고, 학습을 끝내고 탭으로 돌아올 땐 왼쪽에서 들어온다. 탭끼리는 페이드만
   const [nav, setNav] = React.useState({ pathname, learning, slide: 0 });
   if (nav.pathname !== pathname) setNav({ pathname, learning, slide: learning ? 1 : nav.learning ? -1 : 0 });
@@ -277,6 +278,7 @@ const Layout = () => {
         <Route path="/word-card" element={<WordCardScreen key={location.key} />} />
         <Route path="/league/rules" element={<LeagueRulesScreen />} />
         <Route path="/quiz" element={<QuizScreen />} />
+        <Route path="/dialogue-study" element={<DialogueStudyScreen />} />
         <Route path="/lesson-check" element={<LessonCheckScreen />} />
         <Route path="/lesson-intro" element={<LessonIntroScreen />} />
       </Routes>
