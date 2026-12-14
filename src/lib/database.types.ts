@@ -301,6 +301,14 @@ export type Database = {
       };
     };
     Functions: {
+      get_tesat_course_catalog: {
+        Args: Record<PropertyKey, never>;
+        Returns: { id: string; title: string; category: string; word_count: number }[];
+      };
+      get_tesat_course_content: {
+        Args: { p_course_id: string };
+        Returns: Json;
+      };
       link_guest_to_auth: {
         Args: {
           p_guest_token: string;
