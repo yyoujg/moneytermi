@@ -23,16 +23,15 @@ export function useLearningQuizItem(word: Word | undefined, known: Word[], all: 
     if (!requestKey || !ids) return;
     let active = true;
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 8_000);
     void (async () => {
       try {
         const { data, error } = await supabase.from('words').select('id,meaning').in('id', ids.split(',').map(Number)).abortSignal(controller.signal);
         if (error) throw error;
         if (active) setLoaded({ key: requestKey, meanings: Object.fromEntries((data ?? []).map(row => [row.id, row.meaning])) });
       } catch { if (active) setLoaded({ key: requestKey, meanings: {} }); }
-      finally { clearTimeout(timer); }
+     
     })();
-    return () => { active = false; clearTimeout(timer); controller.abort(); };
+    return () => { active = false; controller.abort(); };
   }, [requestKey, ids]);
   const loading = !!requestKey && loaded?.key !== requestKey;
   const item = useMemo(() => {
