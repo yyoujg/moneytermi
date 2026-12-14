@@ -1,5 +1,3 @@
-import scenarios from '../content/scenarios.json';
-
 // 레슨(코스 노드) 하나를 상황 하나로 잇는 연속 문제. 원본은 supabase/content/maekyung-management-20261127/scenarios_unit*.json
 export type ScenarioBlank = { answer: string; accept: string[] };
 export type ScenarioStep = {
@@ -16,8 +14,8 @@ export type ScenarioStep = {
 };
 export type Scenario = { setting: string; steps: ScenarioStep[] };
 
-export const scenarioFor = (nodeId?: string): Scenario | undefined =>
-  nodeId ? (scenarios as Record<string, Scenario>)[nodeId] : undefined;
+export const scenarioFor = (nodeId: string | undefined, scenarios: Record<string, Scenario>): Scenario | undefined =>
+  nodeId ? scenarios[nodeId] : undefined;
 
 const normalize = (text: string) => text.replace(/[\s,]/g, '').toLowerCase();
 

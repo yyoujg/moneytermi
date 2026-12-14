@@ -1,6 +1,5 @@
 import React, { useMemo, useRef, useLayoutEffect, useEffect, useState } from 'react';
 import { LockKeyhole } from '../components/ui/OtterIcons';
-import { COURSE_NAMES } from '../lib/topicImages';
 import { ChevronRight } from '../components/ui/ControlIcons';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAppContext } from '../context/AppContext';
@@ -29,7 +28,7 @@ const LEVEL_TABS = ['전체', '기초', '중급', '고급', '심화', 'TESAT'];
 // 노드를 누르면 브랜드색 원이 화면 가득 퍼지고 로고를 보여준 뒤 다음 화면으로 넘어간다.
 // 오버레이를 body에 붙여 화면 전환 뒤에도 남게 한다. 동작 줄이기·WAAPI 미지원이면 바로 넘어간다.
 // 코스 표시 이름: 용어로 지은 이름(COURSE_NAMES), 없으면 원래 제목
-const courseName = (course: { id: string; title: string }) => COURSE_NAMES[course.id] ?? course.title;
+const courseName = (course: { id: string; title: string; displayTitle?: string }) => course.displayTitle ?? course.title;
 
 const expandFromNode = (nodeId: string, courseTitle: string) => new Promise<void>(resolve => {
   const el = document.querySelector<HTMLElement>(`[data-node-id="${nodeId}"]`);

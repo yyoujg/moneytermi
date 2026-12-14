@@ -72,16 +72,14 @@ const LoadingScreen = SplashScreen;
 
 const WELCOME_KEY = 'welcome_seen_v1';
 // 소개 문구 대신 첫 화면에서 바로 한 문제를 풀어 본다. 기록·XP와 무관한 체험용 문제다
-const WELCOME_QUIZ = {
-  question: '월급명세서에서 세금과 4대 보험료를 빼고 실제로 통장에 들어오는 돈을 뭐라고 할까?',
-  options: ['연봉', '실수령액', '통상임금'],
-  answer: '실수령액',
-  explain: '연봉은 세금을 빼기 전 1년 치 금액이야. 실제로 받는 돈은 실수령액이라고 해.',
-};
+
 
 const WelcomeScreen = () => {
   const navigate = useNavigate();
   const [picked, setPicked] = React.useState<string | null>(null);
+  const { learningContent } = useAppContext();
+  const WELCOME_QUIZ = learningContent.welcomeQuiz;
+  if (!WELCOME_QUIZ) return <Navigate to="/course" replace />;
   const start = async () => {
     await Storage.setItem(WELCOME_KEY, '1').catch(() => {});
     logClick('welcome_start', { answered: picked ? 1 : 0, correct: picked === WELCOME_QUIZ.answer ? 1 : 0 });
@@ -236,7 +234,7 @@ const NicknameGate = () => {
 const Layout = () => {
   const location = useLocation();
   const { pathname } = location;
-  const { ready, missionRewards, dismissMissionReward } = useAppContext();
+  const { ready, contentStatus, retryContent, missionRewards, dismissMissionReward } = useAppContext();
   // 문제를 풀거나 읽는 중엔 미션 축하로 흐름을 끊지 않는다. 학습 화면을 나가면 대기열을 보여준다
   const learning = ['/quiz', '/word-card', '/review', '/lesson-check', '/lesson-intro'].some(p => pathname.startsWith(p));
   // 학습 화면은 오른쪽에서 들어오고, 학습을 끝내고 탭으로 돌아올 땐 왼쪽에서 들어온다. 탭끼리는 페이드만
@@ -245,7 +243,14 @@ const Layout = () => {
   const { slide } = nav;
   const reduceMotion = useReducedMotion();
 
-  if (!ready) return <LoadingScreen />;
+  const needsContent = pathname === '/' || pathname === '/welcome' || pathname.startsWith('/course') || learning;
+  if (!ready || (needsContent && contentStatus === 'loading')) return <LoadingScreen />;
+  if (needsContent && contentStatus === 'error' && !pathname.startsWith('/course')) return (
+    <div className="flex flex-col items-center justify-center h-full gap-4 px-6 text-center">
+      <p className="text-lg font-bold">학습 콘텐츠를 불러오지 못했어.</p>
+      <button type="button" onClick={retryContent} className="rounded-button bg-brand-500 px-5 py-3 font-bold">다시 시도</button>
+    </div>
+  );
 
   return (
     <div className="flex-1 w-full h-full flex flex-col relative">

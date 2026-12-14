@@ -30,14 +30,14 @@ describe('scenario grading', () => {
 
   it('번들된 모든 연속 문제가 화면이 기대하는 형식을 지킨다', () => {
     for (const [nodeId, scenario] of Object.entries(scenarios as Record<string, Scenario>)) {
-      expect(scenarioFor(nodeId)).toBe(scenario);
+      expect(scenarioFor(nodeId, scenarios as Record<string, Scenario>)).toBe(scenario);
       for (const step of scenario.steps) {
         if (step.type === 'choice') expect(step.options?.[step.answer ?? -1]).toBeTruthy();
         if (step.type === 'numeric') expect(typeof step.answer).toBe('number');
         if (step.type === 'blank') expect(sentenceParts(step.sentence ?? '').length).toBe((step.blanks?.length ?? 0) * 2 + 1);
       }
     }
-    expect(scenarioFor('없는-노드')).toBeUndefined();
+    expect(scenarioFor('없는-노드', scenarios as Record<string, Scenario>)).toBeUndefined();
   });
 });
 

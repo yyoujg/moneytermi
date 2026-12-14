@@ -9,10 +9,11 @@ import { logClick } from '../lib/analytics';
 import LessonCheckScreen from './LessonCheckScreen';
 import expandedChecks from '../../supabase/content/lesson-checks-20261016.json';
 import type { CustomQuiz } from '../lib/quiz';
+import scenarioFixtures from '../content/scenarios.json';
 
 vi.mock('../lib/feedback', () => ({ feedbackCorrect: vi.fn(), feedbackWrong: vi.fn() }));
 vi.mock('../lib/analytics', () => ({ logClick: vi.fn() }));
-vi.mock('../context/AppContext', () => ({ useAppContext: () => ({ energy: 10, energyMax: 10, openShop: vi.fn() }) }));
+vi.mock('../context/AppContext', () => ({ useAppContext: () => ({ energy: 10, energyMax: 10, openShop: vi.fn(), learningContent: { scenarios: scenarioFixtures } }) }));
 Object.defineProperty(globalThis, 'IS_REACT_ACT_ENVIRONMENT', { value: true, configurable: true });
 
 const word = (id: number, visuals?: Word['visuals']): Word => ({

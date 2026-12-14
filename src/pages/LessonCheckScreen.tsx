@@ -10,6 +10,7 @@ import { LessonCheckSummary, type LessonCheckRoundResult } from '../components/l
 import { keepShortUnitsTogether } from '../lib/formatText';
 import { shuffle } from '../lib/random';
 import { scenarioFor } from '../lib/scenario';
+import { useAppContext } from '../context/AppContext';
 import { ScenarioQuiz } from '../components/learning/ScenarioQuiz';
 
 const LessonCheckScreen = () => {
@@ -32,7 +33,8 @@ const LessonCheckScreen = () => {
   const [mistakes, setMistakes] = useState<typeof questions>([]);
   const question = questions[index];
   // 연속 상황 문제가 있는 레슨은 4지선다 대신 그 문제로 확인한다
-  const scenario = scenarioFor(state?.nodeId);
+  const { learningContent } = useAppContext();
+  const scenario = scenarioFor(state?.nodeId, learningContent.scenarios);
   const [scenarioResult, setScenarioResult] = useState<LessonCheckRoundResult | null>(null);
 
   if (scenario) {

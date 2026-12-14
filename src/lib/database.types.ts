@@ -265,6 +265,12 @@ export type Database = {
         };
         Relationships: [];
       };
+      learning_content: {
+        Row: { kind: string; content_key: string; payload: Json };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
       league_tiers: {
         Row: {
           id: number;

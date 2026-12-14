@@ -14,7 +14,7 @@ import { feedbackClaim } from '../lib/feedback';
 import { addEnergyState, fillEnergyState, nextEnergyAt as calcNextEnergyAt, normalizeEnergy, spendEnergyState, spendEnergyOnce, type EnergyState } from '../lib/energy';
 import { runEnergyRefill, type EnergyRefillResult } from '../lib/energyRefill';
 import { nextReviewDateFromRows, selectDueReviewWords, selectRecallWords, type ReviewProgressRow } from '../lib/review';
-import { buildCourseContent } from '../lib/courseContent';
+import { emptyLearningContent, loadRuntimeContent, type LearningContent } from '../lib/runtimeContent';
 import { monthStart, periodMissions, weekStart } from '../lib/periodMissions';
 import { createQuizRequestId, parseQuizAnswerResult, withStudyRequestTimeout, type QuizAnswerResult } from '../lib/quizSubmission';
 
@@ -26,6 +26,7 @@ type AppContextValue = {
   hydrated: boolean;
   contentStatus: 'loading' | 'ready' | 'error';
   retryContent: () => void;
+  learningContent: LearningContent;
   points: number;
   setPoints: React.Dispatch<React.SetStateAction<number>>;
   xp: number;
@@ -111,6 +112,7 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
   const [hydrated, setHydrated]           = useState(false);
   const [contentStatus, setContentStatus] = useState<'loading' | 'ready' | 'error'>('loading');
   const [contentRetryKey, setContentRetryKey] = useState(0);
+  const [learningContent, setLearningContent] = useState(emptyLearningContent);
   const pendingKnownIds   = useRef<Set<number> | null>(null);
   const pendingUnknownIds = useRef<Set<number> | null>(null);
 
@@ -207,20 +209,22 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
 
   // ── 콘텐츠 로드 (courses + words) ─────────────────────────────
   useEffect(() => {
+    let cancelled = false;
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 20_000);
     const loadContent = async () => {
       try {
-      // 콘텐츠는 빌드 때 scripts/sync-content.mjs가 받아 둔 JSON을 쓴다(Supabase egress 절감).
-      // 1.6MB라 첫 번들에서 빼서 따로 받는다(첫 화면 JS 파싱 시간 절감). 미션 정의 요청은 기다리지 않고 같이 보낸다
-      const contentLoaded = import('../content/content.json').then(({ default: content }) => {
-        const built = buildCourseContent(content.words, content.courseWords, content.courses);
+      const contentLoaded = loadRuntimeContent(controller.signal).then(built => {
+        if (cancelled) return;
         setCourses(built.courses);
         setAllWords(built.allWords);
+        setLearningContent(built.learningContent);
         setContentStatus('ready');
       }).catch(e => {
-        // 여기서 바로 잡지 않으면 미션 정의를 기다리는 동안 unhandledrejection으로 잡혀 index.html 오류 화면이 뜬다
+        if (cancelled) return;
         console.error('[AppContext] 콘텐츠 로드 실패:', e);
         setContentStatus('error');
-      });
+      }).finally(() => clearTimeout(timeout));
 
       // 미션 정의는 공개 데이터라 프로필이 없어도 받을 수 있다.
       const { data: defs } = await supabase
@@ -228,7 +232,7 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
         .select('mission_id, title, target, reward, sort_order')
         .eq('active', true)
         .order('sort_order');
-      if (defs && defs.length > 0) {
+      if (!cancelled && defs && defs.length > 0) {
         const base: Missions = Object.fromEntries(defs.map(d => [
           d.mission_id,
           { id: d.mission_id, title: d.title, target: d.target, reward: d.reward, current: 0, isRewarded: false, sortOrder: d.sort_order },
@@ -246,11 +250,11 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
       }
       await contentLoaded;
       } catch (e) {
-        console.error('[AppContext] 콘텐츠 로드 실패:', e);
-        setContentStatus('error');
+        if (!cancelled) console.error('[AppContext] 미션 정의 로드 실패:', e);
       }
     };
-    loadContent();
+    void loadContent();
+    return () => { cancelled = true; clearTimeout(timeout); controller.abort(); };
   }, [contentRetryKey]);
 
   // ── 미션 진행도 다시 읽기 ─────────────────────────────────────
@@ -843,7 +847,7 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
     <AppContext.Provider value={{
       ready,
       hydrated,
-      contentStatus, retryContent: () => { setContentStatus('loading'); setContentRetryKey(key => key + 1); },
+      learningContent, contentStatus, retryContent: () => { setContentStatus('loading'); setContentRetryKey(key => key + 1); },
       points, setPoints,
       knownWords, knownIds, viewedIds, setKnownWords,
       unknownWords, setUnknownWords,

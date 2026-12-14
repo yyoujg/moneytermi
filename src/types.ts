@@ -46,6 +46,7 @@ export type Course = {
   title: string;
   description: string;
   category: string;
+  displayTitle?: string;
   words: Word[];
 };
 
