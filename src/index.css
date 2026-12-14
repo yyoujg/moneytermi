@@ -1507,3 +1507,6 @@ button.lesson-question-option[data-scenario-result="wrong"] { border-color: var(
 .course-catalog-screen .course-topic-lock { width: 36px; height: 36px; }
 .course-catalog-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }
 .course-catalog-screen .course-catalog-title-row .course-home-topic-title { flex: 0 1 auto; }
+.course-catalog-search { position: relative; display: block; }
+.course-catalog-search > svg { position: absolute; top: 13px; left: var(--space-4); color: var(--color-ink-3); pointer-events: none; }
+.course-catalog-search > .course-word-search { padding-left: calc(var(--space-4) + 18px + var(--space-2)); }

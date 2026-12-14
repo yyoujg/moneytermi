@@ -10,7 +10,7 @@ import {
   CaretDoubleUp as CaretDoubleUpSvg, ArrowCounterClockwise as RotateSvg, ArrowSquareOut as ExternalSvg,
   LinkSimple as LinkSvg, ShareNetwork as ShareSvg, Check as CheckSvg, X as CrossSvg, TrendUp as TrendSvg,
   Sparkle as SparkleSvg, SealCheck as SealCheckSvg, Info as InfoSvg, WarningCircle as AlertSvg,
-  Question as HelpSvg, Coins as CoinsSvg, Lightning as LightningSvg,
+  Question as HelpSvg, Coins as CoinsSvg, Lightning as LightningSvg, MagnifyingGlass as SearchSvg,
   type Icon as PhosphorIcon, type IconProps, type IconWeight,
 } from '@phosphor-icons/react';
 
@@ -68,6 +68,7 @@ export const ExternalLink = createControl(ExternalSvg, 'ExternalLink');
 export const Link2 = createControl(LinkSvg, 'Link2');
 export const Share2 = createControl(ShareSvg, 'Share2');
 export const Check = createControl(CheckSvg, 'Check');
+export const Search = createControl(SearchSvg, 'Search');
 export const X = createControl(CrossSvg, 'X');
 export const TrendingUp = createControl(TrendSvg, 'TrendingUp');
 export const Sparkles = createControl(SparkleSvg, 'Sparkles');

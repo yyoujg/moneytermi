@@ -1,5 +1,5 @@
 import React, { useMemo, useRef, useLayoutEffect, useEffect, useState } from 'react';
-import { Check, LockKeyhole } from '../components/ui/OtterIcons';
+import { Search, Check, LockKeyhole } from '../components/ui/OtterIcons';
 import { COURSE_NAMES } from '../lib/topicImages';
 import { ChevronRight } from '../components/ui/ControlIcons';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
@@ -400,7 +400,10 @@ const CourseScreen = () => {
       </header>}
       {isCatalog && <>
         <div className="course-catalog-controls">
-          <input type="search" value={wordQuery} onChange={event => setWordQuery(event.target.value)} placeholder="용어 검색" aria-label="용어 검색" enterKeyHint="search" className="course-word-search" />
+          <label className="course-catalog-search">
+            <Search size={18} aria-hidden="true" />
+            <input type="search" value={wordQuery} onChange={event => setWordQuery(event.target.value)} placeholder="용어 검색" aria-label="용어 검색" enterKeyHint="search" className="course-word-search" />
+          </label>
           {!normalizedQuery && <div role="tablist" aria-label="학습 난이도" className="course-home-filters">
             {LEVEL_TABS.map((level, index) => <button
               key={level}
