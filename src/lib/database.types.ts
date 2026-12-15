@@ -58,6 +58,12 @@ export type Database = {
         };
         Relationships: [];
       };
+      dialogue_study_progress: {
+        Row: { user_id: string; course_id: string; word_id: number; completed_at: string };
+        Insert: { user_id: string; course_id: string; word_id: number; completed_at?: string };
+        Update: never;
+        Relationships: [];
+      };
       word_progress: {
         Row: {
           id: string;
@@ -295,6 +301,35 @@ export type Database = {
       };
     };
     Functions: {
+      get_learning_navigation_index: { Args: Record<PropertyKey, never>; Returns: Json };
+      get_learning_course_catalog: {
+        Args: Record<PropertyKey, never>;
+        Returns: { id: string; title: string; category: string; level: string; word_count: number }[];
+      };
+      get_learning_course_word_index: {
+        Args: { p_course_id: string };
+        Returns: Json;
+      };
+      get_learning_word_detail: {
+        Args: { p_word_id: number };
+        Returns: Json;
+      };
+      get_tesat_course_word_index: {
+        Args: { p_course_id: string };
+        Returns: Json;
+      };
+      get_tesat_word_detail: {
+        Args: { p_course_id: string; p_word_id: number };
+        Returns: Json;
+      };
+      get_tesat_course_catalog: {
+        Args: Record<PropertyKey, never>;
+        Returns: { id: string; title: string; category: string; word_count: number }[];
+      };
+      get_tesat_course_content: {
+        Args: { p_course_id: string };
+        Returns: Json;
+      };
       link_guest_to_auth: {
         Args: {
           p_guest_token: string;

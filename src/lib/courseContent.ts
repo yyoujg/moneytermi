@@ -28,7 +28,7 @@ type CourseRow = {
   category: string;
 };
 
-const toWord = (row: WordRow): Word => ({
+export const toWord = (row: WordRow): Word => ({
   id: row.id,
   word: row.word,
   meaning: row.meaning,
@@ -71,3 +71,34 @@ export const buildCourseContent = (
 
   return { courses, allWords };
 };
+
+export type NavigationIndex = {
+  courses: CourseRow[];
+  courseWords: [string, number, number][];
+  words: [number, string, number, boolean][];
+};
+export const buildNavigationContent = (index: NavigationIndex): { courses: Course[]; allWords: Word[] } => {
+  const allWords: Word[] = index.words.map(([id, word, difficulty, hasLessonCheck]) => ({
+    id, word, difficulty: difficulty as Word['difficulty'], hasLessonCheck, isSummary: true,
+    meaning: '', detailedMeaning: '', newsExample: '', hint: '',
+  }));
+  const byId = new Map(allWords.map(w => [w.id, w]));
+  const links = new Map<string, { id: number; position: number }[]>();
+  for (const [courseId, id, position] of index.courseWords) {
+    const list = links.get(courseId) ?? [];
+    list.push({ id, position });
+    links.set(courseId, list);
+  }
+  return { allWords, courses: index.courses.map(c => ({ ...c, words: (links.get(c.id) ?? []).sort((a,b) => a.position-b.position || a.id-b.id).flatMap(link => {
+    const word = byId.get(link.id); return word ? [word] : [];
+  }) })) };
+};
+export function parseNavigationIndex(value: unknown): NavigationIndex {
+  if (!value || typeof value !== 'object') throw new Error('Invalid learning index');
+  const index = value as NavigationIndex;
+  if (!Array.isArray(index.courses) || !Array.isArray(index.courseWords) || !Array.isArray(index.words) || !index.courses.length || !index.words.length ||
+      !index.words.every(w => Array.isArray(w) && Number.isInteger(w[0]) && typeof w[1] === 'string' && typeof w[3] === 'boolean') ||
+      !index.courseWords.every(w => Array.isArray(w) && typeof w[0] === 'string' && Number.isInteger(w[1]) && Number.isInteger(w[2])) ||
+      !index.courses.every(c => c && typeof c.id === 'string' && typeof c.title === 'string' && typeof c.level === 'string')) throw new Error('Invalid learning index');
+  return index;
+}

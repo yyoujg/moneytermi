@@ -23,6 +23,8 @@ export type Word = {
   learningExample?: string;
   hint: string;
   difficulty: 1 | 2 | 3;
+  isSummary?: true;
+  hasLessonCheck?: boolean;
   relatedWords?: string[];
   visuals?: WordVisual[];
   sources?: string[];

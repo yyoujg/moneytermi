@@ -2,6 +2,8 @@ import { useState, useMemo, useEffect, useRef } from 'react';
 import { Check, X } from '../components/ui/OtterIcons';
 import { useNavigate, useLocation } from 'react-router-dom';
 import type { Word } from '../types';
+import { useLearningQuizItem } from '../lib/useLearningQuizItem';
+import { useLearningWordDetail } from '../lib/useLearningWordDetail';
 import { useAppContext } from '../context/AppContext';
 import { useAuth } from '../hooks/useAuth';
 import { useSettings } from '../hooks/useSettings';
@@ -11,7 +13,7 @@ import { logClick } from '../lib/analytics';
 import { AchievementShareButton } from '../components/AchievementShareButton';
 import { ActionButton } from '../components/ui/ActionButton';
 import { XpIcon } from '../components/StatIcons';
-import { buildQuizItem, pickQuizType, type QuizOption } from '../lib/quiz';
+import type { QuizOption } from '../lib/quiz';
 import { shouldScheduleRetry } from '../lib/review';
 import { takeShuffled } from '../lib/random';
 import { LearningCompletionScreen } from '../components/learning/LearningCompletionScreen';
@@ -108,12 +110,10 @@ const QuizScreen = () => {
     logClick('quiz_start', { mode, total: baseQueue.length, node_id: navState?.nodeId ?? navState?.lessonId, course_id: navState?.courseId });
   }, [baseQueue.length, mode, navState?.nodeId, navState?.lessonId, navState?.courseId]);
 
-  const currentWord = quizQueue[currentQuizIndex];
-  const quizItem = useMemo(() => {
-    if (!currentWord) return null;
-    return buildQuizItem(pickQuizType(currentWord), currentWord, knownWords, allWords, categoryOf);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentWord?.id, allWords, knownWords, categoryOf]);
+  const entry = quizQueue[currentQuizIndex];
+  const remote = useLearningWordDetail(entry?.id, entry);
+  const currentWord = remote.word;
+  const { item: quizItem, loading: questionLoading } = useLearningQuizItem(currentWord, knownWords, allWords, categoryOf);
 
   // 퀴즈 완료 시 앱 리뷰 요청 (플랫폼이 노출 제어)
   const finished = quizQueue.length > 0 && currentQuizIndex >= quizQueue.length;
@@ -182,6 +182,8 @@ const QuizScreen = () => {
       </LearningCompletionScreen>
     );
   }
+
+  if (!currentWord || questionLoading || !quizItem) return <div className="flex h-full flex-col items-center justify-center gap-4 p-5"><p role="status">{remote.loading || questionLoading ? '문제를 불러오는 중' : '문제를 불러오지 못했어.'}</p>{!remote.loading && !questionLoading && <button onClick={remote.retry}>다시 시도</button>}<button onClick={() => navigate(backPath)}>돌아가기</button></div>;
 
   // 서버에서 정답으로 확인한 횟수를 기준으로 표시하며 재출제로 분모가 늘어나지 않는다.
   const progressPercent = Math.min(100, (correctCount / baseQueue.length) * 100);

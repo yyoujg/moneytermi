@@ -3,6 +3,7 @@ import { ChevronRight } from '../components/ui/ControlIcons';
 import { useNavigate } from 'react-router-dom';
 import { Spacing } from '@toss/tds-mobile';
 import type { Word } from '../types';
+import { useLearningWordDetail } from '../lib/useLearningWordDetail';
 import { useAppContext } from '../context/AppContext';
 import { requestAppReview } from '../lib/review';
 import { createQuizRequestId, type QuizAnswerResult } from '../lib/quizSubmission';
@@ -71,7 +72,9 @@ const QuizPage = () => {
     };
   }, []);
 
-  const word = queue[index];
+  const entry = queue[index];
+  const remote = useLearningWordDetail(entry?.id, entry);
+  const word = remote.word;
   const isEmpty = !started && dueQueue.length === 0;
   const isFinished = started && index >= queue.length;
 
@@ -185,7 +188,7 @@ const QuizPage = () => {
   }
 
   // dueQueue 로드~큐 스냅샷 사이 한 프레임 가드 (흰 깜빡임 방지)
-  if (!word) return <div className="app-soft-screen flex h-full items-center justify-center" />;
+  if (!word) return <div className="app-soft-screen flex h-full flex-col items-center justify-center gap-4 p-5"><p role="status">{remote.loading ? '복습 문제를 불러오는 중' : '복습 문제를 불러오지 못했어.'}</p>{!remote.loading && <button onClick={remote.retry}>다시 시도</button>}<button onClick={() => navigate('/course')}>돌아가기</button></div>;
 
   const progress = (index / queue.length) * 100;
 
