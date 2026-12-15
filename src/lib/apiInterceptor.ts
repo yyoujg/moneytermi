@@ -33,7 +33,9 @@ type Options = { fetchImpl?: typeof fetch; timeout?: (input: RequestInfo | URL, 
 // Do not consume response bodies, alter auth headers or automatically retry mutations.
 // Supabase needs the original HTTP response for its own error parsing.
 export function createApiInterceptor(options: Options = {}): typeof fetch {
-  const fetchImpl = options.fetchImpl ?? globalThis.fetch.bind(globalThis);
+  // 전역 fetch는 호출 시점에 읽는다. 모듈 로드 때 붙잡아 두면 테스트의 전역 대체나
+  // 나중에 교체된 구현이 반영되지 않는다.
+  const resolveFetch = () => options.fetchImpl ?? globalThis.fetch.bind(globalThis);
   return async (input, init) => {
     const upstream = init?.signal ?? (input instanceof Request ? input.signal : undefined);
     const controller = new AbortController();
@@ -54,7 +56,7 @@ export function createApiInterceptor(options: Options = {}): typeof fetch {
       });
       const response = await Promise.race([
         interruption,
-        Promise.resolve().then(() => fetchImpl(input, { ...init, signal: controller.signal })),
+        Promise.resolve().then(() => resolveFetch()(input, { ...init, signal: controller.signal })),
       ]);
       const kind = classifyHttpStatus(response.status);
       if (kind) {

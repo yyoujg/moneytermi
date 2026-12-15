@@ -40,8 +40,11 @@ export function useLearningWordDetail(id: number | undefined, fallback?: Word) {
     return () => { active = false; controller.abort(); };
   }, [id, attempt]);
   const current = result && result.id === id && result.attempt === attempt ? result : null;
+  // 이미 본문을 가진 단어(진도 행 등)를 손에 쥐고 있으면 응답을 기다리지 않고 그대로 보여 준다.
+  // 서버 응답이 오면 그 값이 우선하고, 응답이 실패했을 때도 같은 값으로 버틴다.
+  const usableFallback = fallback && fallback.id === id && !fallback.isSummary && !!fallback.meaning.trim() ? fallback : undefined;
   return {
-    word: current?.word ?? (current?.failed && fallback && fallback.id === id && !fallback.isSummary && !!fallback.meaning.trim() ? fallback : undefined),
+    word: current ? (current.word ?? (current.failed ? usableFallback : undefined)) : usableFallback,
     loading: id !== undefined && !current,
     failed: current?.failed ?? false,
     missing: !!current && !current.failed && !current.word,

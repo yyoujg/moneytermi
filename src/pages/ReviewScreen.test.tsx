@@ -31,6 +31,12 @@ vi.mock('../lib/feedback', () => ({
   feedbackQuizComplete: vi.fn(),
 }));
 vi.mock('../lib/analytics', () => ({ logClick: vi.fn() }));
+// 화면이 여는 단어 본문 조회는 서버를 부르지 않는다. 넘겨받은 단어로 그리는지만 본다.
+vi.mock('../lib/supabase', () => {
+  const pending = () => ({ abortSignal: () => new Promise(() => {}) });
+  const db = { rpc: pending, from: pending };
+  return { supabase: db, getGuestClient: () => db };
+});
 vi.mock('../lib/review', async importOriginal => {
   const actual = await importOriginal<typeof import('../lib/review')>();
   return { ...actual, requestAppReview: vi.fn() };

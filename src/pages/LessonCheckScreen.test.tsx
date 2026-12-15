@@ -10,9 +10,18 @@ import LessonCheckScreen from './LessonCheckScreen';
 import expandedChecks from '../../supabase/content/lesson-checks-20261016.json';
 import type { CustomQuiz } from '../lib/quiz';
 
+const stable = vi.hoisted(() => ({ allWords: [] as Word[] }));
+
 vi.mock('../lib/feedback', () => ({ feedbackCorrect: vi.fn(), feedbackWrong: vi.fn() }));
 vi.mock('../lib/analytics', () => ({ logClick: vi.fn() }));
-vi.mock('../context/AppContext', () => ({ useAppContext: () => ({ energy: 10, energyMax: 10, openShop: vi.fn() }) }));
+// 렌더마다 새 배열을 주면 문제를 다시 만들어 보기 순서가 바뀌므로 참조를 고정한다.
+vi.mock('../context/AppContext', () => ({ useAppContext: () => ({ energy: 10, energyMax: 10, openShop: vi.fn(), allWords: stable.allWords }) }));
+// 화면이 여는 단어 본문 조회는 서버를 부르지 않는다. 넘겨받은 단어로 그리는지만 본다.
+vi.mock('../lib/supabase', () => {
+  const pending = () => ({ abortSignal: () => new Promise(() => {}) });
+  const db = { rpc: pending, from: pending };
+  return { supabase: db, getGuestClient: () => db };
+});
 Object.defineProperty(globalThis, 'IS_REACT_ACT_ENVIRONMENT', { value: true, configurable: true });
 
 const word = (id: number, visuals?: Word['visuals']): Word => ({

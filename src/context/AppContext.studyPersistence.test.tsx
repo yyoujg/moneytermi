@@ -406,7 +406,8 @@ describe('AppProvider 퀴즈 저장 확정', () => {
     mocks.profile = null;
     await mount();
     await act(async () => { expect(await current.submitQuizAnswer(1, '용어1', 'mc', false, false, requestId)).toBeNull(); });
-    expect(mocks.rpc).not.toHaveBeenCalled();
+    // 콘텐츠 인덱스 조회만 있고 퀴즈 저장 요청은 나가지 않는다
+    expect(mocks.rpc.mock.calls.filter(([name]) => name !== 'get_learning_navigation_index')).toEqual([]);
     expect(wallet()).toEqual({ points: 0, xp: 0, m3: 0 });
   });
 });

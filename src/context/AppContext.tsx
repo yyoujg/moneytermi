@@ -14,7 +14,7 @@ import { feedbackClaim } from '../lib/feedback';
 import { addEnergyState, fillEnergyState, nextEnergyAt as calcNextEnergyAt, normalizeEnergy, spendEnergyState, spendEnergyOnce, type EnergyState } from '../lib/energy';
 import { runEnergyRefill, type EnergyRefillResult } from '../lib/energyRefill';
 import { nextReviewDateFromRows, selectDueReviewWords, selectRecallWords, type ReviewProgressRow } from '../lib/review';
-import { buildNavigationContent, parseNavigationIndex } from '../lib/courseContent';
+import { buildNavigationContent, parseContentIndex, parseNavigationIndex } from '../lib/courseContent';
 import { monthStart, periodMissions, weekStart } from '../lib/periodMissions';
 import { createQuizRequestId, parseQuizAnswerResult, withStudyRequestTimeout, type QuizAnswerResult } from '../lib/quizSubmission';
 
@@ -221,7 +221,7 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
         } catch (e) {
           console.warn('[AppContext] 최신 인덱스 조회 실패, 기본 인덱스 사용:', e);
           const { default: index } = await import('../content/content.json');
-          const built = buildNavigationContent(parseNavigationIndex(index));
+          const built = buildNavigationContent(parseContentIndex(index));
           setCourses(built.courses);
           setAllWords(built.allWords);
           setContentStatus('ready');

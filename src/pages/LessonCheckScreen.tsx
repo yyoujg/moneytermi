@@ -40,7 +40,9 @@ const LessonCheckScreen = () => {
     const word = remote.word;
     if (!word) return null;
     const custom = lessonChecks([word])[0];
-    return { ...(custom ? buildCustomQuizItem(custom.quiz) : buildQuizItem('meaning_to_word', word, [], allWords)), wordId: word.id };
+    const built = custom ? buildCustomQuizItem(custom.quiz) : buildQuizItem('meaning_to_word', word, [], allWords);
+    // 다시 풀기 회차까지 문제의 일부로 둔다. 회차가 바뀌면 보기 순서를 새로 만든다.
+    return { ...built, wordId: word.id, round: attempt };
   }, [remote.word, allWords, attempt]);
   const [scenarioResult, setScenarioResult] = useState<LessonCheckRoundResult | null>(null);
 

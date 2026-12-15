@@ -20,6 +20,12 @@ vi.mock('../context/AppContext', () => ({ useAppContext: () => ({
   courses: mocks.courses, allWords: mocks.allWords, knownWords: mocks.knownWords, knownIds: new Set([1]), hydrated: true,
   setKnownWords: mocks.setKnownWords, claimPromotionReward: mocks.claimPromotionReward,
 }) }));
+// 화면이 여는 단어 본문 조회는 서버를 부르지 않는다. 손에 있는 단어로 그리는지만 본다.
+vi.mock('../lib/supabase', () => {
+  const pending = () => ({ abortSignal: () => new Promise(() => {}) });
+  const db = { rpc: pending, from: pending };
+  return { supabase: db, getGuestClient: () => db };
+});
 vi.mock('../lib/promotion', () => ({ claimPromotion: mocks.claimPromotion }));
 vi.mock('../lib/external', () => ({ openExternalUrl: mocks.openExternalUrl }));
 vi.mock('../hooks/useNews', () => ({ useNews: (...args: unknown[]) => mocks.useNews(...args) }));

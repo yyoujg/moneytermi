@@ -1,3 +1,43 @@
+## 2026-12-15 PR 준비 · 검토 필요 (PR #80) - TESAT 대화형 학습 모드
+
+상태: 머지 전(DRAFT, 제목의 날짜는 머지일에 맞춰 고친다). 전체 80개 파일·2,412개 테스트(Supabase 환경변수 없이), `npx tsc -b`, eslint(오류 0, 기존 경고 1) 통과. `vite build`(더미 env)·`ait build` 통과(빌드용 Supabase 시크릿이 없어 `npm run build` 전체는 실행 불가, main도 같다). deploymentId는 머지·배포 후 기입.
+
+배경: AI 호출 없이 기존 TESAT 코스와 퀴즈 로직을 재사용해 '개념 읽기 → 이해 확인 → 한 문제' 흐름으로 공부하는 화면을 붙였다. 기존 XP·에너지·리그와 분리돼 있고, 진도는 기기(Storage)에 먼저 저장하고 게스트 프로필이 있으면 `dialogue_study_progress`로 동기화한다.
+
+| 항목 | 내용 | 파일 |
+|---|---|---|
+| 대화형 학습 화면 | 코스 목록 → 개념(용어·뜻·예문, 필요하면 추가 설명) → 문제(객관식 선택 또는 답 입력, NFKC·공백 제거 정규화 후 보기와 일치하면 채점) → 정답/오답 확인 → 완료·다음 개념. 지원 기기에서 `speechSynthesis`(ko-KR, 0.9배속)로 개념·문제 읽기 | `src/pages/DialogueStudyScreen.tsx`, `src/App.tsx`(라우트 `/dialogue-study`), `src/pages/CourseScreen.tsx`(진입 버튼) |
+| 진도 저장 | 기기 저장 키 `dialogue-study-v1:{userId|guest}:{courseId}`. 게스트 토큰이 있으면 서버 진도와 합치고, 기기에만 있던 항목은 `upsert ... ignoreDuplicates`로 한 번 올린다. 실패하면 '기기 저장 · 재접속 시 동기화'로 표시 | `src/pages/DialogueStudyScreen.tsx` |
+| 런타임 콘텐츠 조회 | 첫 화면은 경량 인덱스(`get_learning_navigation_index`: 코스·연결·단어 (id,단어,난이도,레슨확인 여부))만 받고, 단어 본문은 화면 단위로 `get_learning_word_detail`에서 받는다. 실패하면 기기 번들 인덱스로 폴백 | `src/context/AppContext.tsx`, `src/lib/courseContent.ts`, `src/lib/useLearningWordDetail.ts`, `src/lib/useLearningQuizItem.ts`, `scripts/sync-content.mjs` |
+| 요청 공통 처리 | 타임아웃·취소·HTTP 상태 분류를 한 곳(`apiFetch`)으로 모아 모든 요청에 적용(GET rpc 10초, words 8초, 그 외 15초). Supabase 클라이언트 `global.fetch`로 연결 | `src/lib/apiInterceptor.ts`, `src/lib/supabase.ts` |
+| 번들 폴백 두 포맷 | 번들 `content.json`은 아직 옛 포맷(object 배열)이라 새 코드의 폴백 파서가 던졌다. `parseContentIndex`가 서버 인덱스(압축 배열)와 옛 포맷을 모두 받아 같은 인덱스로 바꾼다. `npm run content`를 거치지 않는 `npm test`·로컬 개발에서도 콘텐츠가 뜬다 | `src/lib/courseContent.ts`, `src/lib/courseContent.test.ts`, `src/context/AppContext.tsx` |
+| 단어 본문 지연 표시 | 손에 본문이 있는 단어(진도 행 등)는 상세 응답을 기다리지 않고 먼저 보여 주고, 응답이 오면 서버 값으로 바꾼다. 미리보기 모달도 본문이 있으면 로딩 문구 대신 내용을 그린다 | `src/lib/useLearningWordDetail.ts`, `src/pages/WordCardScreen.tsx` |
+| 전역 fetch 지연 참조 | `apiFetch`가 모듈 로드 때 `globalThis.fetch`를 붙잡고 있어 전역 대체(테스트 `vi.stubGlobal` 등)가 먹지 않던 것을 호출 시점 참조로 바꿨다 | `src/lib/apiInterceptor.ts` |
+| 테스트 정리 | 실패 66건(파일 5개)을 고쳤다. `studyPersistence`는 옛 포맷 목 데이터를 그대로 두고 폴백 파서로 통과, 화면 3개(`WordCardScreen`·`LessonCheckScreen`·`ReviewScreen`)는 `../lib/supabase` 목을 추가(수집 실패 해소), `useNews`는 위 지연 참조로 해결. `LessonCheckScreen`의 `useMemo` 불필요 의존성 경고도 정리(다시 풀기 회차를 문제 값에 포함). 콘텐츠 로드가 인덱스 RPC를 부르므로 '프로필 없으면 RPC 미호출' 단언은 인덱스 조회를 빼고 검사하도록 좁혔다 | `src/context/AppContext.studyPersistence.test.tsx`, `src/pages/*.test.tsx`, `src/pages/LessonCheckScreen.tsx` |
+| DB 마이그레이션 5건 | 아래 표. 커밋 메시지 기준 운영 DB에 이미 적용('chore: record applied …') | `supabase/migrations/20261214*.sql` |
+
+DB 마이그레이션 5건(모두 `security invoker`·`set search_path = ''`, anon 실행 허용):
+
+| 파일 | 내용 |
+|---|---|
+| `20261214114026_dialogue_study_progress.sql` | `dialogue_study_progress`(user_id, course_id, word_id, completed_at) 테이블, RLS 켜고 anon은 select·insert만. insert 정책은 내 프로필이고 그 단어가 해당 TESAT 코스에 속할 때만 |
+| `20261214114204_tesat_lazy_content_api.sql` | `get_tesat_course_catalog()`, `get_tesat_course_content(text)` |
+| `20261214114333_tesat_word_detail_lazy_api.sql` | `get_tesat_course_word_index(text)`, `get_tesat_word_detail(text, integer)` |
+| `20261214114401_all_learning_lazy_api.sql` | `get_learning_course_catalog()`, `get_learning_course_word_index(text)`, `get_learning_word_detail(integer)` (TESAT 외 전체 학습용) |
+| `20261214114740_learning_navigation_metadata_only.sql` | `get_learning_navigation_index()` — 빌드·첫 화면이 쓰는 경량 인덱스 |
+
+기존 사용자 영향: 학습·XP·에너지·리그 로직은 그대로다. 대화형 학습 진도는 별도 테이블이라 기존 진도와 섞이지 않는다. 콘텐츠 첫 로드가 번들 2.3MB JSON 대신 인덱스 조회로 바뀌어 첫 화면 파싱이 줄어든다. 번들 `content.json`은 옛 포맷 그대로여도 폴백이 읽는다(`npm run content`로 새 포맷으로 다시 만들면 2.3MB → 더 작아진다).
+
+미해결: 실기기(토스 WebView)에서 음성 읽기·진도 동기화 확인 필요. 자유 질의·서술형 의미 채점·서버 진도 동기화 고도화는 미구현. 번들 `content.json`을 새 압축 포맷으로 다시 만들어 커밋하는 일은 남아 있다(빌드 시크릿이 필요해 이번에는 하지 않았다).
+
+### 토스 콘솔 출시노트 (사용자 노출용)
+
+```
+- TESAT 코스로 개념을 읽고 문제로 확인하는 대화형 학습을 열었어요.
+- 개념과 문제를 기기 음성으로 읽어 줘요.
+- 배운 개념은 기기에 저장되고, 다시 들어와도 이어서 볼 수 있어요.
+```
+
 ## 2026-12-01 PR 준비 · 검토 필요 (PR #77) - 앱 화면 문구 반말 통일
 
 상태: 머지 전. 전체 79개 파일·2,403개 테스트(Supabase 환경변수 없이), `npx tsc -b`, eslint(오류 0, 기존 경고 1) 통과. deploymentId는 머지 후 기입.

@@ -280,7 +280,7 @@ const RelatedWordPreview = ({ initialWord, lookup, onClose }: {
         {stack.length > 1 && <button type="button" onClick={() => setStack(previous => previous.slice(0, -1))} className="self-start py-2 text-sm font-semibold">이전 미리보기</button>}
       </header>
       <div key={stack.length + ':' + entry.id} className="pt-4">
-        {remote.loading ? <p role="status" className="p-5">용어를 불러오는 중</p> : word ? <RelatedWordPreviewContent word={word} lookup={lookup} onRelatedClick={openRelated} /> : <button className="p-5" onClick={remote.retry}>용어 상세 다시 불러오기</button>}
+        {word ? <RelatedWordPreviewContent word={word} lookup={lookup} onRelatedClick={openRelated} /> : remote.loading ? <p role="status" className="p-5">용어를 불러오는 중</p> : <button className="p-5" onClick={remote.retry}>용어 상세 다시 불러오기</button>}
       </div>
     </div>
   </dialog>;
