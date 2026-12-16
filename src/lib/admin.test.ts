@@ -7,10 +7,16 @@ import {
   buildWordUpdate,
   difficultyLabel,
   emptyCourseForm,
+  emptyLessonCheckForm,
   emptyWordForm,
+  extractLessonCheck,
   formatListInput,
   formatVisualsForEdit,
+  hasActiveLessonCheck,
   isAdminEmail,
+  mergeLessonCheckIntoVisuals,
+  stripLessonCheckVisuals,
+  type LessonCheckFormState,
   normalizeOtpToken,
   parseAdminEmails,
   parseVisualsInput,
@@ -151,6 +157,207 @@ describe('단어 폼 변환', () => {
         visuals: null,
       },
     });
+  });
+});
+
+const lessonCheckQuiz = {
+  type: 'quiz' as const,
+  lessonCheck: true as const,
+  q: '질문?',
+  options: ['A', 'B', 'C'],
+  answer: 1,
+  explanation: '해설',
+};
+
+describe('스텝형 학습 이해 확인 문제', () => {
+  it('visuals에서 전용 이해 확인 문제를 추출하고 없으면 빈 4칸 폼을 돌려준다', () => {
+    expect(extractLessonCheck([
+      { type: 'line', title: '그래프', x: ['2020'], series: [{ name: 'a', values: [1] }] },
+      lessonCheckQuiz,
+      { type: 'quiz', q: '일반 퀴즈', options: ['1', '2'], answer: 0 },
+    ])).toEqual({
+      enabled: true,
+      q: '질문?',
+      options: ['A', 'B', 'C', ''],
+      answer: 1,
+      explanation: '해설',
+    });
+    expect(extractLessonCheck(null)).toEqual(emptyLessonCheckForm());
+    expect(extractLessonCheck('bad')).toEqual(emptyLessonCheckForm());
+    expect(extractLessonCheck([{ type: 'quiz', q: '일반', options: ['1', '2'], answer: 0 }])).toEqual(emptyLessonCheckForm());
+  });
+
+  it('전용 문제가 여러 개면 첫 번째 것만 읽는다', () => {
+    const second = { ...lessonCheckQuiz, q: '두 번째 문제?', options: ['X', 'Y'], answer: 0, explanation: '둘째 해설' };
+    expect(extractLessonCheck([lessonCheckQuiz, second])).toMatchObject({ q: '질문?', options: ['A', 'B', 'C', ''] });
+  });
+
+  it('켜면 다른 visuals는 그대로 두고 전용 문제를 끝에 추가한다', () => {
+    const base = [
+      { type: 'line', title: '그래프', x: ['2020'], series: [{ name: 'a', values: [1] }] },
+      { type: 'quiz', q: '일반 퀴즈', options: ['a', 'b'], answer: 0 },
+      { type: 'text', title: '제목', body: '본문' },
+    ];
+    const check: LessonCheckFormState = {
+      enabled: true,
+      q: ' 새 질문? ',
+      options: [' 보기1 ', '', '보기3 ', ''],
+      answer: 2,
+      explanation: ' 새 해설 ',
+    };
+    expect(mergeLessonCheckIntoVisuals(base, check)).toEqual([
+      ...base,
+      { type: 'quiz', lessonCheck: true, q: '새 질문?', options: ['보기1', '보기3'], answer: 1, explanation: '새 해설' },
+    ]);
+  });
+
+  it('끄면 lessonCheck 퀴즈만 제거하고 나머지는 그대로 남긴다', () => {
+    const base = [
+      { type: 'text', title: '제목', body: '본문' },
+      { type: 'quiz', q: '일반 퀴즈', options: ['a', 'b'], answer: 0 },
+    ];
+    const visuals = [...base, lessonCheckQuiz, { ...lessonCheckQuiz, q: '중복' }];
+    expect(mergeLessonCheckIntoVisuals(visuals, emptyLessonCheckForm())).toEqual(base);
+    expect(mergeLessonCheckIntoVisuals([lessonCheckQuiz], emptyLessonCheckForm())).toBeNull();
+    expect(mergeLessonCheckIntoVisuals(null, emptyLessonCheckForm())).toBeNull();
+  });
+
+  it('기존 전용 문제 자리는 유지한 채 내용만 갱신한다', () => {
+    const base = [
+      { type: 'line', title: '그래프', x: ['2020'], series: [{ name: 'a', values: [1] }] },
+      { type: 'quiz', q: '일반 퀴즈', options: ['a', 'b'], answer: 0 },
+    ];
+    const check: LessonCheckFormState = {
+      enabled: true,
+      q: '바뀐 질문?',
+      options: ['하나', '둘', '', ''],
+      answer: 0,
+      explanation: '바뀐 해설',
+    };
+    expect(mergeLessonCheckIntoVisuals([base[0], lessonCheckQuiz, base[1]], check)).toEqual([
+      base[0],
+      { type: 'quiz', lessonCheck: true, q: '바뀐 질문?', options: ['하나', '둘'], answer: 0, explanation: '바뀐 해설' },
+      base[1],
+    ]);
+  });
+
+  it('고급 JSON 입력용 visuals에서는 전용 문제를 빼고 보여 준다', () => {
+    expect(stripLessonCheckVisuals([lessonCheckQuiz, { type: 'text', title: '제목', body: '본문' }])).toEqual([
+      { type: 'text', title: '제목', body: '본문' },
+    ]);
+    expect(stripLessonCheckVisuals(null)).toBeNull();
+  });
+
+  it('전용 문제를 켜면 질문·보기 2개 이상·정답을 검증하고 에러를 알려준다', () => {
+    const base = {
+      ...emptyWordForm(20),
+      word: '가계수지',
+      meaning: '뜻',
+      detailed_meaning: '설명',
+      news_example: '예문',
+      hint: 'ㄱㄱㅅㅈ',
+    };
+    const check = (patch: Partial<LessonCheckFormState>): LessonCheckFormState => ({
+      enabled: true,
+      q: '질문?',
+      options: ['A', 'B', '', ''],
+      answer: 0,
+      explanation: '해설',
+      ...patch,
+    });
+
+    expect(buildWordUpdate({ ...base, lessonCheck: check({ q: '   ' }) })).toEqual({
+      ok: false,
+      error: '이해 확인 문제의 질문을 입력해 주세요.',
+    });
+    expect(buildWordUpdate({ ...base, lessonCheck: check({ options: ['A', '', '', ''] }) })).toEqual({
+      ok: false,
+      error: '이해 확인 문제의 보기를 2개 이상 입력해 주세요.',
+    });
+    expect(buildWordUpdate({ ...base, lessonCheck: check({ options: ['A', 'B', '', ''], answer: 2 }) })).toEqual({
+      ok: false,
+      error: '이해 확인 문제의 정답 보기를 선택해 주세요.',
+    });
+    expect(buildWordUpdate({ ...base, lessonCheck: check({ answer: 4 }) })).toEqual({
+      ok: false,
+      error: '이해 확인 문제의 정답 보기를 선택해 주세요.',
+    });
+    expect(buildWordUpdate({ ...base, lessonCheck: check({ options: ['A', 'a', '', ''] }) })).toEqual({
+      ok: false,
+      error: '이해 확인 문제의 보기 내용이 서로 달라야 해요.',
+    });
+
+    const result = buildWordInsert({
+      ...base,
+      visuals: '[{"type":"text","title":"제목","body":"본문"}]',
+      lessonCheck: check({ options: ['A', 'B', 'C', 'D'], answer: 2, explanation: '' }),
+    });
+    expect(result).toEqual({
+      ok: true,
+      value: {
+        id: 20,
+        word: '가계수지',
+        meaning: '뜻',
+        detailed_meaning: '설명',
+        news_example: '예문',
+        learning_example: null,
+        hint: 'ㄱㄱㅅㅈ',
+        difficulty: 2,
+        related_words: [],
+        sources: [],
+        visuals: [
+          { type: 'text', title: '제목', body: '본문' },
+          { type: 'quiz', lessonCheck: true, q: '질문?', options: ['A', 'B', 'C', 'D'], answer: 2 },
+        ],
+      },
+    });
+  });
+
+  it('wordToForm이 전용 문제를 폼으로 옮기고 visuals JSON에서는 빼며 저장 시 다시 합친다', () => {
+    const visuals = [
+      { type: 'text', title: '설명', body: '본문' },
+      lessonCheckQuiz,
+    ];
+    const form = wordToForm({ ...wordRow, visuals });
+    expect(form.lessonCheck).toEqual({
+      enabled: true,
+      q: '질문?',
+      options: ['A', 'B', 'C', ''],
+      answer: 1,
+      explanation: '해설',
+    });
+    expect(form.visuals).toBe(formatVisualsForEdit([{ type: 'text', title: '설명', body: '본문' }]));
+    expect(buildWordUpdate(form).ok).toBe(true);
+    const rebuilt = buildWordUpdate(form);
+    if (rebuilt.ok) expect(rebuilt.value.visuals).toEqual(visuals);
+
+    const checkOnlyForm = wordToForm({ ...wordRow, visuals: [lessonCheckQuiz] });
+    expect(checkOnlyForm.visuals).toBe('');
+    const rebuiltOnly = buildWordUpdate(checkOnlyForm);
+    if (rebuiltOnly.ok) expect(rebuiltOnly.value.visuals).toEqual([lessonCheckQuiz]);
+  });
+
+  it('끄고 저장하면 고급 JSON에 들어 있던 lessonCheck 퀴즈도 정리된다', () => {
+    const base = {
+      ...emptyWordForm(21),
+      word: '가계수지',
+      meaning: '뜻',
+      detailed_meaning: '설명',
+      news_example: '예문',
+      hint: 'ㄱㄱㅅㅈ',
+      visuals: JSON.stringify([{ type: 'text', title: '제목', body: '본문' }, lessonCheckQuiz]),
+    };
+    const result = buildWordUpdate(base);
+    expect(result.ok).toBe(true);
+    if (result.ok) expect(result.value.visuals).toEqual([{ type: 'text', title: '제목', body: '본문' }]);
+  });
+
+  it('앱에서 실제로 쓰이는 전용 문제인지 확인한다', () => {
+    expect(hasActiveLessonCheck([lessonCheckQuiz])).toBe(true);
+    expect(hasActiveLessonCheck([{ ...lessonCheckQuiz, explanation: ' ' }])).toBe(false);
+    expect(hasActiveLessonCheck([{ ...lessonCheckQuiz, options: ['A', ''], answer: 0, lessonCheck: true }])).toBe(false);
+    expect(hasActiveLessonCheck([{ type: 'text', title: '제목', body: '본문' }])).toBe(false);
+    expect(hasActiveLessonCheck(null)).toBe(false);
   });
 });
 
