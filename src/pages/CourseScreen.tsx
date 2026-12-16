@@ -314,7 +314,7 @@ const CourseScreen = () => {
       void Storage.setItem('learning_resume_course_v1', node.courseId).catch(() => {});
       feedbackNodeTap();
       await expandFromNode(node.id, courseTitle);
-      const lessonState = { words: node.words, index: firstUnknownWordIndex(node.words, knownIds), backPath, autoAdvance: true, courseTitle, courseId: node.courseId, nodeId: node.id };
+      const lessonState = { words: node.words, index: firstUnknownWordIndex(node.words, knownIds), backPath, courseTitle, courseId: node.courseId, nodeId: node.id };
       const recallWords = needsEnergy ? pickRecallWords({ excludeIds: node.words.map(word => word.id), count: LESSON_WARMUP_COUNT }) : [];
       const destination = recallWords.length > 0
         ? {
@@ -326,10 +326,10 @@ const CourseScreen = () => {
             mode: 'lesson_warmup',
             courseId: node.courseId,
             lessonId: node.id,
-            nextRoute: { pathname: '/word-card', state: lessonState, label: '새 용어 보기' },
+            nextRoute: { pathname: '/step-learning', state: lessonState, label: '새 용어 보기' },
           },
         }
-        : { pathname: '/word-card', state: lessonState };
+        : { pathname: '/step-learning', state: lessonState };
       // 처음 여는 레슨은 배울 용어와 진행 순서를 먼저 보여준다. 다시 보는 레슨은 바로 시작한다.
       if (node.state !== 'done') navigate('/lesson-intro', { state: { courseTitle, words: node.words, warmupCount: recallWords.length, courseId: node.courseId, nodeId: node.id, next: destination } });
       else navigate(destination.pathname, { state: destination.state });

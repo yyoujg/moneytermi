@@ -7,13 +7,18 @@ import {
   buildWordUpdate,
   difficultyLabel,
   emptyWordForm,
+  extractLessonCheck,
+  hasActiveLessonCheck,
+  LESSON_CHECK_OPTION_COUNT,
   sanitizeSearchInput,
   wordToForm,
+  type LessonCheckFormState,
   type WordFormState,
   type WordInsert,
   type WordRow,
   type WordUpdate,
 } from '../../lib/admin';
+import { additionalMeaning } from '../../lib/learningText';
 import { AdminEmpty, AdminError, AdminLoading, AdminModal, ConfirmDialog } from './AdminUI';
 
 const PAGE_SIZE = 20;
@@ -24,6 +29,112 @@ type CourseOption = {
   level: string;
   sort_order: number;
 };
+
+function LessonCheckPreview({ form }: { form: WordFormState }) {
+  const word = form.word.trim();
+  const meaning = form.meaning.trim();
+  const detailed = form.detailed_meaning.trim();
+  const detail = meaning ? additionalMeaning(meaning, detailed) : '';
+  const rawExample = form.learning_example.trim();
+  const hypothetical = /^학습용 가정\s*:/.test(rawExample);
+  const example = rawExample.replace(/^학습용 가정\s*:\s*/, '').trim();
+
+  const check = form.lessonCheck;
+  const slots = Array.from({ length: LESSON_CHECK_OPTION_COUNT }, (_, index) => (check.options[index] ?? '').trim());
+  const options = slots.map((label, index) => ({ label, index })).filter(option => option.label);
+  const answerFilled = Number.isInteger(check.answer) && Boolean(slots[check.answer]);
+  const explanation = check.explanation.trim();
+
+  return (
+    <div className="admin-preview" data-step-preview>
+      <div className="admin-preview-screen" data-preview="explain">
+        <div className="admin-preview-head">
+          <span>스텝 1 / 1</span>
+          <span>설명</span>
+        </div>
+        <p className="admin-preview-eyebrow">스텝 1 · 오늘의 용어</p>
+        <h4 className="admin-preview-word">{word || '단어명'}</h4>
+        <div className="admin-preview-section" data-preview-section="meaning">
+          <span className="admin-preview-section-title">핵심 뜻</span>
+          <p>{meaning || '한 줄 뜻을 입력하면 여기에 보여요.'}</p>
+        </div>
+        {detail && (
+          <div className="admin-preview-section" data-preview-section="detail">
+            <span className="admin-preview-section-title">쉬운 설명</span>
+            <p>{detail}</p>
+          </div>
+        )}
+        {example && (
+          <div className="admin-preview-section admin-preview-section-soft" data-preview-section="example">
+            <div className="admin-preview-section-row">
+              <span className="admin-preview-section-title">생활 속 예시</span>
+              {hypothetical && <span className="admin-preview-tag">학습용 가정</span>}
+            </div>
+            <p>
+              <strong className="admin-preview-example-intro">{hypothetical ? '이런 상황이라고 해보자. ' : '예를 들면 이런 거야. '}</strong>
+              {example}
+            </p>
+          </div>
+        )}
+      </div>
+
+      <div className="admin-preview-screen" data-preview="check">
+        <p className="admin-preview-eyebrow">스텝 1 · 이해 확인</p>
+        {check.enabled ? (
+          <>
+            <h4 className="admin-preview-question">{check.q.trim() || '이해 확인 문제의 질문을 입력하면 여기에 보여요.'}</h4>
+            <p className="admin-preview-guide">알맞은 답을 하나 골라줘.</p>
+            {options.length >= 2 ? (
+              <ol className="admin-preview-options" aria-label="미리보기 보기">
+                {options.map((option, displayIndex) => {
+                  const isCorrect = answerFilled && option.index === check.answer;
+                  return (
+                    <li key={option.index} data-result={isCorrect ? 'correct' : undefined}>
+                      <span className="admin-preview-option-number" aria-hidden="true">
+                        {displayIndex + 1}
+                      </span>
+                      <span className="admin-preview-option-label">{option.label}</span>
+                      {isCorrect && <span className="admin-preview-option-result">정답</span>}
+                    </li>
+                  );
+                })}
+              </ol>
+            ) : (
+              <p className="admin-preview-placeholder">보기를 2개 이상 입력하면 문제 보기가 여기에 보여요.</p>
+            )}
+            {explanation ? (
+              <div className="admin-preview-feedback">
+                <strong>해설</strong>
+                <p>{explanation}</p>
+              </div>
+            ) : (
+              <p className="admin-preview-warn">
+                해설을 비우면 앱에서는 이 전용 문제 대신 자동 4지선다 문제가 출제돼요.
+              </p>
+            )}
+          </>
+        ) : (
+          <>
+            <h4 className="admin-preview-question">{word || '단어'}의 뜻은?</h4>
+            <p className="admin-preview-guide">전용 문제를 사용하지 않아 자동 4지선다 문제로 출제돼요.</p>
+            <p className="admin-preview-placeholder">보기 4개는 다른 단어들로 자동 생성돼요.</p>
+          </>
+        )}
+      </div>
+
+      <div className="admin-preview-screen" data-preview="summary">
+        <h4 className="admin-preview-summary-title">🎯 오늘 배운 내용 총정리</h4>
+        <ul className="admin-preview-summary-list" aria-label="미리보기 총정리">
+          <li>
+            <strong>{word || '단어명'}</strong>
+            <span>{meaning || '한 줄 뜻을 입력하면 총정리에 함께 보여요.'}</span>
+          </li>
+        </ul>
+        <p className="admin-preview-guide">코스의 모든 스텝을 마치면 이렇게 총정리 카드로 모여요.</p>
+      </div>
+    </div>
+  );
+}
 
 export default function WordAdminPanel() {
   const [rows, setRows] = useState<WordRow[]>([]);
@@ -146,6 +257,23 @@ export default function WordAdminPanel() {
     setWordModalOpen(false);
   };
 
+  const updateLessonCheck = (patch: Partial<LessonCheckFormState>) => {
+    setForm(prev => ({ ...prev, lessonCheck: { ...prev.lessonCheck, ...patch } }));
+  };
+
+  const updateLessonOption = (index: number, value: string) => {
+    setForm(prev => ({
+      ...prev,
+      lessonCheck: {
+        ...prev.lessonCheck,
+        options: Array.from(
+          { length: LESSON_CHECK_OPTION_COUNT },
+          (_, optionIndex) => (optionIndex === index ? value : prev.lessonCheck.options[optionIndex] ?? ''),
+        ),
+      },
+    }));
+  };
+
   const saveWord = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setFormError(null);
@@ -221,7 +349,7 @@ export default function WordAdminPanel() {
       <div className="admin-panel-head">
         <div>
           <h2 className="admin-panel-title">단어 관리</h2>
-          <p className="admin-panel-subtitle">단어를 검색하고 새로 등록하거나 수정·삭제할 수 있어요.</p>
+          <p className="admin-panel-subtitle">단어를 스텝형 학습 3단계(개념 설명·이해 확인 문제·총정리) 구조로 편집할 수 있어요.</p>
         </div>
         <button type="button" className="admin-button admin-button-primary" onClick={() => void openCreate()}>
           + 새 단어 등록
@@ -300,34 +428,51 @@ export default function WordAdminPanel() {
                   <th scope="col" className="admin-col-word">단어</th>
                   <th scope="col">한 줄 뜻</th>
                   <th scope="col" className="admin-col-level">난이도</th>
+                  <th scope="col" className="admin-col-check">확인 문제</th>
                   <th scope="col" className="admin-col-actions">작업</th>
                 </tr>
               </thead>
               <tbody>
-                {rows.map(row => (
-                  <tr key={row.id}>
-                    <td data-label="ID" className="admin-cell-id"><span className="admin-cell-value">{row.id}</span></td>
-                    <td data-label="단어" className="admin-cell-word"><span className="admin-cell-value">{row.word}</span></td>
-                    <td data-label="한 줄 뜻" className="admin-cell-meaning" title={row.meaning}><span className="admin-cell-value">{row.meaning}</span></td>
-                    <td data-label="난이도">
-                      <span className="admin-cell-value">
-                        <span className="admin-badge" data-difficulty={row.difficulty}>
-                          {difficultyLabel(row.difficulty)}
+                {rows.map(row => {
+                  const activeCheck = hasActiveLessonCheck(row.visuals);
+                  const hasCheck = extractLessonCheck(row.visuals).enabled;
+                  const checkTitle = activeCheck
+                    ? '이 단어 전용 이해 확인 문제를 출제해요.'
+                    : hasCheck
+                      ? '전용 문제에 해설이 비어 있어 자동 문제로 출제돼요.'
+                      : '전용 문제가 없어 자동 4지선다 문제로 출제돼요.';
+                  return (
+                    <tr key={row.id}>
+                      <td data-label="ID" className="admin-cell-id"><span className="admin-cell-value">{row.id}</span></td>
+                      <td data-label="단어" className="admin-cell-word"><span className="admin-cell-value">{row.word}</span></td>
+                      <td data-label="한 줄 뜻" className="admin-cell-meaning" title={row.meaning}><span className="admin-cell-value">{row.meaning}</span></td>
+                      <td data-label="난이도">
+                        <span className="admin-cell-value">
+                          <span className="admin-badge" data-difficulty={row.difficulty}>
+                            {difficultyLabel(row.difficulty)}
+                          </span>
                         </span>
-                      </span>
-                    </td>
-                    <td data-label="작업" className="admin-cell-actions">
-                      <div className="admin-cell-value admin-cell-actions-inner">
-                        <button type="button" className="admin-button admin-button-small admin-button-secondary" onClick={() => openEdit(row)}>
-                          수정
-                        </button>
-                        <button type="button" className="admin-button admin-button-small admin-button-danger-ghost" onClick={() => setDeleting(row)}>
-                          삭제
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
+                      </td>
+                      <td data-label="확인 문제">
+                        <span className="admin-cell-value">
+                          <span className="admin-badge admin-badge-check" data-active={activeCheck} title={checkTitle}>
+                            {activeCheck ? '전용 문제' : '자동 생성'}
+                          </span>
+                        </span>
+                      </td>
+                      <td data-label="작업" className="admin-cell-actions">
+                        <div className="admin-cell-value admin-cell-actions-inner">
+                          <button type="button" className="admin-button admin-button-small admin-button-secondary" onClick={() => openEdit(row)}>
+                            수정
+                          </button>
+                          <button type="button" className="admin-button admin-button-small admin-button-danger-ghost" onClick={() => setDeleting(row)}>
+                            삭제
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
@@ -412,80 +557,187 @@ export default function WordAdminPanel() {
             />
           </label>
 
-          <label className="admin-field">
-            <span className="admin-label">한 줄 뜻</span>
-            <textarea
-              className="admin-textarea"
-              rows={2}
-              value={form.meaning}
-              onChange={event => setForm(prev => ({ ...prev, meaning: event.target.value }))}
-            />
-          </label>
+          <section className="admin-step-card" aria-labelledby="admin-step1-title">
+            <div className="admin-step-card-head">
+              <span className="admin-step-chip">Step 1</span>
+              <div>
+                <h3 id="admin-step1-title" className="admin-step-title">개념 설명</h3>
+                <p className="admin-step-desc">스텝형 학습 첫 화면과 총정리에 보여요.</p>
+              </div>
+            </div>
 
-          <label className="admin-field">
-            <span className="admin-label">상세 설명</span>
-            <textarea
-              className="admin-textarea"
-              rows={5}
-              value={form.detailed_meaning}
-              onChange={event => setForm(prev => ({ ...prev, detailed_meaning: event.target.value }))}
-            />
-          </label>
-
-          <label className="admin-field">
-            <span className="admin-label">뉴스 예문</span>
-            <textarea
-              className="admin-textarea"
-              rows={3}
-              value={form.news_example}
-              onChange={event => setForm(prev => ({ ...prev, news_example: event.target.value }))}
-            />
-          </label>
-
-          <label className="admin-field">
-            <span className="admin-label">학습 예시 <span className="admin-label-hint">선택</span></span>
-            <textarea
-              className="admin-textarea"
-              rows={3}
-              value={form.learning_example}
-              onChange={event => setForm(prev => ({ ...prev, learning_example: event.target.value }))}
-            />
-          </label>
-
-          <div className="admin-form-grid admin-form-grid-2">
             <label className="admin-field">
-              <span className="admin-label">관련 용어 <span className="admin-label-hint">쉼표 또는 줄바꿈</span></span>
+              <span className="admin-label">한 줄 뜻 <span className="admin-label-hint">총정리에도 표시</span></span>
+              <textarea
+                className="admin-textarea"
+                rows={2}
+                value={form.meaning}
+                onChange={event => setForm(prev => ({ ...prev, meaning: event.target.value }))}
+              />
+            </label>
+
+            <label className="admin-field">
+              <span className="admin-label">상세 설명 <span className="admin-label-hint">쉬운 설명으로 표시</span></span>
+              <textarea
+                className="admin-textarea"
+                rows={5}
+                value={form.detailed_meaning}
+                onChange={event => setForm(prev => ({ ...prev, detailed_meaning: event.target.value }))}
+              />
+            </label>
+
+            <label className="admin-field">
+              <span className="admin-label">학습 예시 <span className="admin-label-hint">선택 · 생활 속 예시</span></span>
               <textarea
                 className="admin-textarea"
                 rows={3}
-                value={form.related_words}
-                onChange={event => setForm(prev => ({ ...prev, related_words: event.target.value }))}
-                placeholder="가산금리, 신용스프레드"
+                value={form.learning_example}
+                onChange={event => setForm(prev => ({ ...prev, learning_example: event.target.value }))}
               />
             </label>
+
             <label className="admin-field">
-              <span className="admin-label">출처 <span className="admin-label-hint">쉼표 또는 줄바꿈</span></span>
+              <span className="admin-label">뉴스 예문</span>
               <textarea
                 className="admin-textarea"
                 rows={3}
-                value={form.sources}
-                onChange={event => setForm(prev => ({ ...prev, sources: event.target.value }))}
-                placeholder="bok800, sgsg"
+                value={form.news_example}
+                onChange={event => setForm(prev => ({ ...prev, news_example: event.target.value }))}
               />
             </label>
-          </div>
+          </section>
 
-          <label className="admin-field">
-            <span className="admin-label">visuals <span className="admin-label-hint">JSON 배열 · 비우면 null</span></span>
-            <textarea
-              className="admin-textarea admin-code-textarea"
-              rows={8}
-              spellCheck={false}
-              value={form.visuals}
-              onChange={event => setForm(prev => ({ ...prev, visuals: event.target.value }))}
-              placeholder='[] 또는 [{"type":"text","title":"제목","body":"본문"}]'
-            />
-          </label>
+          <section className="admin-step-card" aria-labelledby="admin-step2-title">
+            <div className="admin-step-card-head">
+              <span className="admin-step-chip">Step 2</span>
+              <div>
+                <h3 id="admin-step2-title" className="admin-step-title">이해 확인 문제</h3>
+                <p className="admin-step-desc">설명을 본 바로 뒤에 나오는 확인 문제예요.</p>
+              </div>
+            </div>
+
+            <label className="admin-check-toggle">
+              <input
+                type="checkbox"
+                checked={form.lessonCheck.enabled}
+                onChange={event => updateLessonCheck({ enabled: event.target.checked })}
+              />
+              <span>이 단어 전용 이해 확인 문제 사용</span>
+            </label>
+
+            {form.lessonCheck.enabled ? (
+              <div className="admin-lesson-check-body">
+                <label className="admin-field">
+                  <span className="admin-label">질문</span>
+                  <textarea
+                    className="admin-textarea"
+                    rows={2}
+                    value={form.lessonCheck.q}
+                    onChange={event => updateLessonCheck({ q: event.target.value })}
+                    placeholder="예: 한 달 수입이 300만 원, 지출이 250만 원이야. 가계수지는?"
+                  />
+                </label>
+
+                <fieldset className="admin-lesson-options">
+                  <legend className="admin-label">보기 <span className="admin-label-hint">2개 이상 입력 · 정답 하나 선택</span></legend>
+                  {Array.from({ length: LESSON_CHECK_OPTION_COUNT }, (_, index) => (
+                    <div className="admin-lesson-option-row" key={index}>
+                      <span className="admin-lesson-option-num" aria-hidden="true">{index + 1}</span>
+                      <input
+                        className="admin-input"
+                        aria-label={`보기 ${index + 1}`}
+                        placeholder={`보기 ${index + 1}`}
+                        value={form.lessonCheck.options[index] ?? ''}
+                        onChange={event => updateLessonOption(index, event.target.value)}
+                      />
+                      <label className="admin-lesson-answer">
+                        <input
+                          type="radio"
+                          name="lesson-check-answer"
+                          aria-label={`보기 ${index + 1} 정답`}
+                          checked={form.lessonCheck.answer === index}
+                          onChange={() => updateLessonCheck({ answer: index })}
+                        />
+                        <span>정답</span>
+                      </label>
+                    </div>
+                  ))}
+                </fieldset>
+
+                <label className="admin-field">
+                  <span className="admin-label">해설 <span className="admin-label-hint">선택 · 비우면 앱에서 자동 문제로 출제</span></span>
+                  <textarea
+                    className="admin-textarea"
+                    rows={2}
+                    value={form.lessonCheck.explanation}
+                    onChange={event => updateLessonCheck({ explanation: event.target.value })}
+                  />
+                </label>
+              </div>
+            ) : (
+              <p className="admin-help-text admin-lesson-check-off">
+                전용 문제를 끄면 이 단어는 자동 4지선다 문제(예: “단어의 뜻은?”)로 출제돼요.
+              </p>
+            )}
+          </section>
+
+          <section className="admin-step-card" aria-labelledby="admin-step3-title">
+            <div className="admin-step-card-head">
+              <span className="admin-step-chip">Step 3</span>
+              <div>
+                <h3 id="admin-step3-title" className="admin-step-title">스텝형 학습 미리보기</h3>
+                <p className="admin-step-desc">지금 입력한 값으로 1단계 설명 → 2단계 이해 확인 문제 → 3단계 총정리가 이렇게 보여요.</p>
+              </div>
+            </div>
+
+            <details className="admin-preview-details">
+              <summary>미리보기 펼치기</summary>
+              <LessonCheckPreview form={form} />
+            </details>
+          </section>
+
+          <details className="admin-more-details">
+            <summary>보조 정보 · 관련 용어 · 출처 · 고급 visuals JSON</summary>
+            <div className="admin-more-details-body">
+              <div className="admin-form-grid admin-form-grid-2">
+                <label className="admin-field">
+                  <span className="admin-label">관련 용어 <span className="admin-label-hint">쉼표 또는 줄바꿈</span></span>
+                  <textarea
+                    className="admin-textarea"
+                    rows={3}
+                    value={form.related_words}
+                    onChange={event => setForm(prev => ({ ...prev, related_words: event.target.value }))}
+                    placeholder="가산금리, 신용스프레드"
+                  />
+                </label>
+                <label className="admin-field">
+                  <span className="admin-label">출처 <span className="admin-label-hint">쉼표 또는 줄바꿈</span></span>
+                  <textarea
+                    className="admin-textarea"
+                    rows={3}
+                    value={form.sources}
+                    onChange={event => setForm(prev => ({ ...prev, sources: event.target.value }))}
+                    placeholder="bok800, sgsg"
+                  />
+                </label>
+              </div>
+
+              <label className="admin-field">
+                <span className="admin-label">고급 visuals JSON <span className="admin-label-hint">그래프·표·기타 · JSON 배열 · 비우면 null</span></span>
+                <textarea
+                  className="admin-textarea admin-code-textarea"
+                  rows={8}
+                  spellCheck={false}
+                  value={form.visuals}
+                  onChange={event => setForm(prev => ({ ...prev, visuals: event.target.value }))}
+                  placeholder='[] 또는 [{"type":"text","title":"제목","body":"본문"}]'
+                />
+                <span className="admin-help-text">
+                  전용 이해 확인 문제는 Step 2에서 편집해요. 여기에는 Step 2를 뺀 나머지 visuals만 보이고, 저장할 때 Step 2 값과 합쳐져요.
+                </span>
+              </label>
+            </div>
+          </details>
 
           {formError && <p className="admin-form-error" role="alert">{formError}</p>}
 

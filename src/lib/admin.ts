@@ -1,4 +1,5 @@
 import type { Database } from './database.types';
+import type { WordVisual } from '../types';
 
 export type WordRow = Database['public']['Tables']['words']['Row'];
 export type WordInsert = Database['public']['Tables']['words']['Insert'];
@@ -85,6 +86,136 @@ export function parseVisualsInput(text: string): ParseResult<WordRow['visuals']>
   return { ok: true, value: parsed as WordRow['visuals'] };
 }
 
+export const LESSON_CHECK_OPTION_COUNT = 4;
+
+export type LessonCheckFormState = {
+  enabled: boolean;
+  q: string;
+  options: string[];
+  answer: number;
+  explanation: string;
+};
+
+export function emptyLessonCheckForm(): LessonCheckFormState {
+  return {
+    enabled: false,
+    q: '',
+    options: Array.from({ length: LESSON_CHECK_OPTION_COUNT }, () => ''),
+    answer: 0,
+    explanation: '',
+  };
+}
+
+type LessonCheckQuiz = Extract<WordVisual, { type: 'quiz' }>;
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
+const isLessonCheckVisual = (value: unknown): boolean =>
+  isRecord(value) && value.type === 'quiz' && value.lessonCheck === true;
+
+export function extractLessonCheck(visuals: unknown): LessonCheckFormState {
+  const empty = emptyLessonCheckForm();
+  if (!Array.isArray(visuals)) return empty;
+  const quiz = visuals.find(isLessonCheckVisual);
+  if (!quiz) return empty;
+
+  const rawOptions = Array.isArray(quiz.options)
+    ? quiz.options.map(option => (typeof option === 'string' ? option : ''))
+    : [];
+  const options = Array.from(
+    { length: LESSON_CHECK_OPTION_COUNT },
+    (_, index) => rawOptions[index] ?? '',
+  );
+  const rawAnswer = quiz.answer;
+  const answer = Number.isInteger(rawAnswer) && (rawAnswer as number) >= 0 && (rawAnswer as number) < LESSON_CHECK_OPTION_COUNT
+    ? (rawAnswer as number)
+    : 0;
+
+  return {
+    enabled: true,
+    q: typeof quiz.q === 'string' ? quiz.q : '',
+    options,
+    answer,
+    explanation: typeof quiz.explanation === 'string' ? quiz.explanation : '',
+  };
+}
+
+// Step 2 폼 값을 저장 가능한 전용 이해 확인 문제로 검증한다.
+function validateLessonCheck(check: LessonCheckFormState): ParseResult<LessonCheckQuiz> {
+  const q = check.q.trim();
+  if (!q) return { ok: false, error: '이해 확인 문제의 질문을 입력해 주세요.' };
+
+  const slots = Array.from(
+    { length: LESSON_CHECK_OPTION_COUNT },
+    (_, index) => (check.options[index] ?? '').trim(),
+  );
+  const options = slots.filter(Boolean);
+  if (options.length < 2) return { ok: false, error: '이해 확인 문제의 보기를 2개 이상 입력해 주세요.' };
+
+  const keys = options.map(option => option.normalize('NFKC').replace(/\s+/gu, '').toLowerCase());
+  if (new Set(keys).size !== options.length) {
+    return { ok: false, error: '이해 확인 문제의 보기 내용이 서로 달라야 해요.' };
+  }
+
+  const answer = check.answer;
+  if (!Number.isInteger(answer) || answer < 0 || answer >= slots.length || !slots[answer]) {
+    return { ok: false, error: '이해 확인 문제의 정답 보기를 선택해 주세요.' };
+  }
+  const compactAnswer = slots.slice(0, answer).filter(Boolean).length;
+
+  const explanation = check.explanation.trim();
+  return {
+    ok: true,
+    value: {
+      type: 'quiz',
+      lessonCheck: true,
+      q,
+      options,
+      answer: compactAnswer,
+      ...(explanation ? { explanation } : {}),
+    },
+  };
+}
+
+// 기본 visuals의 그래프·표·일반 퀴즈 등은 그대로 두고 lessonCheck 퀴즈만 갱신·추가·제거한다.
+export function mergeLessonCheckIntoVisuals(
+  baseVisuals: unknown,
+  check: LessonCheckFormState,
+): WordRow['visuals'] {
+  const base = Array.isArray(baseVisuals) ? baseVisuals : [];
+  const quiz = check.enabled ? validateLessonCheck(check) : null;
+  if (check.enabled && quiz && !quiz.ok) return (base.length > 0 ? base : null) as WordRow['visuals'];
+
+  const merged: unknown[] = [];
+  let inserted = false;
+  for (const item of base) {
+    if (isLessonCheckVisual(item)) {
+      if (quiz?.ok && !inserted) {
+        merged.push(quiz.value);
+        inserted = true;
+      }
+      continue;
+    }
+    merged.push(item);
+  }
+  if (quiz?.ok && !inserted) merged.push(quiz.value);
+
+  return (merged.length > 0 ? merged : null) as WordRow['visuals'];
+}
+
+// 고급 visuals JSON 입력란에는 전용 이해 확인 문제를 빼고 보여 준다. 저장할 때 Step 2 값과 합친다.
+export function stripLessonCheckVisuals(visuals: unknown): unknown {
+  if (visuals === null || visuals === undefined) return null;
+  if (!Array.isArray(visuals)) return visuals;
+  return visuals.filter(item => !isLessonCheckVisual(item));
+}
+
+export function hasActiveLessonCheck(visuals: unknown): boolean {
+  const check = extractLessonCheck(visuals);
+  return check.enabled && check.explanation.trim() !== '' && validateLessonCheck(check).ok;
+}
+
 export type WordFormState = {
   id: string;
   word: string;
@@ -97,6 +228,7 @@ export type WordFormState = {
   related_words: string;
   sources: string;
   visuals: string;
+  lessonCheck: LessonCheckFormState;
 };
 
 export function emptyWordForm(nextId?: number): WordFormState {
@@ -112,11 +244,14 @@ export function emptyWordForm(nextId?: number): WordFormState {
     related_words: '',
     sources: '',
     visuals: '',
+    lessonCheck: emptyLessonCheckForm(),
   };
 }
 
 export function wordToForm(row: WordRow): WordFormState {
   const difficulty = row.difficulty === 1 || row.difficulty === 3 ? String(row.difficulty) : '2';
+  const baseVisuals = stripLessonCheckVisuals(row.visuals);
+  const hasBaseVisuals = Array.isArray(baseVisuals) ? baseVisuals.length > 0 : baseVisuals !== null && baseVisuals !== undefined;
   return {
     id: String(row.id),
     word: row.word,
@@ -128,7 +263,8 @@ export function wordToForm(row: WordRow): WordFormState {
     difficulty: difficulty as WordFormState['difficulty'],
     related_words: formatListInput(row.related_words),
     sources: formatListInput(row.sources),
-    visuals: formatVisualsForEdit(row.visuals),
+    visuals: hasBaseVisuals ? formatVisualsForEdit(baseVisuals) : '',
+    lessonCheck: extractLessonCheck(row.visuals),
   };
 }
 
@@ -155,6 +291,10 @@ function buildWordFields(form: WordFormState): ParseResult<WordFields> {
 
   const visuals = parseVisualsInput(form.visuals);
   if (!visuals.ok) return visuals;
+  if (form.lessonCheck.enabled) {
+    const lessonCheck = validateLessonCheck(form.lessonCheck);
+    if (!lessonCheck.ok) return lessonCheck;
+  }
 
   return {
     ok: true,
@@ -168,7 +308,7 @@ function buildWordFields(form: WordFormState): ParseResult<WordFields> {
       difficulty: Number(form.difficulty),
       related_words: splitListInput(form.related_words),
       sources: splitListInput(form.sources),
-      visuals: visuals.value,
+      visuals: mergeLessonCheckIntoVisuals(visuals.value, form.lessonCheck),
     },
   };
 }

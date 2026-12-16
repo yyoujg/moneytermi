@@ -25,7 +25,7 @@ const NavBar = () => {
   const { hydrated, missions, xp } = useAppContext();
   const [seenLeagueWeek, setSeenLeagueWeek] = useState<string | null>(null);
 
-  const HIDDEN_PATHS = ['/quiz', '/lesson-check', '/lesson-intro', '/word-card', '/review', '/league/rules', '/welcome'];
+  const HIDDEN_PATHS = ['/quiz', '/lesson-check', '/lesson-intro', '/word-card', '/step-learning', '/review', '/league/rules', '/welcome'];
   const hidden = HIDDEN_PATHS.some(p => pathname.startsWith(p));
   const currentLeagueWeek = String(weekStart());
   const hasQuestUpdate = hydrated && Object.values(missions).some(m => !m.isRewarded && m.current >= m.target);
