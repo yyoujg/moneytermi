@@ -111,13 +111,15 @@ type LessonCheckQuiz = Extract<WordVisual, { type: 'quiz' }>;
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
-const isLessonCheckVisual = (value: unknown): boolean =>
+const isLessonCheckVisual = (value: unknown): value is LessonCheckQuiz =>
   isRecord(value) && value.type === 'quiz' && value.lessonCheck === true;
 
 export function extractLessonCheck(visuals: unknown): LessonCheckFormState {
   const empty = emptyLessonCheckForm();
   if (!Array.isArray(visuals)) return empty;
-  const quiz = visuals.find(isLessonCheckVisual);
+  // Array.isArray는 unknown을 any[]로 좁히므로, find가 unknown 항목을 돌려주도록 한 번 더 좁힌다.
+  const items: unknown[] = visuals;
+  const quiz = items.find(isLessonCheckVisual);
   if (!quiz) return empty;
 
   const rawOptions = Array.isArray(quiz.options)
