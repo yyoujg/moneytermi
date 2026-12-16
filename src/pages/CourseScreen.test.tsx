@@ -126,7 +126,7 @@ const mount = async (entry = '/course?topic=0') => {
           <Route path="/course" element={<CourseScreen key="home" />} />
           <Route path="/course/topics" element={<CourseScreen key="catalog" />} />
           <Route path="/lesson-intro" element={<LessonIntroScreen />} />
-          <Route path="/word-card" element={<div>단어 카드</div>} />
+          <Route path="/step-learning" element={<div>스텝 학습</div>} />
           <Route path="/quiz" element={<div>퀴즈 화면</div>} />
           <Route path="/review" element={<div>복습 화면</div>} />
         </Routes>
@@ -369,7 +369,7 @@ describe('CourseScreen energy gates', () => {
 
     expect(spendEnergy).toHaveBeenCalledWith(1, 'lesson', 'c1-l0:1,2,3,4');
     expect(state.openShop).toHaveBeenCalledWith('energy');
-    expect(container.textContent).not.toContain('단어 카드');
+    expect(container.textContent).not.toContain('스텝 학습');
   });
 
   it('연속 탭은 에너지 차감과 이동을 한 번만 실행한다', async () => {
@@ -388,7 +388,7 @@ describe('CourseScreen energy gates', () => {
     await act(async () => { resolveSpend(true); });
     expect(container.querySelector('[data-location]')).toHaveTextContent('/lesson-intro');
     await passLessonIntro();
-    expect(container.textContent).toContain('단어 카드');
+    expect(container.textContent).toContain('스텝 학습');
   });
 
   it('완료 레슨 재진입은 에너지를 다시 쓰지 않는다', async () => {
@@ -402,7 +402,7 @@ describe('CourseScreen energy gates', () => {
     expect(state.spendEnergy).not.toHaveBeenCalled();
     expect(state.spendPoints).not.toHaveBeenCalled();
     expect(state.claimFirstLesson).not.toHaveBeenCalled();
-    expect(container.textContent).toContain('단어 카드');
+    expect(container.textContent).toContain('스텝 학습');
   });
 
   it('포인트가 없어도 지금 순서인 첫 레슨을 에너지로 시작한다', async () => {
@@ -410,7 +410,7 @@ describe('CourseScreen energy gates', () => {
     const { container, clickButtonContaining } = await mount('/course?topic=0');
     await clickButtonContaining('용어1');
     await passLessonIntro();
-    expect(container.textContent).toContain('단어 카드');
+    expect(container.textContent).toContain('스텝 학습');
     expect(state.spendPoints).not.toHaveBeenCalled();
     expect(state.spendEnergy).toHaveBeenCalledWith(1, 'lesson', 'c1-l0:1,2,3,4');
   });
@@ -421,7 +421,7 @@ describe('CourseScreen energy gates', () => {
     expect(container.textContent).toContain('완료');
     await clickButtonContaining('용어5');
     await passLessonIntro();
-    expect(container.textContent).toContain('단어 카드');
+    expect(container.textContent).toContain('스텝 학습');
   });
 
   it('새 레슨 앞에 과거 용어 인출 문제가 있으면 먼저 퀴즈로 보낸다', async () => {
@@ -437,7 +437,7 @@ describe('CourseScreen energy gates', () => {
     expect(container.textContent).toContain('새 용어 4개. 아는 척할 거리 들어간다.');
     await passLessonIntro();
     expect(container.textContent).toContain('퀴즈 화면');
-    expect(container.textContent).not.toContain('단어 카드');
+    expect(container.textContent).not.toContain('스텝 학습');
   });
 
   it('코스 복습은 에너지를 쓰지 않고 복습 퀴즈로 간다', async () => {
@@ -486,7 +486,7 @@ describe('학습 주제의 역할 아이콘', () => {
     expect(container.querySelector('.course-node-current [data-learning-status]')).toHaveTextContent('진행 중');
     await clickButtonContaining('용어1');
     await passLessonIntro();
-    expect(container.textContent).toContain('단어 카드');
+    expect(container.textContent).toContain('스텝 학습');
     expect(state.spendEnergy).toHaveBeenCalledWith(1, 'lesson', 'c1-l0:1,2,3,4');
   });
 
