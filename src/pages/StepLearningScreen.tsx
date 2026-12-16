@@ -106,7 +106,7 @@ const StepLearningScreen = () => {
           <section className="learning-completion-card relative w-full max-w-sm flex flex-col items-center gap-5 px-5 py-8" aria-labelledby="step-summary-title">
             <img className="learning-completion-character" src="/otter/v5/otter-cheer.svg" data-otter="cheer" alt="" aria-hidden="true" width={128} height={128} />
             <div className="text-center anim-fade-up" style={{ '--i': 1 } as CSSProperties}>
-              <h2 id="step-summary-title" className="type-result-title mb-1!">🎯 오늘 배운 내용 총정리</h2>
+              <h2 id="step-summary-title" className="type-result-title mb-1!">오늘 배운 내용 총정리</h2>
               <p className="type-supporting break-keep">{sessionWords.length}개 용어, 핵심만 한눈에 다시 보자.</p>
             </div>
             <ul className="step-summary-list" aria-label="오늘 배운 용어" data-step-summary>

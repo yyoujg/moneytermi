@@ -123,7 +123,7 @@ function LessonCheckPreview({ form }: { form: WordFormState }) {
       </div>
 
       <div className="admin-preview-screen" data-preview="summary">
-        <h4 className="admin-preview-summary-title">🎯 오늘 배운 내용 총정리</h4>
+        <h4 className="admin-preview-summary-title">오늘 배운 내용 총정리</h4>
         <ul className="admin-preview-summary-list" aria-label="미리보기 총정리">
           <li>
             <strong>{word || '단어명'}</strong>
