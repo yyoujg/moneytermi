@@ -277,7 +277,8 @@ const QuizScreen = () => {
   return (
     <div className="quiz-screen practice-screen app-soft-screen flex flex-col h-full">
       <QuizProgressHeader
-        label={retrying ? `다시 풀기 · 남은 ${quizQueue.length - currentQuizIndex}문제` : `${sessionLabel} · ${currentQuizIndex + 1} / ${baseQueue.length}`}
+        label={retrying ? '다시 풀기' : sessionLabel}
+        right={<span className="quiz-progress-count">{retrying ? `남은 ${quizQueue.length - currentQuizIndex}문제` : <><strong>{currentQuizIndex + 1}</strong> / {baseQueue.length}</>}</span>}
         progress={progressPercent}
         streakText={streakMessage}
         durationClass="duration-500"
@@ -322,7 +323,7 @@ const QuizScreen = () => {
             }
             const tag = !showGrading ? (isSelected && status !== 'idle' ? '내 답' : null) : isCorrectOption ? '정답' : isSelected ? '내 답' : null;
             const markerClass = !showGrading
-              ? isSelected ? 'bg-[var(--color-brand-action)] text-[var(--color-on-brand)]' : 'border border-[var(--color-line-strong)] bg-[var(--color-card)] text-[var(--color-ink-3)]'
+              ? isSelected ? 'quiz-option-radio' : 'border-2 border-[var(--color-line-strong)] bg-[var(--color-card)]'
               : isCorrectOption
                 ? 'text-[var(--accent-green-ink)]'
                 : isSelected
@@ -343,7 +344,7 @@ const QuizScreen = () => {
                 style={{ borderRadius: 'var(--space-4)' }}
               >
                 <span className={`quiz-option-marker w-7 h-7 shrink-0 flex items-center justify-center text-xs font-semibold ${markerClass}`} aria-hidden="true">
-                  {showGrading && isCorrectOption ? <Check size={16} strokeWidth={3} /> : showGrading && isSelected ? <X size={16} strokeWidth={3} /> : i + 1}
+                  {showGrading && isCorrectOption ? <Check size={16} strokeWidth={3} /> : showGrading && isSelected ? <X size={16} strokeWidth={3} /> : null}
                 </span>
                 <span className="quiz-option-label min-w-0 flex-1">{keepShortUnitsTogether(opt.label)}</span>
                 {tag && (

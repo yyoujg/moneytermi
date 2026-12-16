@@ -28,9 +28,6 @@
 .quiz-screen .quiz-option-marker { border-radius: var(--shape-full); line-height: 1; }
 .quiz-screen .quiz-option-label { line-height: var(--line-height-body); overflow-wrap: anywhere; }
 .quiz-screen .quiz-option[data-option-state] .quiz-option-label { font-weight: var(--font-weight-semibold); }
-.quiz-screen .quiz-option[data-option-state]::before { position: absolute; inset-block: var(--space-3); left: 0; width: 3px; border-radius: var(--shape-full); background: var(--color-brand-action); content: ''; }
-.quiz-screen .quiz-option[data-option-state='correct']::before { background: var(--accent-green-ink); }
-.quiz-screen .quiz-option[data-option-state='wrong']::before { background: var(--color-danger-foreground); }
 .practice-screen input.practice-answer-input { border-width: 2px; border-style: solid; border-radius: var(--space-4); }
 .practice-answer-input:focus-visible { outline: 2px solid var(--color-brand-line); outline-offset: 3px; }
 .practice-answer-input:disabled { opacity: 1; -webkit-text-fill-color: currentColor; }
@@ -43,3 +40,8 @@
 .practice-save-status { color: var(--color-ink-2); font-size: var(--font-size-body); line-height: var(--line-height-body); }
 :is(.learning-completion-screen, .review-complete-screen)[data-result-theme] :is(.learning-completion-footer, .review-complete-footer) { padding: var(--space-3) var(--space-5) max(var(--space-6), env(safe-area-inset-bottom)); }
 .review-complete-screen[data-result-theme] .review-complete-hero h1 { font-family: var(--font-family-display) !important; font-size: var(--font-size-result-title); }
+.quiz-progress-count { margin-left: auto; color: var(--color-ink-3); font-size: var(--font-size-label); font-variant-numeric: tabular-nums; }
+.quiz-progress-count strong { color: var(--color-ink); font-weight: var(--font-weight-bold); }
+.quiz-screen .quiz-option-marker { width: 22px; height: 22px; }
+.quiz-screen .quiz-option-marker.quiz-option-radio { border: 7px solid var(--color-brand-action); background: var(--color-card); transition: border-width var(--dur-fast) ease-out; }
+@media (prefers-reduced-motion: reduce) { .quiz-screen .quiz-option-marker.quiz-option-radio { transition: none; } }
