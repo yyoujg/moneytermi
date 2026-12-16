@@ -9,7 +9,7 @@ import LessonIntroScreen, { LESSON_INTRO_MS } from './LessonIntroScreen';
 vi.mock('../lib/analytics', () => ({ logClick: vi.fn() }));
 Object.defineProperty(globalThis, 'IS_REACT_ACT_ENVIRONMENT', { value: true, configurable: true });
 
-const word = (id: number): Word => ({ id, word: `용어${id}`, meaning: '뜻', detailedMeaning: '', newsExample: '', hint: '', difficulty: 1 });
+const word = (id: number): Word => ({ id, word: `용어${id}`, meaning: '뜻', detailedMeaning: '', newsExample: '', difficulty: 1 });
 
 let cleanup = () => {};
 afterEach(() => { cleanup(); vi.clearAllMocks(); });

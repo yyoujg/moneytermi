@@ -53,7 +53,7 @@ const Destination = () => {
   return <div>{location.pathname} {JSON.stringify(location.state)}</div>;
 };
 const mount = (visuals: Word['visuals']) => {
-  const word: Word = { id: 1, word: '용어', meaning: '뜻', detailedMeaning: '', newsExample: '', hint: '', difficulty: 1, visuals };
+  const word: Word = { id: 1, word: '용어', meaning: '뜻', detailedMeaning: '', newsExample: '', difficulty: 1, visuals };
   const container = document.createElement('div');
   document.body.appendChild(container);
   const root = createRoot(container);
@@ -103,7 +103,7 @@ describe('레슨 완료 후 다음 행동', () => {
 
 const makeWord = (id: number, name: string, relatedWords: string[] = []): Word => ({
   id, word: name, meaning: `${name}의 뜻 (${id})`, detailedMeaning: `${name}의 상세 설명이야.`,
-  newsExample: '', hint: '', difficulty: 1, relatedWords,
+  newsExample: '', difficulty: 1, relatedWords,
 });
 
 const mountLesson = (autoAdvance = true, example = '', studyWord = makeWord(2, '학습 용어', ['같은 코스', '다른 코스']), initialIndex = 0) => {

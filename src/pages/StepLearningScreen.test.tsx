@@ -44,7 +44,6 @@ const makeWord = (id: number, name: string, visuals?: WordVisual[]): Word => ({
   detailedMeaning: `핵심 뜻 ${id}이야. 더 쉬운 설명 ${id}.`,
   learningExample: `학습용 가정: ${name}으로 계산하는 예시야.`,
   newsExample: '',
-  hint: '',
   difficulty: 1,
   visuals,
 });

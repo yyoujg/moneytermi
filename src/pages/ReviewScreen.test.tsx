@@ -47,7 +47,6 @@ const word = (id: number): Word => ({
   meaning: `뜻${id}`,
   detailedMeaning: `상세${id}`,
   newsExample: '',
-  hint: `ㅎ${id}`,
   difficulty: 1,
 });
 

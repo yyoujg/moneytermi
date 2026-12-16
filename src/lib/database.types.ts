@@ -186,7 +186,6 @@ export type Database = {
           detailed_meaning: string;
           news_example: string;
           learning_example: string | null;
-          hint: string;
           difficulty: number;
           related_words: string[] | null;
           visuals: Json | null;
@@ -199,7 +198,6 @@ export type Database = {
           detailed_meaning: string;
           news_example: string;
           learning_example?: string | null;
-          hint: string;
           difficulty?: number;
           related_words?: string[] | null;
           visuals?: Json | null;
@@ -212,7 +210,6 @@ export type Database = {
           detailed_meaning?: string;
           news_example?: string;
           learning_example?: string | null;
-          hint?: string;
           difficulty?: number;
           related_words?: string[] | null;
           visuals?: Json | null;

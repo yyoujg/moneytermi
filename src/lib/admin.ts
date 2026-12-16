@@ -225,7 +225,6 @@ export type WordFormState = {
   detailed_meaning: string;
   news_example: string;
   learning_example: string;
-  hint: string;
   difficulty: '1' | '2' | '3';
   related_words: string;
   sources: string;
@@ -241,7 +240,6 @@ export function emptyWordForm(nextId?: number): WordFormState {
     detailed_meaning: '',
     news_example: '',
     learning_example: '',
-    hint: '',
     difficulty: '2',
     related_words: '',
     sources: '',
@@ -261,7 +259,6 @@ export function wordToForm(row: WordRow): WordFormState {
     detailed_meaning: row.detailed_meaning,
     news_example: row.news_example,
     learning_example: row.learning_example ?? '',
-    hint: row.hint,
     difficulty: difficulty as WordFormState['difficulty'],
     related_words: formatListInput(row.related_words),
     sources: formatListInput(row.sources),
@@ -283,7 +280,6 @@ function buildWordFields(form: WordFormState): ParseResult<WordFields> {
   const meaning = form.meaning.trim();
   const detailedMeaning = form.detailed_meaning.trim();
   const newsExample = form.news_example.trim();
-  const hint = form.hint.trim();
   if (!word) return { ok: false, error: '단어명을 입력해 주세요.' };
   if (!meaning) return { ok: false, error: '한 줄 뜻을 입력해 주세요.' };
   if (!detailedMeaning) return { ok: false, error: '상세 설명을 입력해 주세요.' };
@@ -305,7 +301,6 @@ function buildWordFields(form: WordFormState): ParseResult<WordFields> {
       detailed_meaning: detailedMeaning,
       news_example: newsExample,
       learning_example: form.learning_example.trim() || null,
-      hint,
       difficulty: Number(form.difficulty),
       related_words: splitListInput(form.related_words),
       sources: splitListInput(form.sources),
