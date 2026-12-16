@@ -288,7 +288,6 @@ function buildWordFields(form: WordFormState): ParseResult<WordFields> {
   if (!meaning) return { ok: false, error: '한 줄 뜻을 입력해 주세요.' };
   if (!detailedMeaning) return { ok: false, error: '상세 설명을 입력해 주세요.' };
   if (!newsExample) return { ok: false, error: '뉴스 예문을 입력해 주세요.' };
-  if (!hint) return { ok: false, error: '초성 힌트를 입력해 주세요.' };
   if (!['1', '2', '3'].includes(form.difficulty)) return { ok: false, error: '난이도는 1~3 중 하나여야 해요.' };
 
   const visuals = parseVisualsInput(form.visuals);

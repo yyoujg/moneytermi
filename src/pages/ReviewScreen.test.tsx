@@ -221,10 +221,9 @@ describe('복습 답안의 확정 저장', () => {
     if (failure === 'null') state.submitQuizAnswer.mockResolvedValueOnce(null);
     else state.submitQuizAnswer.mockRejectedValueOnce(new Error('통신 실패'));
     const { container, submit, input, click } = await mount([word(1)]);
-    await click('초성 힌트');
     await submit('용어1');
     const payload = [...state.submitQuizAnswer.mock.calls[0]];
-    expect(payload).toEqual([1, '용어1', 'typed', true, true, expect.any(String)]);
+    expect(payload).toEqual([1, '용어1', 'typed', false, true, expect.any(String)]);
     expect(payload[5]).not.toBe('');
     expect(container.querySelector('[aria-live="polite"]')).toHaveTextContent('답안 저장을 확인하지 못했어');
     expect(document.activeElement).toHaveTextContent('다시 저장하기');
@@ -237,7 +236,7 @@ describe('복습 답안의 확정 저장', () => {
     await click('다시 저장하기');
     expect(state.submitQuizAnswer).toHaveBeenCalledTimes(2);
     expect(state.submitQuizAnswer.mock.calls[1]).toEqual(payload);
-    expect(state.recordReview).toHaveBeenCalledWith(1, true, true);
+    expect(state.recordReview).toHaveBeenCalledWith(1, true, false);
     await act(async () => { vi.advanceTimersByTime(900); });
     expect(container.querySelector('[data-review-correct]')).toHaveTextContent('1개');
   });
@@ -250,7 +249,6 @@ describe('복습 답안의 확정 저장', () => {
     expect(container).toHaveTextContent('다시 저장하기');
     expect(input()).toBeDisabled();
     expect(feedbackCorrect).not.toHaveBeenCalled();
-    await click('초성 힌트');
     await click('건너뛰기');
     await act(async () => { vi.advanceTimersByTime(5000); });
     expect(container).toHaveTextContent('복습 1 / 1');
@@ -262,7 +260,7 @@ describe('복습 답안의 확정 저장', () => {
     expect(container.querySelector('[data-review-correct]')).toHaveTextContent('1개');
   });
 
-  it('저장 중 이중 클릭·엔터·건너뛰기·힌트 변경을 막는다', async () => {
+  it('저장 중 이중 클릭·엔터·건너뛰기를 막는다', async () => {
     const grading = deferred<QuizAnswerResult>();
     state.submitQuizAnswer.mockReturnValue(grading.promise);
     const { container, submit, input, click } = await mount([word(1), word(2)]);
@@ -270,7 +268,6 @@ describe('복습 답안의 확정 저장', () => {
     expect(input()).toBeDisabled();
     expect([...container.querySelectorAll('button')].every(button => button.disabled)).toBe(true);
     await click('저장 중');
-    await click('초성 힌트');
     await click('건너뛰기');
     await act(async () => {
       container.querySelector('form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));

@@ -536,15 +536,6 @@ export default function WordAdminPanel() {
                 <option value="3">3 · 심화</option>
               </select>
             </label>
-            <label className="admin-field">
-              <span className="admin-label">초성 힌트</span>
-              <input
-                className="admin-input"
-                value={form.hint}
-                onChange={event => setForm(prev => ({ ...prev, hint: event.target.value }))}
-                placeholder="예: ㄱㅅㅈㅅ"
-              />
-            </label>
           </div>
 
           <label className="admin-field">
