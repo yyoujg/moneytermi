@@ -25,6 +25,14 @@ export function isAdminEmail(email: string | null | undefined, allowed: string[]
   return allowed.includes(email.trim().toLowerCase());
 }
 
+export const OTP_CODE_LENGTH = 6;
+
+// 6자리 인증번호만 로그인에 쓴다. 공백이나 문자가 섞이면 null.
+export function normalizeOtpToken(value: string): string | null {
+  const token = value.replace(/\s+/g, '');
+  return new RegExp(`^\\d{${OTP_CODE_LENGTH}}$`).test(token) ? token : null;
+}
+
 // PostgREST or() 필터 문법에 들어가는 문자를 제거한다.
 export function sanitizeSearchInput(value: string): string {
   return value
@@ -271,6 +279,12 @@ export function adminErrorMessage(error: unknown): string {
   }
   if (code === 'PGRST116') {
     return '대상 데이터를 찾지 못했어요. 이미 삭제됐는지 확인해 주세요.';
+  }
+  if (code === 'otp_expired' || /token has expired or is invalid/i.test(raw)) {
+    return '인증번호가 올바르지 않거나 만료됐어요. 새 인증번호를 받아 다시 시도해 주세요.';
+  }
+  if (code === 'over_email_send_rate_limit' || /email rate limit|only request this after/i.test(raw)) {
+    return '인증 메일을 너무 자주 요청했어요. 잠시 뒤에 다시 시도해 주세요.';
   }
   return raw || '요청을 처리하지 못했어요.';
 }

@@ -11,6 +11,7 @@ import {
   formatListInput,
   formatVisualsForEdit,
   isAdminEmail,
+  normalizeOtpToken,
   parseAdminEmails,
   parseVisualsInput,
   parseWordId,
@@ -193,6 +194,20 @@ describe('코스 폼 변환', () => {
   });
 });
 
+describe('OTP 인증번호', () => {
+  it('6자리 숫자만 인증번호로 받고 공백은 버린다', () => {
+    expect(normalizeOtpToken(' 123 456 ')).toBe('123456');
+    expect(normalizeOtpToken('654321')).toBe('654321');
+  });
+
+  it('자릿수가 다르거나 숫자가 아니면 거부한다', () => {
+    expect(normalizeOtpToken('12345')).toBeNull();
+    expect(normalizeOtpToken('1234567')).toBeNull();
+    expect(normalizeOtpToken('12a456')).toBeNull();
+    expect(normalizeOtpToken('')).toBeNull();
+  });
+});
+
 describe('표시·오류 도우미', () => {
   it('난이도 숫자를 이름으로 바꾼다', () => {
     expect(difficultyLabel(1)).toBe('기초');
@@ -204,5 +219,14 @@ describe('표시·오류 도우미', () => {
     expect(adminErrorMessage({ code: '42501', message: 'new row violates row-level security policy' })).toContain('권한이 없어요');
     expect(adminErrorMessage({ code: '23505', message: 'duplicate key value' })).toContain('이미 같은 값');
     expect(adminErrorMessage(new Error('네트워크 오류'))).toBe('네트워크 오류');
+  });
+
+  it('만료된 인증번호와 재전송 한도 오류를 안내 문구로 바꾼다', () => {
+    expect(adminErrorMessage({ code: 'otp_expired', message: 'Token has expired or is invalid' })).toContain(
+      '인증번호가 올바르지 않거나 만료됐어요',
+    );
+    expect(
+      adminErrorMessage({ code: 'over_email_send_rate_limit', message: 'Email rate limit exceeded' }),
+    ).toContain('너무 자주 요청했어요');
   });
 });
