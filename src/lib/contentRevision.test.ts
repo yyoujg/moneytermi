@@ -73,7 +73,7 @@ describe('운영 뜻·퀴즈 콘텐츠 수정안', () => {
         expect(quiz.answer).toBeLessThan(quiz.options.length);
         const item = buildCustomQuizItem(quiz);
         expect(item.options.filter(option => option.isCorrect).map(option => option.label)).toEqual([quiz.options[quiz.answer]]);
-        const word: Word = { id: row.wordId, word: row.word, meaning: '', detailedMeaning: '', newsExample: '', hint: '', difficulty: 1, visuals: [quiz] };
+        const word: Word = { id: row.wordId, word: row.word, meaning: '', detailedMeaning: '', newsExample: '', difficulty: 1, visuals: [quiz] };
         const submitted = buildQuizItem('custom', word, [], []);
         expect(submitted.options.find(option => option.isCorrect)?.answer).toBe(row.word);
         expect(submitted.options.filter(option => !option.isCorrect).every(option => key(option.answer) !== key(row.word))).toBe(true);

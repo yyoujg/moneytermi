@@ -123,7 +123,7 @@ function LessonCheckPreview({ form }: { form: WordFormState }) {
       </div>
 
       <div className="admin-preview-screen" data-preview="summary">
-        <h4 className="admin-preview-summary-title">🎯 오늘 배운 내용 총정리</h4>
+        <h4 className="admin-preview-summary-title">오늘 배운 내용 총정리</h4>
         <ul className="admin-preview-summary-list" aria-label="미리보기 총정리">
           <li>
             <strong>{word || '단어명'}</strong>
@@ -535,15 +535,6 @@ export default function WordAdminPanel() {
                 <option value="2">2 · 중급</option>
                 <option value="3">3 · 심화</option>
               </select>
-            </label>
-            <label className="admin-field">
-              <span className="admin-label">초성 힌트</span>
-              <input
-                className="admin-input"
-                value={form.hint}
-                onChange={event => setForm(prev => ({ ...prev, hint: event.target.value }))}
-                placeholder="예: ㄱㅅㅈㅅ"
-              />
             </label>
           </div>
 

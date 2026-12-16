@@ -26,7 +26,6 @@ type ReviewAttempt = Readonly<{
   requestId: string;
   wordId: number;
   answer: string;
-  hint: boolean;
   sessionStart: boolean;
   receipt?: QuizAnswerResult;
 }>;
@@ -50,7 +49,6 @@ const QuizPage = () => {
   const [index, setIndex] = useState(0);
   const [input, setInput] = useState('');
   const [status, setStatus] = useState<Status>('idle');
-  const [showHint, setShowHint] = useState(false);
   const [combo, setCombo] = useState(0);
   const [totalCorrect, setTotalCorrect] = useState(0);
   const [firstCorrect, setFirstCorrect] = useState(0);
@@ -97,7 +95,6 @@ const QuizPage = () => {
     setIndex((i) => i + 1);
     setInput('');
     setStatus('idle');
-    setShowHint(false);
   };
 
   const handleSubmit = async (e?: React.FormEvent) => {
@@ -110,7 +107,6 @@ const QuizPage = () => {
         requestId: createQuizRequestId(),
         wordId: word.id,
         answer: input,
-        hint: showHint,
         sessionStart: index === 0,
       });
     }
@@ -121,7 +117,7 @@ const QuizPage = () => {
       let attempt = attemptRef.current;
       if (!attempt.receipt) {
         const receipt = await submitQuizAnswer(
-          attempt.wordId, attempt.answer, 'typed', attempt.hint, attempt.sessionStart, attempt.requestId,
+          attempt.wordId, attempt.answer, 'typed', false, attempt.sessionStart, attempt.requestId,
         );
         if (!mountedRef.current) return;
         if (!receipt) throw new Error('답안 저장 미확인');
@@ -132,14 +128,14 @@ const QuizPage = () => {
       const firstAttempt = !reviewRecordedIds.current.has(attempt.wordId);
       // 서버 영수증을 보관하므로 SRS만 실패하면 채점·보상 없이 저장만 재시도한다.
       if (firstAttempt) {
-        const saved = await recordReview(attempt.wordId, receipt.correct, attempt.hint);
+        const saved = await recordReview(attempt.wordId, receipt.correct, false);
         if (!mountedRef.current) return;
         if (saved !== true) throw new Error('복습 저장 미확인');
         reviewRecordedIds.current.add(attempt.wordId);
         if (receipt.correct) setFirstCorrect(value => value + 1);
       }
 
-      logClick('quiz_answer', { mode: 'review', word_id: attempt.wordId, correct: receipt.correct, first_attempt: firstAttempt, used_hint: attempt.hint });
+      logClick('quiz_answer', { mode: 'review', word_id: attempt.wordId, correct: receipt.correct, first_attempt: firstAttempt, used_hint: false });
       setCombo(receipt.combo);
       if (receipt.correct) {
         feedbackCorrect(soundOn, vibrationOn, receipt.combo);
@@ -204,14 +200,7 @@ const QuizPage = () => {
 
           <p className="quiz-prompt-main text-lg font-bold text-[var(--color-ink)] leading-relaxed">{keepShortUnitsTogether(maskTerm(word.meaning, word.word))}</p>
 
-          {showHint && (
-            <p className="flex items-center gap-2 mt-4!">
-              <span className="text-xs text-[var(--color-ink-3)]">초성</span>
-              <span className="text-base font-bold text-[var(--color-ink)] tracking-wide">{word.hint}</span>
-            </p>
-          )}
-
-          {/* 사전 원문(detailedMeaning)은 길고 문어체라 답을 흘리기 쉬워 문제에는 뜻 한 줄과 초성 힌트만 둔다 */}
+          {/* 사전 원문(detailedMeaning)은 길고 문어체라 답을 흘리기 쉬워 문제에는 뜻 한 줄만 둔다 */}
         </Card>
 
         {/* 입력 + 제출 */}
@@ -257,15 +246,6 @@ const QuizPage = () => {
 
         {/* 하단 보조 버튼 */}
         <div className="flex gap-3">
-          {!showHint && (
-            <button
-              onClick={() => { if (status === 'idle' && !attemptRef.current && !submittingRef.current) setShowHint(true); }}
-              disabled={status !== 'idle'}
-              className="review-aux-button flex-1 flex items-center justify-center gap-1 active:opacity-70"
-            >
-              초성 힌트
-            </button>
-          )}
           <button
             onClick={() => { if (status === 'idle' && !attemptRef.current && !submittingRef.current) goNext(); }}
             disabled={status !== 'idle'}

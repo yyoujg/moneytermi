@@ -61,7 +61,6 @@ const word = (id: number): Word => ({
   meaning: '',
   detailedMeaning: '',
   newsExample: '',
-  hint: '',
   difficulty: 1,
 });
 

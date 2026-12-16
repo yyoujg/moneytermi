@@ -34,7 +34,6 @@ const wordRow: WordRow = {
   detailed_meaning: '자세한 설명',
   news_example: '뉴스 예문',
   learning_example: null,
-  hint: 'ㄱㅅㅈㅅ',
   difficulty: 2,
   related_words: ['비트코인', '가상자산공개(ICO)'],
   visuals: [{ type: 'text', title: '설명', body: '본문' }],
@@ -113,7 +112,6 @@ describe('단어 폼 변환', () => {
       meaning: '뜻',
       detailed_meaning: '자세한 설명',
       news_example: '예문',
-      hint: 'ㅅㄷㅇ',
       related_words: '가, 나, 가',
       sources: 'bok800',
       visuals: '[{"type":"text","title":"제목","body":"본문"}]',
@@ -128,7 +126,6 @@ describe('단어 폼 변환', () => {
         detailed_meaning: '자세한 설명',
         news_example: '예문',
         learning_example: null,
-        hint: 'ㅅㄷㅇ',
         difficulty: 2,
         related_words: ['가', '나'],
         sources: ['bok800'],
@@ -140,7 +137,7 @@ describe('단어 폼 변환', () => {
   it('필수 값이나 ID가 잘못되면 이유를 알려준다', () => {
     expect(buildWordInsert(emptyWordForm(1))).toEqual({ ok: false, error: '단어명을 입력해 주세요.' });
     expect(buildWordInsert({ ...emptyWordForm(1), id: 'abc' })).toEqual({ ok: false, error: 'ID는 1 이상의 정수여야 해요.' });
-    const base = { ...emptyWordForm(2), word: '단어', meaning: '뜻', detailed_meaning: '설명', news_example: '예문', hint: 'ㄷㅇ' };
+    const base = { ...emptyWordForm(2), word: '단어', meaning: '뜻', detailed_meaning: '설명', news_example: '예문' };
     expect(buildWordUpdate({ ...base, visuals: '{bad' }).ok).toBe(false);
     expect(buildWordUpdate(base)).toEqual({
       ok: true,
@@ -150,7 +147,6 @@ describe('단어 폼 변환', () => {
         detailed_meaning: '설명',
         news_example: '예문',
         learning_example: null,
-        hint: 'ㄷㅇ',
         difficulty: 2,
         related_words: [],
         sources: [],
@@ -255,7 +251,6 @@ describe('스텝형 학습 이해 확인 문제', () => {
       meaning: '뜻',
       detailed_meaning: '설명',
       news_example: '예문',
-      hint: 'ㄱㄱㅅㅈ',
     };
     const check = (patch: Partial<LessonCheckFormState>): LessonCheckFormState => ({
       enabled: true,
@@ -301,7 +296,6 @@ describe('스텝형 학습 이해 확인 문제', () => {
         detailed_meaning: '설명',
         news_example: '예문',
         learning_example: null,
-        hint: 'ㄱㄱㅅㅈ',
         difficulty: 2,
         related_words: [],
         sources: [],
@@ -344,7 +338,6 @@ describe('스텝형 학습 이해 확인 문제', () => {
       meaning: '뜻',
       detailed_meaning: '설명',
       news_example: '예문',
-      hint: 'ㄱㄱㅅㅈ',
       visuals: JSON.stringify([{ type: 'text', title: '제목', body: '본문' }, lessonCheckQuiz]),
     };
     const result = buildWordUpdate(base);

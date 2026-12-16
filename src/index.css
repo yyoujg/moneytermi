@@ -1308,7 +1308,7 @@ button.home-review-entry { border-bottom: 0; }
 .my-page-sections .my-page-panel.my-page-menu { padding: var(--space-2) 0; border-bottom: 0; }
 /* 목록 행 아이콘은 옅은 보라 둥근 사각 틀에 넣는다 */
 .home-review-icon { border-radius: var(--shape-inset); }
-/* 복습 보조 행동(초성 힌트·건너뛰기)은 외곽선 버튼: 채운 버튼은 정답 확인 하나 */
+/* 복습 보조 행동(건너뛰기)은 외곽선 버튼: 채운 버튼은 정답 확인 하나 */
 button.review-aux-button { min-height: var(--size-touch-min); border: 1px solid var(--color-line); border-radius: var(--shape-button); background: transparent; color: var(--color-ink-2); font-size: var(--font-size-label); font-weight: var(--font-weight-semibold); }
 button.review-aux-button:disabled { color: var(--color-ink-3); }
 /* 사용자 아바타: 그림 없이 첫 글자. 배경색은 ProfileAvatar가 토큰 중 하나로 정한다 */

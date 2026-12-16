@@ -22,7 +22,7 @@ const pack = raw as unknown as {
 const changes = pack.records.flatMap(row => row.quizEdits.map(edit => ({ ...edit, wordId: row.wordId, word: row.word })));
 const labelKey = (s: string) => s.normalize('NFKC').replace(/\s+/gu, '').toLowerCase();
 const makeWord = (id: number, word = String(id), visuals?: WordVisual[]): Word => ({
-  id, word, meaning: '검증용 뜻', detailedMeaning: '', newsExample: '', hint: '', difficulty: 1, visuals,
+  id, word, meaning: '검증용 뜻', detailedMeaning: '', newsExample: '', difficulty: 1, visuals,
 });
 
 describe('운영 용어·퀴즈 3차 교정', () => {

@@ -96,7 +96,6 @@ const setValue = async (field: HTMLInputElement | HTMLTextAreaElement, value: st
 
 const fillRequired = async (dialog: HTMLElement) => {
   await setValue(fieldByLabel(dialog, '단어명'), '가계수지');
-  await setValue(fieldByLabel(dialog, '초성 힌트'), 'ㄱㄱㅅㅈ');
   await setValue(fieldByLabel(dialog, '한 줄 뜻'), '살림 결산');
   await setValue(fieldByLabel(dialog, '상세 설명'), '수입과 지출을 비교해 남았는지 보는 결산이야.');
   await setValue(fieldByLabel(dialog, '뉴스 예문'), '가계수지 흑자 폭이 줄었다.');

@@ -6,7 +6,7 @@ import { buildCustomQuizItem, lessonChecks, type CustomQuiz } from './quiz';
 import type { Word } from '../types';
 
 const makeWord = (id: number): Word => ({
-  id, word: String(id), meaning: '', detailedMeaning: '', newsExample: '', hint: '', difficulty: 1,
+  id, word: String(id), meaning: '', detailedMeaning: '', newsExample: '', difficulty: 1,
 });
 const existing = new Set(manifest.existingCheckWordIds);
 const additions = new Map(pack.map(p => [p.wordId, p.quiz as CustomQuiz]));

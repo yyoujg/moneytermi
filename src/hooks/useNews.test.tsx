@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Word } from '../types';
 import { useNews } from './useNews';
 
-const words: Word[] = [{ id: 94, word: '규모의 경제', meaning: '', detailedMeaning: '', newsExample: '', hint: '', difficulty: 1 }];
+const words: Word[] = [{ id: 94, word: '규모의 경제', meaning: '', detailedMeaning: '', newsExample: '', difficulty: 1 }];
 
 const Probe = () => {
   const { newsItems, newsStatus, retryNews } = useNews(words, 0);

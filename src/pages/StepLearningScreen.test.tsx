@@ -44,7 +44,6 @@ const makeWord = (id: number, name: string, visuals?: WordVisual[]): Word => ({
   detailedMeaning: `핵심 뜻 ${id}이야. 더 쉬운 설명 ${id}.`,
   learningExample: `학습용 가정: ${name}으로 계산하는 예시야.`,
   newsExample: '',
-  hint: '',
   difficulty: 1,
   visuals,
 });
@@ -157,7 +156,7 @@ describe('스텝형 학습: 설명 → 즉시 확인 → 총정리', () => {
     view.click('오늘 배운 내용 정리하기');
 
     expect(mocks.setKnownWords).toHaveBeenCalledTimes(2);
-    expect(view.container).toHaveTextContent('🎯 오늘 배운 내용 총정리');
+    expect(view.container).toHaveTextContent('오늘 배운 내용 총정리');
     expect(view.container.querySelector('[data-step-summary]')).toBeInTheDocument();
     const summary = view.container.querySelector('[data-step-summary]')!;
     expect(summary.querySelectorAll('li')).toHaveLength(2);
@@ -247,7 +246,7 @@ describe('스텝형 학습: 설명 → 즉시 확인 → 총정리', () => {
     expect(view.container.querySelector('[data-step-feedback="correct"]')).toHaveTextContent('핵심 뜻 1');
     expect(view.container.querySelector('.step-check-feedback')).toHaveTextContent('정답. 제법인데?');
     view.click('오늘 배운 내용 정리하기');
-    expect(view.container).toHaveTextContent('🎯 오늘 배운 내용 총정리');
+    expect(view.container).toHaveTextContent('오늘 배운 내용 총정리');
   });
 
   it('문제 풀기 전 설명으로 돌아갈 수 있고 확인 단계는 연타해도 한 번만 완료한다', () => {

@@ -1,3 +1,22 @@
+## 2026-12-16 미배포 - 초성 힌트 삭제, 총정리 제목 이모지 삭제
+
+상태: 브랜치 `fix/remove-chosung-hint`, PR 전
+
+| 항목 | 내용 | 파일 |
+|---|---|---|
+| 복습 화면 | `초성 힌트` 버튼과 초성 표시 삭제. 힌트 사용 여부는 항상 `false`로 저장 | `src/pages/ReviewScreen.tsx` |
+| 어드민 | 단어 편집의 `초성 힌트` 입력과 필수 검사 삭제 | `src/components/admin/WordAdminPanel.tsx`, `src/lib/admin.ts` |
+| 데이터 | `Word.hint` 필드와 콘텐츠 번들의 초성 값 삭제 | `src/types.ts`, `src/lib/courseContent.ts`, `src/content/content.json` |
+| 스텝 학습 | 총정리 제목에서 이모지 삭제 | `src/pages/StepLearningScreen.tsx` |
+| DB | `words.hint` 열 삭제 SQL. 값은 `words_hint_backup_20261216`(RLS 켬)에 백업. **이 PR 배포 뒤** SQL 편집기에서 손으로 적용 | `supabase/content/drop-word-hint-20261216/` |
+
+미해결: DB SQL 적용(배포 뒤), 토스 앱 실기기 복습 화면 확인
+
+### 토스 콘솔 출시노트 (사용자 노출용)
+
+```
+- 복습 화면의 초성 힌트를 없앴어요.
+```
 ## 2026-12-02 머지·배포 · 검토 필요 (PR #77) - 앱 화면 문구 반말 통일
 
 상태: 2026-12-02 PR #77 머지(`33b5d70`), [자동 배포 46820814515](https://github.com/yyoujg/moneytermi/actions/runs/46820814515) 성공(14:56 KST 시작). deploymentId `01a23556-05ba-7a97-85d2-4543f51f2ed7`(PR #78 내용 포함). 실기기 `intoss-private://moneytermi?_deploymentId=01a23556-05ba-7a97-85d2-4543f51f2ed7&host=appsInTossHost`. 콘솔 번들 20261202-188, 12-02 검토 요청(검토 중). 머지 전: 전체 79개 파일·2,403개 테스트(Supabase 환경변수 없이), `npx tsc -b`, eslint(오류 0, 기존 경고 1) 통과.
