@@ -205,8 +205,8 @@
 
 ### 7-1. 아이콘
 
-- Phosphor 아이콘을 `src/components/ui/OtterIcons.tsx`로 감싸 쓴다. 글자색(`currentColor`)을 따른다.
-- 일반 아이콘은 보통 굵기 선형(`regular`). 꺾쇠·화살표·체크 같은 작은 조작 표시와 재화·통계 아이콘은 `bold`.
+- lucide 아이콘(shadcn/ui 기본)을 `src/components/ui/OtterIcons.tsx`로 감싸 쓴다. 글자색(`currentColor`)을 따른다.
+- 일반 아이콘은 선 굵기 1.75, 꺾쇠·화살표·체크 같은 작은 조작 표시는 2.5. 호출부 `strokeWidth`가 있으면 그 값을 쓴다.
 - 아이콘 크기는 16/20/24px 세 단계만 쓴다. 조작 표시 기본은 20px, 통계 아이콘 기본은 16px. 축하 모달의 큰 그림(48px 이상)만 예외.
 - 이모지를 아이콘으로 쓰지 않는다. 리그 1~3위도 숫자로 표시하고 금·은·동 원형 바탕(메달 색 토큰)으로 강조한다.
 - 키보드 포커스 링은 2px 강조 글자색(`--color-accent-foreground`)이다.

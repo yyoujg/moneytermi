@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ShareNetwork, LinkSimple, CircleNotch } from '@phosphor-icons/react';
+import { Share2, Link2, LoaderCircle } from './ui/OtterIcons';
 import { showModal } from './AlertModal';
 import { createAchievementImage, shareAchievementImage, type AchievementCard, type AchievementImage } from '../lib/achievementImage';
 import { logClick } from '../lib/analytics';
@@ -51,12 +51,12 @@ export const AchievementShareButton = ({ card, label = '이미지로 공유', cl
         if (result === 'unsupported') await shareTossLink(card.kind, message);
         if (result !== 'cancelled') logClick('achievement_image_share', { kind: card.kind, method: result === 'unsupported' ? 'link' : 'image' });
       });
-    }}>{!current || busy === 'image' ? <CircleNotch size={22} className="achievement-share-spinner" aria-hidden="true" /> : <ShareNetwork size={22} aria-hidden="true" />}</button>
+    }}>{!current || busy === 'image' ? <LoaderCircle size={22} className="achievement-share-spinner" aria-hidden="true" /> : <Share2 size={22} aria-hidden="true" />}</button>
     <button type="button" className="achievement-share-trigger" aria-label="친구에게 공유" title="친구에게 공유" disabled={busy !== null} aria-busy={busy === 'link'} onClick={() => {
       void run('link', async () => {
         logClick('achievement_link_share', { kind: card.kind });
         await shareTossLink(card.kind, message);
       });
-    }}>{busy === 'link' ? <CircleNotch size={22} className="achievement-share-spinner" aria-hidden="true" /> : <LinkSimple size={22} aria-hidden="true" />}</button>
+    }}>{busy === 'link' ? <LoaderCircle size={22} className="achievement-share-spinner" aria-hidden="true" /> : <Link2 size={22} aria-hidden="true" />}</button>
   </span>;
 };

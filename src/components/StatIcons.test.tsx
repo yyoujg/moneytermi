@@ -35,25 +35,25 @@ describe('재화와 학습 그림 아이콘', () => {
 describe('공용 아이콘 export 호환', () => {
   it('기존 이름과 장식용 svg 접근성을 유지한다', () => {
     const names = Object.keys(OtterIcons) as (keyof typeof OtterIcons)[];
-    expect(names).toHaveLength(46);
+    expect(names).toHaveLength(47);
     const el = mount(<>{names.map(name => { const Icon = OtterIcons[name] as React.ComponentType; return <Icon key={name} />; })}</>);
     expect(el.querySelector('img')).toBeNull();
     const icons = [...el.querySelectorAll('svg')];
     expect(icons.map(icon => icon.getAttribute('data-icon'))).toEqual(names);
     for (const icon of icons) {
-      expect(icon).toHaveAttribute('fill', 'currentColor');
+      expect(icon).toHaveAttribute('stroke', 'currentColor');
       expect(icon).toHaveAttribute('aria-hidden', 'true');
       expect(icon).toHaveAttribute('focusable', 'false');
     }
   });
 
-  it('일반 그림은 옅은 채움을 쓰고 작은 조작 표시는 선으로 구분한다', () => {
+  it('일반 그림은 가는 선, 작은 조작 표시는 굵은 선으로 구분한다', () => {
     const el = mount(<><OtterIcons.BookOpen /><OtterIcons.ChevronRight /></>);
-    expect(el.querySelector('[data-icon="BookOpen"] [opacity="0.2"]')).toBeInTheDocument();
-    expect(el.querySelector('[data-icon="ChevronRight"] [opacity="0.2"]')).toBeNull();
+    expect(el.querySelector('[data-icon="BookOpen"]')).toHaveAttribute('stroke-width', '1.75');
+    expect(el.querySelector('[data-icon="ChevronRight"]')).toHaveAttribute('stroke-width', '2.5');
   });
 
-  it('크기·스타일·이벤트·참조를 보존하고 선 전용 속성은 전달하지 않는다', () => {
+  it('크기·스타일·이벤트·참조와 선 굵기를 보존한다', () => {
     const ref = createRef<SVGSVGElement>();
     let clicked = false;
     const el = mount(<OtterIcons.BookOpen ref={ref} size="1.5rem" className="custom-icon" style={{ transform: 'rotate(180deg)' }} aria-hidden={false} aria-label="학습" onClick={() => { clicked = true; }} strokeWidth={2} absoluteStrokeWidth />);
@@ -64,7 +64,7 @@ describe('공용 아이콘 export 호환', () => {
     expect(icon).toHaveAttribute('aria-hidden', 'false');
     expect(icon).toHaveAttribute('aria-label', '학습');
     expect(icon).toHaveStyle({ transform: 'rotate(180deg)' });
-    for (const attr of ['stroke-width', 'strokeWidth', 'absoluteStrokeWidth']) expect(icon).not.toHaveAttribute(attr);
+    expect(icon).toHaveAttribute('stroke-width', '2');
     act(() => icon.dispatchEvent(new MouseEvent('click', { bubbles: true })));
     expect(clicked).toBe(true);
   });
