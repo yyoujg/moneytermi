@@ -45,3 +45,4 @@
 .quiz-screen .quiz-option-marker { width: 22px; height: 22px; }
 .quiz-screen .quiz-option-marker.quiz-option-radio { border: 7px solid var(--color-brand-action); background: var(--color-card); transition: border-width var(--dur-fast) ease-out; }
 @media (prefers-reduced-motion: reduce) { .quiz-screen .quiz-option-marker.quiz-option-radio { transition: none; } }
+.quiz-screen.practice-screen .quiz-question-card.practice-question { padding: var(--space-2) var(--space-1) 0; border: 0 !important; background: transparent; }

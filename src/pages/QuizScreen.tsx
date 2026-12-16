@@ -10,7 +10,6 @@ import { feedbackCorrect, feedbackWrong, feedbackQuizComplete } from '../lib/fee
 import { logClick } from '../lib/analytics';
 import { AchievementShareButton } from '../components/AchievementShareButton';
 import { ActionButton } from '../components/ui/ActionButton';
-import { CharacterDialogue, SpeechBubble } from '../components/ui/SpeechBubble';
 import { XpIcon } from '../components/StatIcons';
 import { buildQuizItem, pickQuizType, type QuizOption, type QuizItem } from '../lib/quiz';
 import { shouldScheduleRetry } from '../lib/review';
@@ -272,7 +271,6 @@ const QuizScreen = () => {
   const correctOption = quizItem?.options.find(option => option.isCorrect);
   const answerLabel = gradingConflict ? '' : quizItem?.type === 'word_to_meaning' ? currentWord.meaning : correctOption?.label ?? currentWord.word;
   const showGrading = status !== 'idle' && !gradingConflict;
-  const otterPose = !showGrading ? 'quiz' : answeredCorrectly ? 'correct' : 'retry';
 
   return (
     <div className="quiz-screen practice-screen app-soft-screen flex flex-col h-full">
@@ -286,10 +284,7 @@ const QuizScreen = () => {
 
       {/* 콘텐츠 — 뜻 보기 4개가 길면 작은 화면에서 넘치므로 이 영역만 스크롤 */}
       <div ref={questionContentRef} className="quiz-question-content flex-1 min-h-0 overflow-y-auto flex flex-col px-5 pt-3 pb-5 gap-8 [&::-webkit-scrollbar]:hidden">
-        {/* 문제는 카드 밖 왼쪽 아래 수달이 말하는 말풍선 */}
-        <CharacterDialogue pose={otterPose}>
-        {/* 수달 표정은 채점 결과를 따라간다: 문제 설명 → 정답이면 응원, 오답이면 시무룩 */}
-        <SpeechBubble key={currentQuizIndex} className={`quiz-question-card practice-question quiz-bubble anim-slide-in flex flex-col items-start gap-2
+        <div key={currentQuizIndex} className={`quiz-question-card practice-question anim-slide-in flex flex-col items-start gap-2
           ${status === 'correct' ? 'anim-answer-wash' : ''}
           ${shake ? 'anim-soft-nudge' : ''}
         `}>
@@ -304,8 +299,7 @@ const QuizScreen = () => {
               <p className="text-sm text-[var(--color-ink-2)] leading-relaxed break-keep">{keepShortUnitsTogether(quizItem.promptSub)}</p>
             </div>
           )}
-        </SpeechBubble>
-        </CharacterDialogue>
+        </div>
 
         <p className="quiz-selection-guide">{status === 'idle' ? answerPending ? '답안 저장을 확인하고 있어.' : submissionMessage ? '선택한 답안 그대로 다시 저장할 수 있어.' : '' : gradingConflict ? '서버 채점 결과로 기록했어. 문제 정보를 다시 확인해 줘.' : ''}</p>
         {/* 객관식 선택지는 채점 뒤에도 숨기지 않는다. */}
