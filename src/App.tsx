@@ -35,6 +35,7 @@ const LeagueScreen = React.lazy(() => import('./pages/LeagueScreen'));
 const LeagueRulesScreen = React.lazy(() => import('./pages/LeagueRulesScreen'));
 const BadgesScreen = React.lazy(() => import('./pages/BadgesScreen'));
 const MyPageScreen = React.lazy(() => import('./pages/MyPageScreen'));
+const AdminScreen = React.lazy(() => import('./pages/AdminScreen'));
 
 class ErrorBoundary extends Component<{ children: ReactNode }, { error: Error | null }> {
   state = { error: null };
@@ -290,31 +291,56 @@ const Layout = () => {
   );
 };
 
-export default function App() {
+const AdminLoading = () => (
+  <div className="flex h-[100dvh] items-center justify-center text-sm text-[var(--color-ink-3)]">
+    관리자 화면을 불러오는 중…
+  </div>
+);
+
+// 토스 미니앱 화면. /admin에서는 AppProvider·AuthProvider·진동 훅을 마운트하지 않는다.
+const AppExperience = () => {
   useTapHaptics();   // 모든 버튼 누름에 짧은 진동
   return (
+    <AuthProvider>
+    <AppProvider>
+      {/* 끌기(단어 카드 그림)·순서 이동(미션)까지 쓰니 domAnimation이 아닌 domMax */}
+      <LazyMotion features={domMax} strict>
+      <MotionConfig reducedMotion="user">
+        <BackEventHandler />
+        <ScreenLogger />
+        <AlertModal />
+        {/* 상단 인셋은 더하지 않는다 — 토스 웹뷰는 네이티브 내비게이션 바 아래에서 시작해 상태바와 겹치지 않는다.
+            하단 인셋은 NavBar가 직접 처리한다. */}
+        <div data-app-shell className="w-full max-w-md mx-auto bg-[var(--color-card)] h-[100dvh] overflow-hidden relative font-sans text-[var(--color-ink)] flex flex-col">
+          <ErrorBoundary>
+            <Layout />
+          </ErrorBoundary>
+        </div>
+      </MotionConfig>
+      </LazyMotion>
+    </AppProvider>
+    </AuthProvider>
+  );
+};
+
+const RootRoutes = () => {
+  const { pathname } = useLocation();
+  if (pathname === '/admin' || pathname.startsWith('/admin/')) {
+    return (
+      <React.Suspense fallback={<AdminLoading />}>
+        <AdminScreen />
+      </React.Suspense>
+    );
+  }
+  return <AppExperience />;
+};
+
+export default function App() {
+  return (
     <ErrorBoundary>
-      <AuthProvider>
-      <AppProvider>
-        {/* 끌기(단어 카드 그림)·순서 이동(미션)까지 쓰니 domAnimation이 아닌 domMax */}
-        <LazyMotion features={domMax} strict>
-        <MotionConfig reducedMotion="user">
-        <BrowserRouter>
-          <BackEventHandler />
-          <ScreenLogger />
-          <AlertModal />
-          {/* 상단 인셋은 더하지 않는다 — 토스 웹뷰는 네이티브 내비게이션 바 아래에서 시작해 상태바와 겹치지 않는다.
-              하단 인셋은 NavBar가 직접 처리한다. */}
-          <div data-app-shell className="w-full max-w-md mx-auto bg-[var(--color-card)] h-[100dvh] overflow-hidden relative font-sans text-[var(--color-ink)] flex flex-col">
-            <ErrorBoundary>
-              <Layout />
-            </ErrorBoundary>
-          </div>
-        </BrowserRouter>
-        </MotionConfig>
-        </LazyMotion>
-      </AppProvider>
-      </AuthProvider>
+      <BrowserRouter>
+        <RootRoutes />
+      </BrowserRouter>
     </ErrorBoundary>
   );
 }
