@@ -5,7 +5,7 @@ import { useAppContext } from '../context/AppContext';
 import { buildWordLessonCheck } from '../lib/wordLesson';
 import { lessonChecks, type QuizItem } from '../lib/quiz';
 import { selectLessonQuizWords } from '../lib/lessonQuiz';
-import { additionalMeaning } from '../lib/learningText';
+import { tutorSteps } from '../lib/tutorSteps';
 import { keepShortUnitsTogether } from '../lib/formatText';
 import { feedbackCorrect, feedbackLearned, feedbackLessonComplete, feedbackWrong } from '../lib/feedback';
 import { claimPromotion } from '../lib/promotion';
@@ -47,6 +47,11 @@ const StepLearningScreen = () => {
   const [attempt, setAttempt] = useState(1);
   const [firstTryCorrect, setFirstTryCorrect] = useState(0);
   const [finished, setFinished] = useState(false);
+  const [tutorIndex, setTutorIndex] = useState(0);
+  const [easierShown, setEasierShown] = useState(false);
+  const [confused, setConfused] = useState<number[]>([]);
+  const [openTerm, setOpenTerm] = useState<string | null>(null);
+  const [tutorPick, setTutorPick] = useState<number | null>(null);
 
   const scrollRef = useRef<HTMLDivElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -60,6 +65,7 @@ const StepLearningScreen = () => {
   const question = useMemo<QuizItem | null>(() => word
     ? buildWordLessonCheck(word, knownWords, [...sessionWords, ...allWords])
     : null, [word, knownWords, sessionWords, allWords]);
+  const tutor = useMemo(() => word ? tutorSteps(word) : { steps: [] }, [word]);
 
   useEffect(() => {
     if (startedRef.current || total === 0) return;
@@ -73,7 +79,7 @@ const StepLearningScreen = () => {
 
   useEffect(() => {
     scrollRef.current?.scrollTo?.({ top: 0 });
-  }, [stepIndex, phase]);
+  }, [stepIndex, phase, tutorIndex]);
 
   useEffect(() => {
     if (finished) return;
@@ -146,10 +152,21 @@ const StepLearningScreen = () => {
   const progressValue = stepIndex + (phase === 'check' ? 0.5 : 0);
   const correct = selected !== null && question.options[selected]?.isCorrect === true;
   const answerOption = question.options.find(option => option.isCorrect);
-  const detail = additionalMeaning(word.meaning, word.detailedMeaning);
-  const rawExample = word.learningExample ?? '';
-  const hypothetical = /^\s*학습용 가정\s*:/.test(rawExample);
-  const example = rawExample.replace(/^\s*학습용 가정\s*:\s*/, '').trim();
+  const tutorStep = tutor.steps[tutorIndex];
+  const tutorDone = !tutorStep;
+
+  const understood = () => {
+    setTutorIndex(index => index + 1);
+    setEasierShown(false);
+    setOpenTerm(null);
+    setTutorPick(null);
+  };
+
+  const notUnderstood = () => {
+    setEasierShown(true);
+    setConfused(list => list.includes(tutorIndex) ? list : [...list, tutorIndex]);
+    logClick('tutor_step_confused', { course_id: state?.courseId, node_id: state?.nodeId, word_id: word.id, step: tutorIndex });
+  };
 
   const startCheck = () => {
     answerLockRef.current = false;
@@ -213,6 +230,11 @@ const StepLearningScreen = () => {
     answerLockRef.current = false;
     setStepIndex(index => index + 1);
     setPhase('explain');
+    setTutorIndex(0);
+    setEasierShown(false);
+    setConfused([]);
+    setOpenTerm(null);
+    setTutorPick(null);
     setSelected(null);
     setAttempt(1);
   };
@@ -253,23 +275,74 @@ const StepLearningScreen = () => {
               <p><StudyText text={keepShortUnitsTogether(word.meaning)} word={word.word} /></p>
             </section>
 
-            {detail && (
-              <section className="step-explain-section" data-step-section="detail">
-                <h2>쉬운 설명</h2>
-                <p><StudyText text={keepShortUnitsTogether(detail)} word={word.word} /></p>
+            {tutorStep && (
+              <section className="step-explain-section step-tutor" data-step-section="tutor" aria-live="polite">
+                <h2>설명 {tutorIndex + 1} / {tutor.steps.length}</h2>
+                <p><StudyText text={keepShortUnitsTogether(tutorStep.text)} word={word.word} /></p>
+                {tutorStep.terms && tutorStep.terms.length > 0 && (
+                  <div className="step-tutor-terms">
+                    {tutorStep.terms.map(([term, meaning]) => (
+                      <button key={term} type="button" aria-expanded={openTerm === term} onClick={() => setOpenTerm(openTerm === term ? null : term)}>
+                        {term}{openTerm === term && <span className="step-tutor-term-meaning">{meaning}</span>}
+                      </button>
+                    ))}
+                  </div>
+                )}
+                {tutorStep.table && (
+                  <table className="step-tutor-table">
+                    <thead><tr>{tutorStep.table.columns.map(column => <th key={column} scope="col">{column}</th>)}</tr></thead>
+                    <tbody>{tutorStep.table.rows.map((row, rowIndex) => (
+                      <tr key={rowIndex}>{row.map((cell, cellIndex) => cellIndex === 0 ? <th key={cellIndex} scope="row">{cell}</th> : <td key={cellIndex}>{cell}</td>)}</tr>
+                    ))}</tbody>
+                  </table>
+                )}
+                {tutorStep.check && (
+                  <div className="step-tutor-check" data-tutor-check>
+                    <p className="step-tutor-check-question">{tutorStep.check.q}</p>
+                    <div className="step-tutor-check-options" role="group" aria-label="확인 질문 답 고르기">
+                      {tutorStep.check.options.map((option, optionIndex) => (
+                        <button
+                          key={optionIndex}
+                          type="button"
+                          disabled={tutorPick !== null}
+                          aria-pressed={tutorPick === optionIndex}
+                          data-result={tutorPick === null ? undefined : optionIndex === tutorStep.check!.answer ? 'correct' : tutorPick === optionIndex ? 'wrong' : undefined}
+                          onClick={() => setTutorPick(optionIndex)}
+                        >
+                          {option}
+                        </button>
+                      ))}
+                    </div>
+                    {tutorPick !== null && (
+                      <p className="step-tutor-check-explanation" data-tutor-feedback={tutorPick === tutorStep.check.answer ? 'correct' : 'wrong'}>
+                        <strong>{tutorPick === tutorStep.check.answer ? '맞아요.' : '여기서 많이 헷갈려요.'}</strong> {tutorStep.check.explanation}
+                      </p>
+                    )}
+                  </div>
+                )}
+                {easierShown && tutorStep.easier && (
+                  <p className="step-tutor-easier" data-step-easier>
+                    <span className="step-explain-example-intro">더 쉽게 말하면 </span>
+                    <StudyText text={keepShortUnitsTogether(tutorStep.easier)} word={word.word} />
+                  </p>
+                )}
               </section>
             )}
 
-            {example && (
-              <section className="step-explain-section" data-step-section="example">
-                <div className="step-explain-section-heading">
-                  <h2>생활 속 예시</h2>
-                  {hypothetical && <span className="step-explain-tag">학습용 가정</span>}
-                </div>
-                <p>
-                  <span className="step-explain-example-intro">{hypothetical ? '이런 상황이라고 해보자. ' : '예를 들면 이런 거야. '}</span>
-                  <StudyText text={keepShortUnitsTogether(example)} word={word.word} />
-                </p>
+            {tutorDone && tutor.steps.length > 0 && (
+              <section className="step-explain-section step-tutor-recap" data-step-section="recap">
+                <h2>한 줄로 정리하면</h2>
+                <p className="step-tutor-flow">{tutor.flow ?? word.meaning}</p>
+                {confused.length > 0 && (
+                  <ul className="step-tutor-confused" aria-label="막혔던 부분 다시 보기">
+                    {confused.map(index => (
+                      <li key={index}>
+                        <p>{tutor.steps[index].text}</p>
+                        {tutor.steps[index].easier && <p className="step-tutor-confused-easier">{tutor.steps[index].easier}</p>}
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </section>
             )}
           </article>
@@ -327,7 +400,15 @@ const StepLearningScreen = () => {
       </main>
 
       <footer className="step-learning-footer">
-        {phase === 'explain' && (
+        {phase === 'explain' && tutorStep && (tutorStep.check && tutorPick === null ? null : easierShown ? (
+          <ActionButton fullWidth onClick={understood}>이제 알겠어요</ActionButton>
+        ) : (
+          <>
+            {tutorStep.easier && <ActionButton tone="soft" fullWidth onClick={notUnderstood}>모르겠어요</ActionButton>}
+            <ActionButton fullWidth onClick={understood}>이해됐어요</ActionButton>
+          </>
+        ))}
+        {phase === 'explain' && tutorDone && (
           <ActionButton fullWidth onClick={startCheck}>
             이해 확인 문제 풀기<ArrowRight size={20} aria-hidden="true" />
           </ActionButton>
