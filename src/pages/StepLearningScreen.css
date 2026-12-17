@@ -22,6 +22,26 @@
 .step-explain-tag { padding: var(--space-1) var(--space-2); border-radius: var(--shape-inset); background: var(--color-card); color: var(--color-ink-3); font-size: var(--font-size-caption); }
 .step-explain-section .step-explain-example-intro { color: var(--color-ink-2); font-weight: var(--font-weight-semibold); }
 
+.step-tutor-terms { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-3); }
+.step-tutor-terms > button { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-1); min-height: var(--size-touch-min); padding: var(--space-2) var(--space-3); border: var(--card-border); border-radius: var(--shape-inset); background: var(--color-surface); color: var(--color-brand-text); font-size: var(--font-size-label); font-weight: var(--font-weight-semibold); text-align: left; cursor: pointer; }
+.step-tutor-term-meaning { color: var(--color-ink-2); font-weight: var(--font-weight-regular); line-height: var(--line-height-relaxed); word-break: keep-all; }
+.step-tutor-table { width: 100%; margin-top: var(--space-3); border-collapse: collapse; font-size: var(--font-size-label); line-height: var(--line-height-relaxed); }
+.step-tutor-table th, .step-tutor-table td { padding: var(--space-2); border-bottom: var(--card-border); color: var(--color-ink); text-align: left; vertical-align: top; word-break: keep-all; }
+.step-tutor-table thead th { color: var(--color-ink-3); font-weight: var(--font-weight-semibold); }
+.step-tutor-check { display: flex; flex-direction: column; gap: var(--space-2); margin-top: var(--space-4); }
+.step-explain-section .step-tutor-check-question { font-weight: var(--font-weight-semibold); }
+.step-tutor-check-options { display: flex; flex-direction: column; gap: var(--space-2); }
+.step-tutor-check-options > button { width: 100%; min-height: var(--size-touch-min); padding: var(--space-3) var(--space-4); border: 2px solid var(--color-line); border-radius: var(--shape-button); background: var(--color-card); color: var(--color-ink); font-size: var(--font-size-body); text-align: left; word-break: keep-all; cursor: pointer; }
+.step-tutor-check-options > button[data-result='correct'] { border-color: var(--color-brand-action); background: var(--color-surface); }
+.step-tutor-check-options > button[data-result='wrong'] { border-color: var(--color-ink-3); background: var(--color-surface); }
+.step-tutor-check-options > button:disabled { cursor: default; }
+.step-explain-section .step-tutor-easier,
+.step-tutor-confused li { padding: var(--space-3) var(--space-4); border-radius: var(--shape-inset); background: var(--color-surface); }
+.step-explain-section .step-tutor-flow { font-weight: var(--font-weight-semibold); }
+.step-tutor-confused { display: flex; flex-direction: column; gap: var(--space-2); margin: var(--space-3) 0 0; padding: 0; list-style: none; }
+.step-explain-section .step-tutor-confused p { margin-top: 0; font-size: var(--font-size-body); }
+.step-explain-section .step-tutor-confused .step-tutor-confused-easier { margin-top: var(--space-1); color: var(--color-ink-2); }
+
 .step-check { display: flex; flex-direction: column; gap: var(--space-3); }
 .step-check-back { align-self: flex-start; min-height: var(--size-touch-min); padding: 0; border: 0; background: transparent; color: var(--color-ink-3); font-size: var(--font-size-label); font-weight: var(--font-weight-semibold); cursor: pointer; }
 .step-check-back:active { opacity: 0.6; }

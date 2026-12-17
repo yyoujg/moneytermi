@@ -37,7 +37,19 @@ export type WordVisual =
   | { type: 'flow'; title: string; caption?: string; steps: string[] }
   | { type: 'text'; title: string; caption?: string; body: string }
   // 단어 카드에는 안 보이고 퀴즈에서만 쓰는 객관식 문제. answer는 options의 정답 번호(0부터)
-  | { type: 'quiz'; q: string; options: string[]; answer: number; explanation?: string; lessonCheck?: true };
+  | { type: 'quiz'; q: string; options: string[]; answer: number; explanation?: string; lessonCheck?: true }
+  // 스텝 학습 설명을 한 문장씩 이해 확인하며 보여 주는 튜터 단계. 없으면 detailed_meaning을 문장별로 쪼갠다
+  | { type: 'tutor'; steps: TutorStep[]; flow?: string };
+
+// easier: 모르겠어요를 누르면 보이는 쉬운 설명이나 숫자 예시. terms: 그 자리에서 푸는 용어 [용어, 풀이]
+// check: 오개념 바로잡기나 표 뒤 확인 질문. 고르면 explanation을 보여 준다
+export type TutorStep = {
+  text: string;
+  easier?: string;
+  terms?: [string, string][];
+  table?: { columns: string[]; rows: string[][] };
+  check?: { q: string; options: string[]; answer: number; explanation: string };
+};
 
 export type Course = {
   id: string;
