@@ -23,7 +23,7 @@
 - **게스트 인증 + 재설치 복구**: `guest_token`을 요청 헤더(`x-guest-token`)로 실어 RLS를 통과시키는 게스트 클라이언트(`getGuestClient`, `src/lib/supabase.ts`)와, 토스 익명 키로 같은 프로필을 복구하는 `resolve_profile_by_toss_key` RPC(`useAuth.tsx`)를 함께 쓴다. 브라우저 dev 환경처럼 토스 브릿지가 없으면 기존 게스트 생성 경로로 자동 폴백한다.
 - **상태관리**: 별도 상태관리 라이브러리 없이 React Context 2개(`AppContext`, `AuthProvider`)로 구성했다. `profileIdRef`, `dbRef`를 `useRef`에 캐싱해 재렌더 없이 최신 프로필/DB 클라이언트를 참조하고, `word_progress` 저장은 `useDebouncedEffect`로 2초 디바운스한다.
 - **iOS WebView 대응**: iOS WKWebView(토스 앱)에서 Web Locks API가 `Lock was stolen` AbortError를 던지는 문제를 no-op lock으로 우회한다(`src/lib/supabase.ts:11-17`).
-- **외부 API 프록시 + 프리페치**: 네이버 뉴스·한국은행 ECOS API 키를 클라이언트에 노출하지 않도록 Supabase Edge Function(`naver-news`, `ecos-series`)을 경유한다. `useNews.ts`는 현재 단어를 세션 캐시 우선 조회하고 다음 단어는 미리 fetch해둔다. `ecos-series`는 단어 설명 그래프(`WordVisuals.tsx`)에 쓰이며, 통계 하나가 실패하면 해당 카드만 숨긴다.
+- **외부 API 프록시 + 프리페치**: 네이버 뉴스·한국은행 ECOS API 키를 클라이언트에 노출하지 않도록 Supabase Edge Function(`naver-news`, `ecos-series`)을 경유한다. `useNews.ts`는 현재 단어를 세션 캐시 우선 조회하고 다음 단어는 미리 fetch해둔다. `ecos-series`는 `src/lib/ecos.ts`를 거쳐 단어 설명 그래프(`WordVisuals.tsx`)와 경제 수치 페이지(`/numbers`, 홈 카드)에 쓰이며, 통계 하나가 실패하면 해당 카드나 줄만 숨긴다. 수치 페이지의 지표 목록은 단어 콘텐츠의 `ecos` 그래프에서 만들고, 통계 API가 없는 값(부가가치세율)은 `fact` 항목과 근거 링크로 보여 준다(`src/lib/economicNumbers.ts`).
 - **딥링크 랜딩 분기**: `App.tsx`의 `resolveLandingTarget`이 `getSchemeUri()`를 `parseLandingPath`(`src/lib/landing.ts`)로 파싱해 초기 라우트를 정하고, 유입 경로를 `logClick('entry', { referrer, target })`로 기록한다.
 - **단위 테스트**: `vitest`로 퀴즈 포인트·보기 생성(`src/pages/QuizScreen.test.ts`), 정답 판정·배지·리그·스트릭·닉네임·코스 경로(`src/lib/*.test.ts`), 이해 확인 화면(`LessonCheckScreen.test.tsx`), 뉴스·알림 동의 훅(`src/hooks/*.test.*`)을 검증한다.
 
