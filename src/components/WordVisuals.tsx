@@ -5,6 +5,7 @@ import type { WordVisual } from '../types';
 import { Card } from './ui/Card';
 import { ActionButton } from './ui/ActionButton';
 import { StudyText } from './learning/StudyText';
+import { fetchSeries, type Point } from '../lib/ecos';
 import './WordVisuals.css';
 
 // 단어 설명용 선 그래프·비교표·한국은행 실제 통계. 차트 라이브러리 없이 SVG로 그린다.
@@ -202,22 +203,6 @@ const Flow = ({ steps, caption }: { steps: string[]; caption?: string }) => (
   </div>
 );
 
-type Point = { time: string; value: number };
-
-// 한국은행 ECOS 통계. 키는 서버(ecos-series 함수)에만 있다.
-// fail(true)면 인증키 문제 같은 서버 오류(모든 통계 카드를 숨김), fail(false)면 이 통계만 없음
-const fetchSeries = async (stat: string, item: string, cycle: string, months: number): Promise<Point[] | 'down'> => {
-  const supabaseUrl = import.meta.env.VITE_SUPABASE_URL as string;
-  const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string;
-  const r = await fetch(`${supabaseUrl}/functions/v1/ecos-series`, {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${anonKey}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ stat, item, cycle, months }),
-  });
-  const d = await r.json();
-  return Array.isArray(d) ? d : 'down';
-};
-
 const EcosChart = ({ v, onFail }: { v: Extract<WordVisual, { type: 'ecos' }>; onFail: (down: boolean) => void }) => {
   const defs = v.series ?? [{ name: '', stat: v.stat, item: v.item }];
   const key = defs.map(d => `${d.stat}/${d.item}`).join(',');
@@ -365,7 +350,7 @@ const LinkedText = ({ text, terms, emphasisWord }: { text: string; terms?: Terms
   );
 };
 
-const VisualCard = ({ v, className = '', terms, emphasisWord, showTitle }: { v: Exclude<WordVisual, { type: 'ecos' | 'quiz' | 'tutor' }>; className?: string; terms?: Terms; emphasisWord?: string; showTitle: boolean }) => (
+const VisualCard = ({ v, className = '', terms, emphasisWord, showTitle }: { v: Exclude<WordVisual, { type: 'ecos' | 'quiz' | 'tutor' | 'fact' }>; className?: string; terms?: Terms; emphasisWord?: string; showTitle: boolean }) => (
   <Card pad="none" className={`word-visual-section pt-4 pb-5 flex flex-col gap-3 ${className}`}>
     {v.type === 'text' ? (
       <>
@@ -392,7 +377,7 @@ const CARD_TYPES: string[] = ['line', 'table', 'ecos', 'flow', 'text'];
 
 export const WordVisuals = memo(({ visuals, terms, emphasisWord, showTitle = true }: { visuals: WordVisual[]; terms?: Terms; emphasisWord?: string; showTitle?: boolean }) => {
   // 그릴 수 있는 유형만 카드로 그린다. quiz와 문제용 blank·numeric(2026-12 새 용어)은 제외
-  const list = visuals.filter((v): v is Exclude<WordVisual, { type: 'quiz' | 'tutor' }> => CARD_TYPES.includes(v.type) && (v.type !== 'ecos' || !ecosDown));
+  const list = visuals.filter((v): v is Exclude<WordVisual, { type: 'quiz' | 'tutor' | 'fact' }> => CARD_TYPES.includes(v.type) && (v.type !== 'ecos' || !ecosDown));
   const demandIndex = list.findIndex(v => v.type === 'table' && v.title === '햄버거 수요는 어떻게 움직일까');
   const comparisonIndex = list.findIndex(v => v.type === 'table' && v.title === '보완재와 대체재');
   if (demandIndex >= 0 && comparisonIndex > demandIndex) {

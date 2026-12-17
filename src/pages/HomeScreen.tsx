@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Flag, Gift } from '@phosphor-icons/react';
 import { MissionRewardStatus } from '../components/home/MissionRewardStatus';
+import { NumbersCard } from '../components/home/NumbersCard';
 import { showModal } from '../components/AlertModal';
 import { feedbackClaim, feedbackError } from '../lib/feedback';
 import { MISSION_XP } from '../constants';
@@ -86,6 +87,8 @@ const HomeScreen = () => {
           </div>
           <img src="/otter/v5/otter-explain.svg" alt="" width={116} height={136} />
         </section>
+
+        <NumbersCard />
 
         {missionList.length > 0 ? <section className="quest-daily-card" aria-labelledby="quest-daily-title">
           <div className="quest-card-heading">

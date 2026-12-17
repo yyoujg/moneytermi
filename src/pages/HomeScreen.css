@@ -70,3 +70,12 @@ button.quest-rewards-link { display: flex; align-items: center; width: 100%; gap
   .quest-reward-art { height: 96px; }
 }
 @media (prefers-reduced-motion: reduce) { .quest-progress-track > span { transition: none; } }
+
+.home-numbers-card { display: flex; flex-direction: column; gap: var(--space-3); width: 100%; margin-bottom: var(--space-3); padding: var(--card-padding); border: 0; border-radius: var(--shape-card); background: var(--color-card); color: var(--color-ink); text-align: left; cursor: pointer; }
+.home-numbers-card:active { background: var(--color-surface); }
+.home-numbers-heading { display: flex; align-items: center; justify-content: space-between; width: 100%; color: var(--color-ink-3); }
+.home-numbers-title { color: var(--color-ink); font-size: var(--font-size-body); font-weight: var(--font-weight-bold); }
+.home-numbers-values { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); width: 100%; }
+.home-numbers-item { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.home-numbers-name { overflow: hidden; color: var(--color-ink-3); font-size: var(--font-size-caption); text-overflow: ellipsis; white-space: nowrap; }
+.home-numbers-item strong { font-size: var(--font-size-body); font-variant-numeric: tabular-nums; white-space: nowrap; }

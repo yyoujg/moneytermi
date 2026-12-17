@@ -26,6 +26,7 @@ import { LazyMotion, MotionConfig, domMax, m, useReducedMotion } from 'motion/re
 
 const HomeScreen = React.lazy(() => import('./pages/HomeScreen'));
 const CourseScreen = React.lazy(() => import('./pages/CourseScreen'));
+const NumbersScreen = React.lazy(() => import('./pages/NumbersScreen'));
 const ReviewScreen = React.lazy(() => import('./pages/ReviewScreen'));
 const QuizScreen = React.lazy(() => import('./pages/QuizScreen'));
 const LessonCheckScreen = React.lazy(() => import('./pages/LessonCheckScreen'));
@@ -270,6 +271,7 @@ const Layout = () => {
         <Route path="/welcome" element={<WelcomeScreen />} />
         <Route path="/home" element={<HomeScreen />} />
         <Route path="/course" element={<CourseScreen />} />
+        <Route path="/numbers" element={<NumbersScreen />} />
         <Route path="/course/topics" element={<CourseScreen />} />
         <Route path="/league" element={<LeagueScreen />} />
         <Route path="/review" element={<ReviewScreen />} />
