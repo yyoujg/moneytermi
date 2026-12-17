@@ -1,6 +1,6 @@
-## 2026-12-16 미배포 - 초성 힌트 삭제, 총정리 제목 이모지 삭제
+## 2026-12-17 배포 (PR #83) - 초성 힌트 삭제, 총정리 제목 이모지 삭제
 
-상태: 브랜치 `fix/remove-chosung-hint`, PR 전
+상태: 2026-12-16 PR #83 머지(`91f6696`). 첫 자동 배포는 `ait deploy` 대기시간 초과로 실패, [재실행(시도 2)](https://github.com/yyoujg/moneytermi/actions/runs/49814193473/attempts/2) 성공(2026-12-17 10:28 KST 완료), deploymentId `01a2819c-7b58-7e21-8bcf-71685628e7a0`. DB `words.hint` 열 삭제 적용 확인(REST 조회 시 열 없음)
 
 | 항목 | 내용 | 파일 |
 |---|---|---|
@@ -10,7 +10,7 @@
 | 스텝 학습 | 총정리 제목에서 이모지 삭제 | `src/pages/StepLearningScreen.tsx` |
 | DB | `words.hint` 열 삭제 SQL. 값은 `words_hint_backup_20261216`(RLS 켬)에 백업. **이 PR 배포 뒤** SQL 편집기에서 손으로 적용 | `supabase/content/drop-word-hint-20261216/` |
 
-미해결: DB SQL 적용(배포 뒤), 토스 앱 실기기 복습 화면 확인
+미해결: `verify.sql` 행 수 확인, 토스 앱 실기기 복습 화면 확인, 콘솔 검토 요청
 
 ### 토스 콘솔 출시노트 (사용자 노출용)
 
