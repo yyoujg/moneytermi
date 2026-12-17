@@ -1,3 +1,23 @@
+## 2026-12-17 배포 예정 (PR #TBD) - 스텝 학습 설명을 한 문장씩 이해 확인하는 튜터 단계로
+
+상태: 머지 전. 전체 85개 파일·2,456개 테스트(Supabase 환경변수 없이), `npx tsc -b`, eslint(오류 0, 기존 경고 1) 통과. 브라우저와 실기기 화면 확인은 아직 하지 않음
+
+| 항목 | 내용 | 파일 |
+|---|---|---|
+| 스텝 학습 | 설명 단계를 한 번에 한 문장씩 보여 주고 이해됐어요 / 모르겠어요로 확인. 모르겠어요는 쉬운 설명이나 숫자 예시를 보여 주고, 마지막 정리에서 화살표 한 줄 요약과 막혔던 단계를 다시 보여 준다. 용어 풀이 칩, 비교 표, 확인 질문 지원 | `src/pages/StepLearningScreen.tsx`, `src/pages/StepLearningScreen.css` |
+| 데이터 | `words.visuals`에 `type: tutor` 항목 추가(스키마 변경 없음). 없는 단어는 `detailed_meaning`을 문장별로 나누고 `learning_example`을 쉬운 설명으로 쓴다 | `src/types.ts`, `src/lib/tutorSteps.ts` |
+| 학습 자료 | 단어 카드와 자료 탭은 `tutor` 항목을 그리지 않음(타입 가드만 추가, 동작 동일) | `src/components/WordVisuals.tsx`, `src/lib/wordLesson.ts` |
+| 샘플 SQL | 자유변동환율제도(722), 고정환율제도(45) 튜터 단계(해요체). **이 PR과 별개로** SQL 편집기에서 손으로 적용 후 재배포해야 앱에 반영. 적용 전에는 문장 자동 분할로 동작 | `supabase/content/tutor-steps-sample/` |
+
+주의: 새 버튼 문구(이해됐어요, 모르겠어요 등)는 해요체이고, 운영 화면 문구와 콘텐츠 본문은 아직 반말이라 말투가 섞인다. `chore/remove-banmal-copy`가 머지되면 맞춰진다. 그 브랜치와 `StepLearningScreen.tsx`가 충돌한다
+
+미해결: 샘플 SQL 적용과 `verify.sql` 확인, 토스 앱 실기기 확인, 콘솔 검토 요청
+
+### 토스 콘솔 출시노트 (사용자 노출용)
+
+```
+- 용어 설명을 한 문장씩 이해했는지 확인하며 배울 수 있게 바꿨어요.
+```
 ## 2026-12-17 배포 (PR #83) - 초성 힌트 삭제, 총정리 제목 이모지 삭제
 
 상태: 2026-12-16 PR #83 머지(`91f6696`). 첫 자동 배포는 `ait deploy` 대기시간 초과로 실패, [재실행(시도 2)](https://github.com/yyoujg/moneytermi/actions/runs/49814193473/attempts/2) 성공(2026-12-17 10:28 KST 완료), deploymentId `01a2819c-7b58-7e21-8bcf-71685628e7a0`. DB `words.hint` 열 삭제 적용 확인(REST 조회 시 열 없음)
