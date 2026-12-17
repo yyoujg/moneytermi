@@ -1,6 +1,6 @@
-## 2026-12-17 배포 예정 (PR #85) - 스텝 학습 설명을 한 문장씩 이해 확인하는 튜터 단계로
+## 2026-12-17 배포 (PR #85, #86) - 스텝 학습 설명을 한 문장씩 이해 확인하는 튜터 단계로
 
-상태: 머지 전. 전체 85개 파일·2,456개 테스트(Supabase 환경변수 없이), `npx tsc -b`, eslint(오류 0, 기존 경고 1) 통과. 브라우저와 실기기 화면 확인은 아직 하지 않음
+상태: 2026-12-17 PR #85 머지(`ed975ca`), [자동 배포 49992107335](https://github.com/yyoujg/moneytermi/actions/runs/49992107335) 성공(15:31 KST 완료), deploymentId `01a282b2-2701-7653-88ff-efb5dd829a87`. PR #86(튜터 SQL 4개 단어) 머지(`210be1c`), 자동 배포는 SQL 적용 전에 빌드돼 튜터 내용이 빠짐(deploymentId `01a282be-368d-7db3-b14e-fd1fc0d6ddab`). 운영 DB에 `supabase/content/tutor-policy-effects/apply.sql` 적용 뒤 [재실행(시도 2)](https://github.com/yyoujg/moneytermi/actions/runs/49994040822/attempts/2) 성공(15:51 KST 완료), deploymentId `01a282c4-ade0-7f5a-8ae2-e3afbcff7494`. 머지 전: 전체 85개 파일·2,456개 테스트(Supabase 환경변수 없이), `npx tsc -b`, eslint(오류 0, 기존 경고 1) 통과. 브라우저와 실기기 화면 확인은 아직 하지 않음
 
 | 항목 | 내용 | 파일 |
 |---|---|---|
@@ -11,7 +11,7 @@
 
 주의: 새 버튼 문구(이해됐어요, 모르겠어요 등)는 해요체이고, 운영 화면 문구와 콘텐츠 본문은 아직 반말이라 말투가 섞인다. `chore/remove-banmal-copy`가 머지되면 맞춰진다. 그 브랜치와 `StepLearningScreen.tsx`가 충돌한다
 
-미해결: 튜터 SQL 적용과 `verify.sql` 확인, 토스 앱 실기기 확인, 콘솔 검토 요청. 샘플 SQL은 적용 전에 `supabase/content/tutor-policy-effects/`(통화정책, 재정정책, 자유변동환율제도, 고정환율제도 4개 단어)로 대체됨
+미해결: 토스 앱 실기기 확인, 콘솔 검토 요청. 샘플 SQL은 적용하지 않고 `supabase/content/tutor-policy-effects/`(통화정책, 재정정책, 자유변동환율제도, 고정환율제도 4개 단어)로 대체됨
 
 ### 토스 콘솔 출시노트 (사용자 노출용)
 
