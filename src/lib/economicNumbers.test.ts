@@ -22,7 +22,8 @@ describe('economicNumbers', () => {
       { type: 'ecos', title: 'M2', stat: '161Y006', item: 'BBHA00', cycle: 'M', unit: '조 원', scale: 0.001 },
     ])]);
     expect(formatIndicator(rate, { value: 2.5, time: '202611' })).toBe('2.5%');
-    expect(formatIndicator(money, { value: 4123456, time: '202611' })).toBe('4,123.46 조 원');
+    expect(formatIndicator(money, { value: 4123456, time: '202611' })).toBe('4,123.5 조 원');
+    expect(formatIndicator(rate, { value: 3.625, time: '202611' })).toBe('3.625%');
     expect(formatMonth('202611')).toBe('2026.11');
   });
 });

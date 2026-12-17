@@ -5,7 +5,7 @@ import { economicNumbers, formatIndicator, useLatestValues, FEATURED_KEYS } from
 import { logClick } from '../../lib/analytics';
 import { ChevronRight } from '../ui/OtterIcons';
 
-// 홈에서 대표 지표 세 개를 보여 주고 누르면 경제 수치 페이지로 간다
+// 홈에서 대표 지표 네 개를 보여 주고 누르면 경제 수치 페이지로 간다
 export const NumbersCard = () => {
   const navigate = useNavigate();
   const { allWords } = useAppContext();

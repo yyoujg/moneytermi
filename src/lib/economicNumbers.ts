@@ -28,7 +28,7 @@ export const economicNumbers = (words: Word[]) => {
 };
 
 export const formatIndicator = (indicator: Indicator, latest: NonNullable<Latest>) =>
-  `${(latest.value * indicator.scale).toLocaleString('ko-KR', { maximumFractionDigits: 2 })}${indicator.unit === '%' || indicator.unit === 'p' ? '' : ' '}${indicator.unit}`;
+  `${(latest.value * indicator.scale).toLocaleString('ko-KR', { maximumFractionDigits: Math.abs(latest.value * indicator.scale) >= 100 ? 1 : 3 })}${indicator.unit === '%' || indicator.unit === 'p' ? '' : ' '}${indicator.unit}`;
 
 export const formatMonth = (time: string) => `${time.slice(0, 4)}.${time.slice(4, 6)}`;
 
@@ -63,5 +63,5 @@ export const useLatestValues = (indicators: Indicator[]) => {
   return values;
 };
 
-// 홈 카드와 수치 페이지 맨 위에 올리는 지표: 기준금리, 원/달러 환율, 소비자물가지수
-export const FEATURED_KEYS = ['722Y001/0101000', '731Y004/0000001/0000100', '901Y009/0'];
+// 홈 카드와 수치 페이지 맨 위에 올리는 지표: 기준금리, 미국 기준금리, 원/달러 환율, 소비자물가지수
+export const FEATURED_KEYS = ['722Y001/0101000', '902Y006/US', '731Y004/0000001/0000100', '901Y009/0'];
