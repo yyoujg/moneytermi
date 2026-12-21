@@ -1,10 +1,10 @@
 import { share, getTossShareLink } from '@apps-in-toss/web-framework';
 import type { AchievementCard } from './achievementImage';
 
-// 공유 미리보기용 OG 이미지(절대 HTTPS, 1200x630). main의 docs/assets/og를 본다 - main에 있어야 보이고, 저장소가 비공개가 되면 깨진다.
-const OG_BASE = 'https://raw.githubusercontent.com/yyoujg/moneytermi/main/docs/assets/og';
+// 공유 미리보기용 OG 이미지(절대 HTTPS, 1200x630). main의 docs/design/assets/og를 본다 - main에 있어야 보이고, 저장소가 비공개가 되면 깨진다.
+const OG_BASE = 'https://raw.githubusercontent.com/yyoujg/moneytermi/main/docs/design/assets/og';
 
-// 성취 종류별 링크 착지 화면과 OG 이미지(docs/assets/og/og-<kind>.png, 원본 피그마 https://www.figma.com/design/sA84PSXwlvVwmAoOMyQW4u)
+// 성취 종류별 링크 착지 화면과 OG 이미지(docs/design/assets/og/og-<kind>.png, 원본 피그마 https://www.figma.com/design/sA84PSXwlvVwmAoOMyQW4u)
 const LINK_BY_KIND: Record<AchievementCard['kind'], { path: string; og: string }> = {
   quiz: { path: 'intoss://moneytermi/course', og: 'og-quiz.png' },
   record: { path: 'intoss://moneytermi/home', og: 'og-image.png' },

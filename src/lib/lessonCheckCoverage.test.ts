@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import pack from '../../supabase/content/lesson-checks-20261016.json';
-import manifest from '../../supabase/content/lesson-check-coverage-20261016.json';
+import pack from '../../supabase/content/legacy/lesson-checks-20261016.json';
+import manifest from '../../supabase/content/legacy/lesson-check-coverage-20261016.json';
 import { chunkWords } from './path';
 import { buildCustomQuizItem, lessonChecks, type CustomQuiz } from './quiz';
 import type { Word } from '../types';

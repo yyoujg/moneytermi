@@ -147,7 +147,6 @@ const QuizScreen = () => {
     return (
       <LearningEmptyState
         title="퀴즈 전엔 용어부터 접수하지"
-        character="quiz"
         description="용어 하나 배우면 퀴즈도 열려. 아는 척할 준비 좀 해볼까?"
         actionLabel="용어 배우러 가기"
         onAction={() => navigate('/course', { replace: true })}
@@ -163,6 +162,7 @@ const QuizScreen = () => {
 
     return (
       <LearningCompletionScreen
+        showCharacter={false}
         title={completionTitle}
         subtitle={`${baseQueue.length}문제 중 ${firstCorrect}문제를 한 번에 맞혔어!`}
         actionLabel={navState?.nextRoute?.label ?? (backPath.startsWith('/course') ? '주제로 돌아가기' : '퀘스트로')}

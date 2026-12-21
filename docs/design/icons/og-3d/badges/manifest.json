@@ -1,0 +1,158 @@
+{
+  "method": "Built-in image generation for nine new objects; ten existing approved OG objects reused. Each milestone has a distinct object.",
+  "reference": "../icon-book.png",
+  "generated": {
+    "books": {
+      "source": "badge-books.png",
+      "prompt": "Use case: stylized-concept. Asset type: ONE isolated reusable transparent PNG achievement icon for the Moneytermi mobile app. Match the reference image ONLY for the tactile 3D material, soft upper-left studio lighting, rounded chunky proportions, subtle surface texture, orange #F9740E / deep navy #142E52 / warm cream palette and gentle self-shading. Change the object completely as specified. Almost front-facing with a slight view of top and right side. Silhouette must read clearly at 32-64px. Main object centered, occupying 80-85 percent of a square canvas, with generous fully transparent margins. Actual alpha transparency. No medal disc, ribbon medallion, surrounding circle, backdrop, floor, ground shadow, detached sparkles, writing, letters, numbers, logo, watermark, faces, animals or mascot. Keep all parts inside the frame. No tiny decorative detail. Specific object: A compact stepped stack of THREE thick books. Navy bottom book, orange middle book, cream upper book, cream page edges, one short orange bookmark. Distinct stair-step silhouette; no open book.",
+      "originalPath": "/Users/youjung/.codex/generated_images/01a20c71-3d34-7842-96f9-3e14a541c6b9/exec-5afa4496-f55d-4fd8-b070-9428afeb23e6.png",
+      "sha256": "cf88c918fdea35af0cc8d5d58bb5a5c4e9f19faa4994748556f20d63cfdc278a"
+    },
+    "diploma": {
+      "source": "badge-diploma.png",
+      "prompt": "Use case: stylized-concept. Asset type: ONE isolated reusable transparent PNG achievement icon for the Moneytermi mobile app. Match the reference image ONLY for the tactile 3D material, soft upper-left studio lighting, rounded chunky proportions, subtle surface texture, orange #F9740E / deep navy #142E52 / warm cream palette and gentle self-shading. Change the object completely as specified. Almost front-facing with a slight view of top and right side. Silhouette must read clearly at 32-64px. Main object centered, occupying 80-85 percent of a square canvas, with generous fully transparent margins. Actual alpha transparency. No medal disc, ribbon medallion, surrounding circle, backdrop, floor, ground shadow, detached sparkles, writing, letters, numbers, logo, watermark, faces, animals or mascot. Keep all parts inside the frame. No tiny decorative detail. Specific object: A chunky cream diploma scroll rolled slightly at the two ends and tied at its center with a broad orange ribbon. A short navy ribbon knot accent. Horizontal scroll silhouette. No seals, no writing, no printed lines.",
+      "originalPath": "/Users/youjung/.codex/generated_images/01a20c71-3d34-7842-96f9-3e14a541c6b9/exec-ff8c8b3b-5517-49fd-99cc-9a3cf3e96795.png",
+      "sha256": "3a0db70e87685b33c6f474d4ff1a68de314b2471e54b42b9714d6a055f26e937",
+      "cleanupPrompt": "Edit target: the diploma icon. Keep the same cream rolled diploma, orange ribbon, navy knot, object proportions, tactile 3D materials and upper-left lighting. Remove ALL the external glow, haze, blurred color halos and backdrop around it. The object itself must be fully opaque. Every pixel outside the solid object and its crisp anti-aliased edges must be fully transparent. Place the complete object centered on a square canvas with generous transparent margins. No floor shadow, lighting bloom, text, numbers, extra objects or medal frame. Preserve the object design; only clean the cutout and square framing."
+    },
+    "bookshelf": {
+      "source": "badge-bookshelf.png",
+      "prompt": "Use case: stylized-concept. Asset type: ONE isolated reusable transparent PNG achievement icon for the Moneytermi mobile app. Match the reference image ONLY for the tactile 3D material, soft upper-left studio lighting, rounded chunky proportions, subtle surface texture, orange #F9740E / deep navy #142E52 / warm cream palette and gentle self-shading. Change the object completely as specified. Almost front-facing with a slight view of top and right side. Silhouette must read clearly at 32-64px. Main object centered, occupying 80-85 percent of a square canvas, with generous fully transparent margins. Actual alpha transparency. No medal disc, ribbon medallion, surrounding circle, backdrop, floor, ground shadow, detached sparkles, writing, letters, numbers, logo, watermark, faces, animals or mascot. Keep all parts inside the frame. No tiny decorative detail. Specific object: One small rounded navy bookshelf cabinet with TWO shelves, containing a few thick orange and cream books standing upright. Broad legs and outer frame, simple large shapes, clearly furniture rather than a stack of books.",
+      "originalPath": "/Users/youjung/.codex/generated_images/01a20c71-3d34-7842-96f9-3e14a541c6b9/exec-b7b78a6b-af8b-4b04-ba50-790ab3743eee.png",
+      "sha256": "2e0a31b6c987902885fe86966927ab6fb80d9544bd85e3d14b27a60ffb1826f0"
+    },
+    "graduation": {
+      "source": "badge-graduation.png",
+      "prompt": "Use case: stylized-concept. Asset type: ONE isolated reusable transparent PNG achievement icon for the Moneytermi mobile app. Match the reference image ONLY for the tactile 3D material, soft upper-left studio lighting, rounded chunky proportions, subtle surface texture, orange #F9740E / deep navy #142E52 / warm cream palette and gentle self-shading. Change the object completely as specified. Almost front-facing with a slight view of top and right side. Silhouette must read clearly at 32-64px. Main object centered, occupying 80-85 percent of a square canvas, with generous fully transparent margins. Actual alpha transparency. No medal disc, ribbon medallion, surrounding circle, backdrop, floor, ground shadow, detached sparkles, writing, letters, numbers, logo, watermark, faces, animals or mascot. Keep all parts inside the frame. No tiny decorative detail. Specific object: A soft navy graduation cap with a broad diamond-shaped mortarboard top, short navy round cap body and ONE thick orange tassel draped on the right. No book, diploma, base or extra decoration.",
+      "originalPath": "/Users/youjung/.codex/generated_images/01a20c71-3d34-7842-96f9-3e14a541c6b9/exec-7eafaaa7-b683-4f0a-8ae0-92f096a6a9fa.png",
+      "sha256": "1a7b831f65638cb50aad87264ea83b2921734b3f5613a65c082f7aad199c3e0b"
+    },
+    "library": {
+      "source": "badge-library.png",
+      "prompt": "Use case: stylized-concept. Asset type: ONE isolated reusable transparent PNG achievement icon for the Moneytermi mobile app. Match the reference image ONLY for the tactile 3D material, soft upper-left studio lighting, rounded chunky proportions, subtle surface texture, orange #F9740E / deep navy #142E52 / warm cream palette and gentle self-shading. Change the object completely as specified. Almost front-facing with a slight view of top and right side. Silhouette must read clearly at 32-64px. Main object centered, occupying 80-85 percent of a square canvas, with generous fully transparent margins. Actual alpha transparency. No medal disc, ribbon medallion, surrounding circle, backdrop, floor, ground shadow, detached sparkles, writing, letters, numbers, logo, watermark, faces, animals or mascot. Keep all parts inside the frame. No tiny decorative detail. Specific object: One compact cream library building with a broad orange triangular roof, THREE chunky navy columns and one low orange step. Front-facing symmetric building silhouette. No text, signs, flags or books.",
+      "originalPath": "/Users/youjung/.codex/generated_images/01a20c71-3d34-7842-96f9-3e14a541c6b9/exec-3eab5824-1b50-4d78-97cf-b55e54bf08d1.png",
+      "sha256": "11e57d48f1fc50b90e6a4e7dd23aeda408c586c4da80464bf64bf743f640a45c"
+    },
+    "calendar": {
+      "source": "badge-calendar.png",
+      "prompt": "Use case: stylized-concept. Asset type: ONE isolated reusable transparent PNG achievement icon for the Moneytermi mobile app. Match the reference image ONLY for the tactile 3D material, soft upper-left studio lighting, rounded chunky proportions, subtle surface texture, orange #F9740E / deep navy #142E52 / warm cream palette and gentle self-shading. Change the object completely as specified. Almost front-facing with a slight view of top and right side. Silhouette must read clearly at 32-64px. Main object centered, occupying 80-85 percent of a square canvas, with generous fully transparent margins. Actual alpha transparency. No medal disc, ribbon medallion, surrounding circle, backdrop, floor, ground shadow, detached sparkles, writing, letters, numbers, logo, watermark, faces, animals or mascot. Keep all parts inside the frame. No tiny decorative detail. Specific object: One chunky cream desk calendar page with an orange top binding, TWO navy rounded binder loops and ONE large orange check mark in its otherwise blank center. Broad rectangular calendar silhouette. No dates, numbers, tiny cells or writing.",
+      "originalPath": "/Users/youjung/.codex/generated_images/01a20c71-3d34-7842-96f9-3e14a541c6b9/exec-0809fa65-87a0-4720-ade5-d4efe4ced767.png",
+      "sha256": "b783efc4d5611be1cd350fb5aceedcaec6a9bab7dbb4f4b81a08537d3b2740da"
+    },
+    "stopwatch": {
+      "source": "badge-stopwatch.png",
+      "prompt": "Use case: stylized-concept. Asset type: ONE isolated reusable transparent PNG achievement icon for the Moneytermi mobile app. Match the reference image ONLY for the tactile 3D material, soft upper-left studio lighting, rounded chunky proportions, subtle surface texture, orange #F9740E / deep navy #142E52 / warm cream palette and gentle self-shading. Change the object completely as specified. Almost front-facing with a slight view of top and right side. Silhouette must read clearly at 32-64px. Main object centered, occupying 80-85 percent of a square canvas, with generous fully transparent margins. Actual alpha transparency. No medal disc, ribbon medallion, surrounding circle, backdrop, floor, ground shadow, detached sparkles, writing, letters, numbers, logo, watermark, faces, animals or mascot. Keep all parts inside the frame. No tiny decorative detail. Specific object: A compact round navy stopwatch with thick orange outer bezel, cream dial, ONE broad navy clock hand and a large orange top push button. Short navy side crown. No digits, writing or tick marks. Keep the outer silhouette unmistakably a stopwatch.",
+      "originalPath": "/Users/youjung/.codex/generated_images/01a20c71-3d34-7842-96f9-3e14a541c6b9/exec-3d1ac989-5fce-4313-9c61-05bfc4757565.png",
+      "sha256": "f34d9dbd21355780738ac2e6dc54a66b1b9e59ea9f31dc5c6e6bab7a38e12534"
+    },
+    "summit": {
+      "source": "badge-summit.png",
+      "prompt": "Use case: stylized-concept. Asset type: ONE isolated reusable transparent PNG achievement icon for the Moneytermi mobile app. Match the reference image ONLY for the tactile 3D material, soft upper-left studio lighting, rounded chunky proportions, subtle surface texture, orange #F9740E / deep navy #142E52 / warm cream palette and gentle self-shading. Change the object completely as specified. Almost front-facing with a slight view of top and right side. Silhouette must read clearly at 32-64px. Main object centered, occupying 80-85 percent of a square canvas, with generous fully transparent margins. Actual alpha transparency. No medal disc, ribbon medallion, surrounding circle, backdrop, floor, ground shadow, detached sparkles, writing, letters, numbers, logo, watermark, faces, animals or mascot. Keep all parts inside the frame. No tiny decorative detail. Specific object: One chunky cream-and-navy two-peak mountain with an orange pennant flag planted on the higher peak. The flag pole is thick and rounded. Large clean mountain silhouette, no sky, clouds, landscape, terrain base or snow particles.",
+      "originalPath": "/Users/youjung/.codex/generated_images/01a20c71-3d34-7842-96f9-3e14a541c6b9/exec-5ec6cff0-1e33-4606-aba4-e56ba7914689.png",
+      "sha256": "bdac3c4bf6e1781a8231ca2a1cf44d066a9a1d81f584df9eec4ed3c0f20cb15a"
+    },
+    "torch": {
+      "source": "badge-torch.png",
+      "prompt": "Use case: stylized-concept. Asset type: ONE isolated reusable transparent PNG achievement icon for the Moneytermi mobile app. Match the reference image ONLY for the tactile 3D material, soft upper-left studio lighting, rounded chunky proportions, subtle surface texture, orange #F9740E / deep navy #142E52 / warm cream palette and gentle self-shading. Change the object completely as specified. Almost front-facing with a slight view of top and right side. Silhouette must read clearly at 32-64px. Main object centered, occupying 80-85 percent of a square canvas, with generous fully transparent margins. Actual alpha transparency. No medal disc, ribbon medallion, surrounding circle, backdrop, floor, ground shadow, detached sparkles, writing, letters, numbers, logo, watermark, faces, animals or mascot. Keep all parts inside the frame. No tiny decorative detail. Specific object: One upright ceremonial torch: a broad navy handle and small cream rim supporting ONE large warm orange flame with cream inner flame. Thick friendly proportions and clearly visible handle. No hand, person, base, sparks or writing.",
+      "originalPath": "/Users/youjung/.codex/generated_images/01a20c71-3d34-7842-96f9-3e14a541c6b9/exec-4f0abffb-3f00-44d6-b778-6d85802b2fef.png",
+      "sha256": "4937b245cb5fc5e55d8c1dbc670237617a917268be8048fbbbb4fbbb875c6387"
+    }
+  },
+  "badges": [
+    {
+      "id": "w1",
+      "file": "word1",
+      "source": "../icon-plant.png"
+    },
+    {
+      "id": "w10",
+      "file": "word10",
+      "source": "../icon-book.png"
+    },
+    {
+      "id": "w50",
+      "file": "word50",
+      "source": "badge-books.png"
+    },
+    {
+      "id": "w100",
+      "file": "word100",
+      "source": "badge-diploma.png"
+    },
+    {
+      "id": "w200",
+      "file": "word200",
+      "source": "badge-bookshelf.png"
+    },
+    {
+      "id": "w500",
+      "file": "word500",
+      "source": "badge-graduation.png"
+    },
+    {
+      "id": "w1000",
+      "file": "word1000",
+      "source": "badge-library.png"
+    },
+    {
+      "id": "s3",
+      "file": "streak3",
+      "source": "../icon-flame.png"
+    },
+    {
+      "id": "s7",
+      "file": "streak7",
+      "source": "../icon-energy.png"
+    },
+    {
+      "id": "s14",
+      "file": "streak14",
+      "source": "badge-calendar.png"
+    },
+    {
+      "id": "s30",
+      "file": "streak30",
+      "source": "badge-stopwatch.png"
+    },
+    {
+      "id": "s60",
+      "file": "streak60",
+      "source": "badge-summit.png"
+    },
+    {
+      "id": "s100",
+      "file": "streak100",
+      "source": "badge-torch.png"
+    },
+    {
+      "id": "x100",
+      "file": "xp100",
+      "source": "../icon-star.png"
+    },
+    {
+      "id": "x500",
+      "file": "xp500",
+      "source": "../icon-coin.png"
+    },
+    {
+      "id": "x1000",
+      "file": "xp1000",
+      "source": "../icon-wallet.png"
+    },
+    {
+      "id": "x2000",
+      "file": "xp2000",
+      "source": "../icon-piggy.png"
+    },
+    {
+      "id": "x5000",
+      "file": "xp5000",
+      "source": "../icon-safe.png"
+    },
+    {
+      "id": "x10000",
+      "file": "xp10000",
+      "source": "../icon-trophy.png"
+    }
+  ]
+}

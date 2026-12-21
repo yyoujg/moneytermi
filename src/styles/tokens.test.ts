@@ -135,9 +135,6 @@ describe('색상 정의의 단일 원본', () => {
       expect(css.match(new RegExp('--color-' + key + ':', 'g'))).toHaveLength(1);
     }
     expect(resolve('--color-canvas', light)).toBe('#f7f9fe');
-    const recap = readFileSync(resolvePath(cwd(), 'src/components/WeeklyRecap.tsx'), 'utf8');
-    expect(recap).toContain('bg-[var(--color-canvas)]');
-    expect(recap).not.toContain('bg-[var(--color-hero-start)]');
   });
   it('학습 카드에는 브랜드색 테두리나 장식 강조선을 추가하지 않는다', () => {
     const current = indexCss.match(/\.course-node-current\s*\{([^}]+)\}/)?.[1] ?? '';

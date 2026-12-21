@@ -9,7 +9,7 @@
 - **첫 학습 진입장벽**: 첫 화면(`App.tsx`의 `WelcomeScreen`)은 기능 소개 대신 가입 없이 바로 푸는 문제 1개를 보여준다(답하지 않고 건너뛸 수도 있다). 처음 마주하는 경제 용어 학습에 대한 부담을 줄이려는 설계로 보인다.
 - **한 번 배운 단어를 잊는 문제**: `src/lib/srs.ts`가 SM-2 경량판(ease/interval/reps)으로 정답 여부와 힌트 사용 여부에 따라 다음 복습일을 계산하고, `AppContext`의 `dueQueue`가 "오늘 복습할 단어"만 골라 `DAILY_REVIEW_CAP`(10개)로 제한한다. 학습 후 방치되지 않도록 복습 타이밍을 앱이 대신 관리하는 구조다.
 - **지속 학습 동기부여 부족**: 세로 패스(코스), 주간 XP 리그와 10단계 티어(텅장러~회장님, `GROWTH_STAGES` in `constants.ts`), 8시간마다 리셋되는 데일리 미션(`mission_defs`에서 `active`인 것만), 배지가 반복 방문을 유도하는 장치다.
-- **재설치 시 학습 기록 유실**: 기존에는 `guest_token`(로컬 저장)만으로 유저를 식별해 재설치·기기 변경 시 진행도가 끊기는 문제가 있었다(`docs/RELEASE_NOTES.md` 2026-07-22 항목). `useAuth.tsx`가 토스 `getAnonymousKey()` 해시를 `resolve_profile_by_toss_key` RPC로 서버 조회/승격시켜, 재설치해도 같은 프로필로 복구되도록 되어 있다.
+- **재설치 시 학습 기록 유실**: 기존에는 `guest_token`(로컬 저장)만으로 유저를 식별해 재설치·기기 변경 시 진행도가 끊기는 문제가 있었다(`docs/releases/RELEASE_NOTES.md` 2026-07-22 항목). `useAuth.tsx`가 토스 `getAnonymousKey()` 해시를 `resolve_profile_by_toss_key` RPC로 서버 조회/승격시켜, 재설치해도 같은 프로필로 복구되도록 되어 있다.
 
 ## 핵심 기능
 
@@ -19,7 +19,7 @@
 
 ## 기술적으로 신경 쓴 부분
 
-- **서버 권위 채점**: 포인트/콤보/미션 진행도를 클라이언트가 아니라 Postgres RPC(`submit_quiz_answer`, `claim_mission_reward`, `checkin`)가 계산·기록한다. `profiles` 테이블은 anon에 `UPDATE (nickname, emoji)`만 부여해(`supabase/schema.sql`) 클라이언트가 포인트를 직접 조작할 수 없게 막는다. RPC 정의 SQL(`migration_points_integrity.sql`)은 DB 적용 후 저장소에서 제거됐다(72bef94).
+- **서버 권위 채점**: 포인트/콤보/미션 진행도를 클라이언트가 아니라 Postgres RPC(`submit_quiz_answer`, `claim_mission_reward`, `checkin`)가 계산·기록한다. `profiles` 테이블은 anon에 `UPDATE (nickname, emoji)`만 부여해(`supabase/migrations/schema.sql`) 클라이언트가 포인트를 직접 조작할 수 없게 막는다. RPC 정의 SQL(`migration_points_integrity.sql`)은 DB 적용 후 저장소에서 제거됐다(72bef94).
 - **게스트 인증 + 재설치 복구**: `guest_token`을 요청 헤더(`x-guest-token`)로 실어 RLS를 통과시키는 게스트 클라이언트(`getGuestClient`, `src/lib/supabase.ts`)와, 토스 익명 키로 같은 프로필을 복구하는 `resolve_profile_by_toss_key` RPC(`useAuth.tsx`)를 함께 쓴다. 브라우저 dev 환경처럼 토스 브릿지가 없으면 기존 게스트 생성 경로로 자동 폴백한다.
 - **상태관리**: 별도 상태관리 라이브러리 없이 React Context 2개(`AppContext`, `AuthProvider`)로 구성했다. `profileIdRef`, `dbRef`를 `useRef`에 캐싱해 재렌더 없이 최신 프로필/DB 클라이언트를 참조하고, `word_progress` 저장은 `useDebouncedEffect`로 2초 디바운스한다.
 - **iOS WebView 대응**: iOS WKWebView(토스 앱)에서 Web Locks API가 `Lock was stolen` AbortError를 던지는 문제를 no-op lock으로 우회한다(`src/lib/supabase.ts:11-17`).
@@ -42,6 +42,16 @@
 - **기타**: `sonner`(토스트)
 - **테스트**: Vitest, Testing Library(jest-dom), jsdom
 - **린트**: ESLint 9 + typescript-eslint
+
+## 폴더 구조
+
+주요 폴더의 역할은 다음과 같다.
+
+- `src/`: React 앱 소스, 페이지, 컴포넌트, 상태와 도메인 유틸리티
+- `public/`: 앱이 직접 사용하는 런타임 이미지와 음원
+- `docs/`: 현재 디자인·출시 문서와 디자인 자산 (`docs/README.md` 참고)
+- `supabase/`: 마이그레이션, 콘텐츠 변경, Edge Functions, 테스트 (`supabase/README.md` 참고)
+- `scripts/`: 콘텐츠 동기화 등 저장소 자동화 스크립트
 
 ## 로컬 실행 방법
 

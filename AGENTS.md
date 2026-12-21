@@ -5,6 +5,24 @@
 - Supabase (backend/DB)
 - Toss Design System (TDS) components
 
+## Folder Structure
+- `src/`: React app source, pages, components, context, hooks and domain utilities
+- `public/`: runtime images and audio used by the app
+- `scripts/`: build-time content sync automation
+- `docs/`: current design/release docs and design source assets
+  - `docs/design/`: design rules and source assets
+  - `docs/releases/`: release notes
+- `supabase/`: database and content operations
+  - `supabase/migrations/`: legacy/manual schema migrations
+  - `supabase/content/<change>/`: change-specific apply/rollback/verify data
+  - `supabase/content/legacy/`: older flat content SQL and JSON archives
+  - `supabase/functions/`: Edge Functions
+  - `supabase/tests/`: database tests
+  - `supabase/words_bok/`: content generation scripts and seed files
+- `screenshots/`: only referenced verification artifacts
+
+Current design rules live in `DESIGN.md`. Current project guidance lives in `CLAUDE.md`.
+
 ## Code Rules
 - Simplest working solution. No over-engineering.
 - No abstractions for single-use operations.

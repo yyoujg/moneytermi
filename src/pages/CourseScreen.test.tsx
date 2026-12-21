@@ -453,7 +453,7 @@ describe('CourseScreen energy gates', () => {
     expect(state.spendEnergy).not.toHaveBeenCalled();
     expect(state.pickRecallWords).toHaveBeenCalledWith({ excludeIds: [1, 2, 3, 4], count: 3 });
     // 처음 여는 레슨은 수달 로딩을 잠깐 보여준 뒤 인출 퀴즈로 보낸다
-    expect(container.textContent).toContain('새 용어 4개? 내가 접수하지.');
+    expect(container.textContent).toContain('새 용어 4개를 준비했어요.');
     await passLessonIntro();
     expect(container.textContent).toContain('퀴즈 화면');
   });

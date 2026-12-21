@@ -3,7 +3,6 @@ import { ArrowRight } from '../ui/ControlIcons';
 import type { QuizItem } from '../../lib/quiz';
 import { keepShortUnitsTogether } from '../../lib/formatText';
 import { ActionButton } from '../ui/ActionButton';
-import { CharacterDialogue, SpeechBubble } from '../ui/SpeechBubble';
 
 export const LessonCheckFeedback = ({ question, selected, number, total, nextLabel, onNext }: {
   question: QuizItem;
@@ -29,12 +28,10 @@ export const LessonCheckFeedback = ({ question, selected, number, total, nextLab
       </header>
 
       <main className="lesson-feedback-content">
-        <CharacterDialogue pose={correct ? 'correct' : 'retry'} className="lesson-feedback-intro">
-          <SpeechBubble>
+        <div className="lesson-feedback-intro">
             <h1 ref={headingRef} tabIndex={-1}>{correct ? '정답. 이 정도쯤이야.' : '첫 판은 몸풀기. 정답 보자.'}</h1>
             <p>{correct ? '이유까지 알면, 더 당당해져도 되지.' : '내 답이랑 비교해 보자. 다음엔 보여주지.'}</p>
-          </SpeechBubble>
-        </CharacterDialogue>
+        </div>
 
         <section className="lesson-feedback-card" data-lesson-check-feedback={correct ? 'correct' : 'wrong'} aria-label="정답과 해설">
           <div className="lesson-feedback-situation">

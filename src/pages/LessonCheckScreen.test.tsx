@@ -7,7 +7,7 @@ import { lessonChecks } from '../lib/quiz';
 import { feedbackCorrect, feedbackWrong } from '../lib/feedback';
 import { logClick } from '../lib/analytics';
 import LessonCheckScreen from './LessonCheckScreen';
-import expandedChecks from '../../supabase/content/lesson-checks-20261016.json';
+import expandedChecks from '../../supabase/content/legacy/lesson-checks-20261016.json';
 import type { CustomQuiz } from '../lib/quiz';
 
 vi.mock('../lib/feedback', () => ({ feedbackCorrect: vi.fn(), feedbackWrong: vi.fn() }));
@@ -56,9 +56,9 @@ const mount = (entry: string | { pathname: string; state: unknown }) => {
 };
 
 describe('레슨 이해 확인', () => {
-  it('답변 전에는 문제 옆 설명 수달만 두고 정답은 노출하지 않으며 선택·채점·로그·복귀를 유지한다', () => {
+  it('답변 전에는 문제만 표시하고 정답은 노출하지 않으며 선택·채점·로그·복귀를 유지한다', () => {
     const { container, click } = mount({ pathname: '/lesson-check', state: { words: [word(1, [check])], backPath: '/course', courseId: 'example-course', nodeId: 'example-node' } });
-    expect([...container.querySelectorAll('img:not([data-num-icon])')].map(img => img.getAttribute('data-otter'))).toEqual(['explain']);
+    expect([...container.querySelectorAll('img:not([data-num-icon])')].map(img => img.getAttribute('data-otter'))).toEqual([]);
     expect(container.querySelector('[data-lesson-check-result]')).toBeNull();
     expect(container.querySelectorAll('button[data-own-sfx]')).toHaveLength(4);
     expect(logClick).toHaveBeenCalledWith('lesson_check_start', { course_id: 'example-course', node_id: 'example-node', total: 1 });
@@ -69,7 +69,7 @@ describe('레슨 이해 확인', () => {
     click('결과 보기');
     expect(logClick).toHaveBeenCalledWith('lesson_check_complete', { course_id: 'example-course', node_id: 'example-node', total: 1, correct: 0, attempt: 1 });
     click('틀린 문제 다시 풀기');
-    expect([...container.querySelectorAll('img:not([data-num-icon])')].map(img => img.getAttribute('data-otter'))).toEqual(['explain']);
+    expect([...container.querySelectorAll('img:not([data-num-icon])')].map(img => img.getAttribute('data-otter'))).toEqual([]);
     click('오른다');
     expect(feedbackCorrect).toHaveBeenCalledTimes(1);
     expect(logClick).toHaveBeenCalledWith('lesson_check_answer', { course_id: 'example-course', node_id: 'example-node', word_id: 1, correct: true, attempt: 2 });
@@ -125,7 +125,7 @@ describe('레슨 이해 확인', () => {
     click('오른다');
     const correct = container.querySelector('[data-lesson-check-result="correct"]');
     expect(correct).toHaveClass('lesson-feedback-answer');
-    expect(container.querySelector('.lesson-feedback-intro img[data-otter="correct"]')).toHaveAttribute('aria-hidden', 'true');
+    expect(container.querySelector('.lesson-feedback-intro img[data-otter]')).toBeNull();
     expect(container.querySelector('.lesson-feedback-intro h1')).toHaveTextContent('정답. 이 정도쯤이야.');
     expect(container.querySelector('.lesson-feedback-status-icon')).toBeNull();
     expect(container.querySelector('.lesson-feedback-answer :is(svg, img[data-icon])')).toBeNull();
@@ -145,7 +145,7 @@ describe('레슨 이해 확인', () => {
   it('오답은 수달 말풍선과 명확한 문구, 중성 내 선택과 정답으로 알려준다', () => {
     const { container, click } = mount({ pathname: '/lesson-check', state: { words: [word(1, [check])] } });
     click('내린다');
-    expect(container.querySelector('.lesson-feedback-intro img[data-otter="retry"]')).toHaveAttribute('aria-hidden', 'true');
+    expect(container.querySelector('.lesson-feedback-intro img[data-otter]')).toBeNull();
     expect(container.querySelector('.lesson-feedback-intro h1')).toHaveTextContent('첫 판은 몸풀기. 정답 보자.');
     expect(container.querySelector('[data-lesson-check-result="wrong"]')).toHaveClass('lesson-feedback-my-answer');
     expect(container.querySelector('[class*="danger-"], [class*="answer-soft"], [class*="success-"]')).toBeNull();

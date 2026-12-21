@@ -19,12 +19,30 @@ npm run content        # regenerate src/content/content.json from Supabase
 
 - `npm run content` (and therefore `npm run build`) reads `VITE_SUPABASE_URL`/`VITE_SUPABASE_ANON_KEY` via `process.loadEnvFile()`; it needs Node 20.12+ and a `.env`.
 - The full vitest suite can take several minutes and has been OOM-killed locally; `--maxWorkers=2` helps.
+- When local `.claude/worktrees/` exists, exclude it from Vitest with `--exclude '.claude/**'`.
+
+## Repository Layout
+
+- `src/`: React app source, pages, components, context, hooks and domain utilities
+- `public/`: runtime images and audio used by the app
+- `scripts/`: build-time content sync automation
+- `docs/`: current design/release docs and design source assets
+  - `docs/design/`: design rules and source assets
+  - `docs/releases/`: release notes
+- `supabase/`: database and content operations
+  - `supabase/migrations/`: legacy/manual schema migrations
+  - `supabase/content/<change>/`: change-specific apply/rollback/verify data
+  - `supabase/content/legacy/`: older flat content SQL and JSON archives
+  - `supabase/functions/`: Edge Functions
+  - `supabase/tests/`: database tests
+  - `supabase/words_bok/`: content generation scripts and seed files
+- `screenshots/`: only referenced verification artifacts
 
 ## Deploy
 
 - Pushing to `main` deploys automatically (`.github/workflows/deploy.yml`): `npm test` -> `npm run lint` -> `npx tsc -b` -> `npm run build` -> `ait deploy`. A push to main is a production release; get explicit approval first.
 - The CI test step runs **without** Supabase env vars. `src/lib/supabase.ts` throws at import when they are missing, so any test that imports a screen which (transitively) imports `../lib/supabase` must `vi.mock('../lib/supabase', ...)`. Passing locally with a `.env` does not prove CI will pass; reproduce with `VITE_SUPABASE_URL= VITE_SUPABASE_ANON_KEY= npx vitest run`.
-- Release notes live in `docs/RELEASE_NOTES.md` (top section per release + a "토스 콘솔 출시노트" block pasted into the Toss console for review). Write them in the same PR as the release; fill deploymentId after deploy.
+- Release notes live in `docs/releases/RELEASE_NOTES.md` (top section per release + a "토스 콘솔 출시노트" block pasted into the Toss console for review). Write them in the same PR as the release; fill deploymentId after deploy.
 - Toss review constraints that have caused rejections: no custom back/close buttons (the Toss nav bar owns them), light theme only.
 
 ## Architecture
@@ -33,8 +51,8 @@ npm run content        # regenerate src/content/content.json from Supabase
 - **Identity**: guest profiles keyed by a local `guest_token` sent as `x-guest-token` (`getGuestClient` in `src/lib/supabase.ts`), recovered across reinstalls via the Toss anonymous key and the `resolve_profile_by_toss_key` RPC. Without the Toss bridge (browser dev) it falls back to plain guest creation.
 - **Server-authoritative economy**: XP, combos, missions, check-in, league settlement and rewards are computed by Postgres RPCs (`submit_quiz_answer_once`, `claim_mission_reward`, `claim_period_mission`, `checkin`, `settle_league`, ...). The client never writes points directly; anon only has limited `profiles` updates.
 - **Learning content is bundled, not fetched**: `scripts/sync-content.mjs` dumps `words`/`course_words`/`courses` into `src/content/content.json` at build time (egress savings); `AppContext` loads it with a dynamic `import()` so it ships as a separate chunk. Editing content in the DB only reaches users after a redeploy.
-- **DB changes are manual**: `supabase/content/<change>/{apply,rollback,verify}.sql` folders (and older `supabase/migration_*.sql`) are applied by hand in the Supabase SQL editor; CI does not run them. When client code depends on a new RPC/table, its SQL must already be applied in production before merging.
-- **Edge Functions** (`supabase/functions/naver-news`, `ecos-series`) proxy external APIs so keys stay server-side; they are deployed separately from the app.
+- **DB changes are manual**: `supabase/content/<change>/{apply,rollback,verify}.sql` folders (and older `supabase/migrations/migration_*.sql`) are applied by hand in the Supabase SQL editor; CI does not run them. When client code depends on a new RPC/table, its SQL must already be applied in production before merging.
+- **Edge Functions** (`supabase/functions/naver-news`, `ecos-series`, `daily-term-push`, `toss-register-push`) proxy external APIs or handle push registration so keys stay server-side; they are deployed separately from the app.
 - **Routing/landing**: `src/App.tsx` defines routes and resolves the initial route from the Toss scheme URI (`resolveLandingTarget` + `src/lib/landing.ts`).
 
 ## Styling

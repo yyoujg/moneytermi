@@ -481,7 +481,7 @@ const CourseScreen = () => {
             {/* 코스 카드 전체가 주제 고르기 버튼. 아이콘만 두면 앱 메뉴로 읽혀 '다른 주제'를 글자로 적는다. 진행은 아래 단계 노드로 보인다 */}
             <button key={card.id} type="button" className="course-topic-list-button anim-fade" aria-label={`${courseName(card)}, 다른 주제 고르기`} onClick={() => navigate('/course/topics')}>
               <span className="min-w-0 flex-1">
-                <span className="course-topic-card-eyebrow">{activeTopic.category}</span>
+                <span className="course-topic-card-eyebrow">{levelLabel(activeTopic.level)} · {activeTopic.category}</span>
                 <span className="course-topic-card-title block">{courseName(card)}</span>
               </span>
               <span className="course-topic-list-hint" aria-hidden="true">다른 주제<ChevronRight size={16} /></span>
@@ -508,6 +508,9 @@ const CourseScreen = () => {
             // 상태어는 완료 / 진행 중 / 시작 가능 / 잠김 4개만 쓴다
             const nodeStatus = done ? '완료' : locked ? '잠김' : inProgress ? '진행 중' : '시작 가능';
             const isReview = node.type === 'review';
+            const actionLabel = done ? node.type === 'lesson' ? '다시 배우기' : '다시 풀기'
+              : node.type === 'lesson' ? inProgress ? '이어 배우기' : '학습 시작'
+              : isReview ? '총복습 시작' : '퀴즈 시작';
             return (
               <div key={node.id} className="course-step" data-step-kind={node.type} data-step-state={done ? 'done' : locked ? 'locked' : isFocus ? 'current' : 'open'}>
                 {/* 곡선이 가장 멀리 휜 돌(8개 중 3·7번째) 반대편 빈자리에 장식 수달을 둔다 */}
@@ -540,7 +543,9 @@ const CourseScreen = () => {
                     {node.type === 'lesson' && <span className="mt-2 block type-supporting">{completedWords}/{node.words.length}단어 완료 · 한 단어씩 배우기</span>}
                     {locked && <span className="mt-1 block text-xs text-[var(--color-ink-3)]">앞 단계부터 접수하면 열려.</span>}
                   </span>
-                  {!locked && <ChevronRight size={20} strokeWidth={1.75} aria-hidden="true" data-learning-action className="shrink-0 text-[var(--color-ink-3)]" />}
+                  {!locked && <span className="course-node-action" data-completed={done || undefined}>
+                    {actionLabel}<ChevronRight size={20} strokeWidth={1.75} aria-hidden="true" data-learning-action />
+                  </span>}
                 </button></SpeechBubble>
               </div>
             );

@@ -21,14 +21,14 @@ describe('달리 로딩 화면', () => {
     const container = mount(<LoadingScreen />);
     expect(container.querySelector('[role="status"]')).toBeNull();
     act(() => { vi.advanceTimersByTime(300); });
-    expect(container.querySelector('[role="status"]')).toHaveTextContent('돈 공부? 내가 준비하지');
+    expect(container.querySelector('[role="status"]')).toHaveTextContent('학습을 준비하고 있어요.');
     act(() => { vi.advanceTimersByTime(2400); });
-    expect(container.querySelector('[role="status"]')).toHaveTextContent('내가 고른 용어, 기대해도 돼');
+    expect(container.querySelector('[role="status"]')).toHaveTextContent('경제 용어를 불러오고 있어요.');
   });
 
   it('문구를 주면 바꾸지 않고, 지연 0이면 바로 보인다', () => {
-    const container = mount(<LoadingScreen message="채점 중이야" delayMs={0} />);
+    const container = mount(<LoadingScreen message="채점 중이에요." delayMs={0} />);
     expect(container.querySelector('.loading-otter')).toHaveAttribute('src', '/loading/otter-study.svg');
-    expect(container.querySelector('[role="status"]')).toHaveTextContent('채점 중이야');
+    expect(container.querySelector('[role="status"]')).toHaveTextContent('채점 중이에요.');
   });
 });

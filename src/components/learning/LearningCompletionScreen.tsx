@@ -11,6 +11,7 @@ export const LearningCompletionScreen = ({
   onAction,
   actionPlacement = 'bottom',
   secondaryAction,
+  showCharacter = true,
 }: {
   title: string;
   subtitle: ReactNode;
@@ -20,6 +21,7 @@ export const LearningCompletionScreen = ({
   actionPlacement?: 'bottom' | 'inline';
   // 주 버튼 왼쪽에 같은 높이로 나란히 두는 보조 버튼(예: 공유)
   secondaryAction?: ReactNode;
+  showCharacter?: boolean;
 }) => {
   const button = (
     <ActionButton fullWidth onClick={onAction} className={`learning-completion-action max-w-sm${secondaryAction ? ' flex-[1.6]' : ''}`}>{actionLabel}</ActionButton>
@@ -29,10 +31,10 @@ export const LearningCompletionScreen = ({
     <div className="learning-completion-screen achievement-scene app-soft-screen flex h-full flex-col" data-result-theme="quiz">
       <div className="learning-completion-content flex-1 min-h-0 overflow-y-auto [&::-webkit-scrollbar]:hidden flex flex-col items-center justify-center-safe px-8 py-6 gap-5">
         <section className="learning-completion-card relative w-full max-w-sm flex flex-col items-center gap-5 px-5 py-8">
-          <picture className="learning-completion-character">
+          {showCharacter && <picture className="learning-completion-character">
             <source media="(prefers-reduced-motion: no-preference)" srcSet="/celebration/otter-reward.webp" type="image/webp" />
             <img src="/otter/poses/otter-complete.svg" data-otter="complete" alt="" aria-hidden="true" width={128} height={128} />
-          </picture>
+          </picture>}
           <div className="learning-completion-heading anim-fade-up" style={{ '--i': 1 } as CSSProperties}>
             <h2 className="type-result-title mb-1!">{title}</h2>
             <p className="type-supporting break-keep">{subtitle}</p>

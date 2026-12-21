@@ -113,7 +113,6 @@ const LessonCheckScreen = () => {
       <main className="lesson-question-content">
         <div className="lesson-question-intro">
           <h1>{attempt === 1 ? '이 상황엔 어떤 답이 딱일까?' : '틀린 문제 다시 풀기'}</h1>
-          <img src="/otter/v5/otter-explain.svg" alt="" aria-hidden="true" height={64} data-otter="explain" />
         </div>
         <section className="lesson-feedback-situation" aria-labelledby="lesson-question-prompt">
           <p className="lesson-feedback-label">이번 상황</p>

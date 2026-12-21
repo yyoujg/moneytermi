@@ -1,7 +1,7 @@
 import React, { useRef, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { Check, ExternalLink, X } from '../components/ui/OtterIcons';
-import { ChevronLeft, ChevronRight } from '../components/ui/ControlIcons';
+import { ExternalLink, X } from '../components/ui/OtterIcons';
+import { ArrowRight, ChevronLeft, ChevronRight } from '../components/ui/ControlIcons';
 import { showModal } from '../components/AlertModal';
 import type { Word } from '../types';
 import { useAppContext } from '../context/AppContext';
@@ -14,12 +14,12 @@ import { feedbackLearned, feedbackLessonComplete } from '../lib/feedback';
 import { StreakCelebration } from '../components/StreakCelebration';
 import { Card } from '../components/ui/Card';
 import { ActionButton } from '../components/ui/ActionButton';
-import { CharacterDialogue, SpeechBubble } from '../components/ui/SpeechBubble';
+import { StudyChatMessage } from '../components/learning/StudyChatMessage';
 import { WordMeaningCard } from '../components/learning/WordMeaningCard';
 import { StudyText } from '../components/learning/StudyText';
 import { WordQuickCheck } from '../components/learning/WordQuickCheck';
-import { WordResourcesDialog, type WordResource } from '../components/learning/WordResourcesDialog';
-import { additionalMeaning } from '../lib/learningText';
+import type { WordResource } from '../components/learning/WordResourcesDialog';
+import { additionalMeaning, spokenDefinition } from '../lib/learningText';
 import { buildWordLessonCheck, wordLessonVisuals } from '../lib/wordLesson';
 import { WordVisuals, type Terms } from '../components/WordVisuals';
 import { lessonChecks, termPattern } from '../lib/quiz';
@@ -96,9 +96,9 @@ const WordCard = ({
 }) => {
   const visuals = section === 'references' ? [] : (word.visuals ?? []).filter(visual => visual.type !== 'text');
   if (section === 'definition' || section === 'example') return (
-    <CharacterDialogue pose={section === 'definition' ? 'lesson' : 'review'} layout="stacked" className="word-study-dialogue word-character-row word-character-stack">
-      <WordMeaningCard word={word} section={section} onDetail={onDetail} className="word-character-bubble min-w-0 flex-1" />
-    </CharacterDialogue>
+    <div className="word-study-dialogue">
+      <WordMeaningCard word={word} section={section} onDetail={onDetail} />
+    </div>
   );
   return (
   <div className={`flex flex-col gap-3${section === 'references' ? '' : ' px-5 pb-6'}`}>
@@ -316,17 +316,24 @@ const WordCardScreen = () => {
   const [previewWord, setPreviewWord] = React.useState<Word | null>(null);
   const [selectedAnswer, setSelectedAnswer] = React.useState<number | null>(null);
   const [answerRevealed, setAnswerRevealed] = React.useState(false);
-  const [resourcesOpen, setResourcesOpen] = React.useState(false);
+  const [resourcePage, setResourcePage] = React.useState<number | null>(null);
 
 
   // 로딩이 끝났는데도 보여줄 단어가 없으면 돌아간다. 렌더 중 navigate는 안 된다.
   const noWords = words.length === 0 && !(isDeepLink && (courses.length === 0 || !hydrated));
   useEffect(() => { if (noWords) navigate(backPath, { replace: true }); }, [backPath, navigate, noWords]);
 
-  // 단어나 페이지가 바뀌면 새 내용의 처음부터 읽는다.
+  // 대화가 진행되면 새 메시지가 보이도록 마지막까지 스크롤한다.
   useEffect(() => {
-    scrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
-  }, [wordIndex, pageIndex]);
+    const content = scrollRef.current;
+    if (!content) return;
+    const message = content.querySelector(resourcePage === pageIndex ? '[data-resource-chat]' : '[data-study-unit]');
+    const messageTop = message ? message.getBoundingClientRect().top - content.getBoundingClientRect().top + content.scrollTop : content.scrollHeight;
+    const top = Math.max(0, Math.min(messageTop, content.scrollHeight - content.clientHeight));
+    const firstMessage = pageIndex === 0 && resourcePage !== pageIndex;
+    content.scrollTo({ top: firstMessage ? 0 : top, behavior: firstMessage ? 'auto' : 'smooth' });
+    if (resourcePage === pageIndex && message instanceof HTMLElement) message.focus({ preventScroll: true });
+  }, [wordIndex, pageIndex, resourcePage]);
 
   // 뉴스 (현재 단어 로드 + 다음 단어 prefetch)
   const { newsItems, newsStatus } = useNews(words, wordIndex);
@@ -335,8 +342,7 @@ const WordCardScreen = () => {
   // autoAdvance 완료 토스트. 잔고·XP 갱신은 word_progress 저장(2초 디바운스)이 끝난 뒤 AppContext가 한다.
   // 같은 완료에 effect가 다시 돌아도(단어 목록 참조 변경, dev StrictMode) 토스트는 한 번만
   const completedRef = useRef(false);
-  // 이전·다음 버튼으로 넘길 때 화면이 옆으로 밀려나고 새 단어가 반대편에서 들어온다(손가락 스와이프는 없음 - 뉴스 가로 스크롤과 겹쳐서)
-  const [dragX, setDragX] = React.useState(0);
+  // 연속 클릭으로 대화 단계가 건너뛰어지지 않도록 전환 중에는 버튼을 잠근다.
   const [sliding, setSliding] = React.useState(false);
   useEffect(() => {
     const done = autoAdvance && words.length > 0 && wordIndex >= words.length;
@@ -380,13 +386,11 @@ const WordCardScreen = () => {
       <div className="word-lesson-complete-screen app-soft-screen flex h-full flex-col" data-result-theme="learning">
         {/* 결과와 축하가 작은 화면에서 넘칠 수 있어 이 영역만 스크롤 */}
         <div className="flex-1 min-h-0 overflow-y-auto [&::-webkit-scrollbar]:hidden flex flex-col items-center justify-center-safe gap-5 p-8">
-          <CharacterDialogue pose="complete" layout="stacked" className="word-character-row word-character-stack anim-fade-up" style={{ '--i': 1 } as React.CSSProperties}>
-            <SpeechBubble tail="bottom" className="word-character-bubble">
+          <div className="w-full flex flex-col items-center gap-4 text-center anim-fade-up" style={{ '--i': 1 } as React.CSSProperties}>
               <h2 className="text-xl font-bold text-[var(--color-ink)]">오늘 용어? 내가 접수했지.</h2>
               {/* 끝 화면의 핵심 숫자 하나를 크게(피크엔드) */}
               <p className="text-4xl font-bold text-[var(--color-ink)] tabular-nums">{words.length}<span className="ml-1 text-base font-semibold text-[var(--color-ink-3)]">개 용어</span></p>
-            </SpeechBubble>
-          </CharacterDialogue>
+          </div>
           <div className="w-full text-center anim-fade-up" style={{ '--i': 2 } as React.CSSProperties}>
             <div className="flex flex-wrap justify-center gap-1">
               {words.slice(0, 5).map(w => (
@@ -442,10 +446,10 @@ const WordCardScreen = () => {
   const lastWord = wordIndex === words.length - 1;
   const example = word.learningExample?.replace(/^\s*학습용 가정\s*:\s*/, '').trim();
   const pages = [
-    { id: 'meaning', label: '뜻', shortLabel: '뜻' },
-    ...(example ? [{ id: 'example', label: '생활 속 예시', shortLabel: '예시' }] : []),
-    ...(primary ? [{ id: 'concept', label: '한눈에 이해', shortLabel: '핵심' }] : []),
-    ...(hasCheck ? [{ id: 'check', label: '확인 문제', shortLabel: '문제' }, { id: 'feedback', label: '해설', shortLabel: '해설' }] : []),
+    { id: 'meaning', label: '뜻', reply: '뜻을 알려주세요' },
+    ...(example ? [{ id: 'example', label: '생활 속 예시', reply: '예시도 알려주세요' }] : []),
+    ...(primary ? [{ id: 'concept', label: '한눈에 이해', reply: '핵심을 더 설명해 주세요' }] : []),
+    ...(hasCheck ? [{ id: 'check', label: '확인 문제', reply: '문제를 풀어볼게요' }, { id: 'feedback', label: '해설', reply: '답변 보내기' }] : []),
   ];
   const resources: WordResource[] = [
     ...textVisuals.map((visual, index) => ({ id: `text-${index}`, label: visual.title, content: <WordVisuals visuals={[visual]} terms={visualTerms} emphasisWord={word.word} showTitle={false} /> })),
@@ -459,6 +463,19 @@ const WordCardScreen = () => {
   ];
   const page = pages[pageIndex];
   const lastPage = pageIndex === pages.length - 1;
+  const hasResourceChat = resourcePage !== null && resourcePage <= pageIndex;
+  const resourceChat = hasResourceChat && (
+    <div className="study-chat-resources" data-resource-chat tabIndex={-1} role="region" aria-label="더 알아보기">
+      <StudyChatMessage sender="user">더 알아보기</StudyChatMessage>
+      {resources.map(resource => <StudyChatMessage key={resource.id} className="study-chat-resource" data-resource-unit={resource.id}>
+        <h2 className="study-chat-label">{resource.label}</h2>
+        <div className="word-resource-content">{resource.content}</div>
+      </StudyChatMessage>)}
+    </div>
+  );
+  const reply = page.id === 'check'
+    ? selectedAnswer === null ? '답을 선택해 주세요' : '답변 보내기'
+    : lastPage ? lastWord ? '학습 마치기' : '다음 용어로' : pages[pageIndex + 1].reply;
 
   const goNext = () => {
     if (page.id === 'check') {
@@ -483,6 +500,7 @@ const WordCardScreen = () => {
     setPageIndex(0);
     setSelectedAnswer(null);
     setAnswerRevealed(false);
+    setResourcePage(null);
     setWordIndex(i => i + 1);
   };
 
@@ -490,58 +508,57 @@ const WordCardScreen = () => {
     if (pageIndex > 0) setPageIndex(i => i - 1);
   };
 
-  // 넘길 수 없는 쪽이면 제자리.
-  const SLIDE_MS = 220;
   const canPrev = pageIndex > 0;
-  const width = () => scrollRef.current?.offsetWidth ?? 375;
-  const settle = (x: number, then?: () => void) => {
-    setSliding(true);
-    setDragX(x);
-    setTimeout(() => { setSliding(false); then?.(); }, SLIDE_MS);
-  };
   const slide = (dir: 1 | -1) => {
-    if (sliding) return;
-    if (dir === -1 && !canPrev) { settle(0); return; }
-    const w = width();
-    settle(-dir * w, () => {
-      setDragX(dir * w);   // 새 단어는 반대편에서 들어온다
+    if (sliding || (dir === -1 && !canPrev)) return;
+    setSliding(true);
+    setTimeout(() => {
       if (dir === 1) goNext(); else goPrev();
-      requestAnimationFrame(() => requestAnimationFrame(() => settle(0)));
-    });
+      setSliding(false);
+    }, 220);
   };
 
 
   return (
     <>
     <div className="word-study-screen app-soft-screen flex flex-col h-full overflow-hidden">
+      <header className="study-chat-header">
+        <button type="button" className="study-chat-header-back" aria-label="학습 화면 나가기" onClick={() => navigate(backPath, { replace: true, state: { ...(backState as object | undefined), openFocus: true } })}>
+          <ChevronLeft size={24} aria-hidden="true" />
+        </button>
+        <h1>{word.word}</h1>
+      </header>
 
-      <div className="word-study-header px-5 pt-4">
-        <div role="progressbar" aria-label={`${word.word} 페이지 진행률`} aria-valuemin={0} aria-valuemax={pages.length} aria-valuenow={pageIndex + 1} aria-valuetext={`${pageIndex + 1}/${pages.length} ${page.label}`}>
-            <span className="sr-only" aria-hidden="true" data-study-page-count>{pageIndex + 1}/{pages.length}</span>
-            <ol className="word-study-stepper" aria-hidden="true">
-              {pages.map((step, i) => <li key={step.id} data-state={i < pageIndex ? 'done' : i === pageIndex ? 'current' : 'upcoming'}>
-                <span className="word-study-step-dot">{i < pageIndex ? <Check size={16} /> : i + 1}</span>
-                <span className="word-study-step-name">{step.shortLabel}</span>
-              </li>)}
-            </ol>
-        </div>
+      <div className="sr-only" role="progressbar" aria-label={`${word.word} 페이지 진행률`} aria-valuemin={0} aria-valuemax={pages.length} aria-valuenow={pageIndex + 1} aria-valuetext={`${pageIndex + 1}/${pages.length} ${page.label}`}>
+        <span aria-hidden="true" data-study-page-count>{pageIndex + 1}/{pages.length}</span>
       </div>
 
       <div className="word-study-layout">
-      {/* 진행바 아래에서 시작하고, 긴 내용만 스크롤한다. */}
+      {/* 현재 용어의 대화 기록을 유지하고 새 메시지를 아래에 추가한다. */}
       <div
         ref={scrollRef}
-        className="word-study-content [&::-webkit-scrollbar]:hidden"
-        style={{
-          transform: `translateX(${dragX}px)`,
-          transition: sliding ? `transform ${SLIDE_MS}ms cubic-bezier(0.25, 0.8, 0.25, 1)` : 'none',
-        }}
+        className="word-study-content word-study-chat [&::-webkit-scrollbar]:hidden"
       >
-        <div key={`${word.id}:${page.id}`} data-study-unit={page.id}>
+        {pages.slice(0, pageIndex).map((previous, index) => (
+          <React.Fragment key={`${word.id}:${previous.id}:history`}>
+            <StudyChatMessage className="study-chat-history" data-study-history={previous.id}>
+            {previous.id === 'meaning' && <p className="type-reading"><StudyText text={spokenDefinition(word.meaning)} word={word.word} /></p>}
+            {previous.id === 'example' && <p className="type-reading"><StudyText text={example ?? ''} word={word.word} /></p>}
+            {previous.id === 'concept' && primary && <><p className="study-chat-label">한눈에 이해하기</p><WordVisuals visuals={[primary]} terms={visualTerms} emphasisWord={word.word} /></>}
+            {previous.id === 'check' && question && <p className="type-reading">{question.type === 'word_to_meaning' ? `${question.promptMain}의 뜻은?` : question.promptMain}</p>}
+            </StudyChatMessage>
+          {resourcePage === index && resourceChat}
+          {pages[index + 1].id !== 'feedback' && <StudyChatMessage sender="user">{pages[index + 1].reply}</StudyChatMessage>}
+          </React.Fragment>
+        ))}
+        {page.id === 'feedback' && selectedAnswer !== null && question && (
+          <StudyChatMessage sender="user" aria-label="내가 선택한 답">{question.options[selectedAnswer].label}</StudyChatMessage>
+        )}
+        <StudyChatMessage key={`${word.id}:${page.id}`} className="study-chat-current" data-study-unit={page.id}>
             {(page.id === 'meaning' || page.id === 'example') && <WordCard
               word={word}
               section={page.id === 'meaning' ? 'definition' : 'example'}
-              onDetail={resources.length ? () => setResourcesOpen(true) : undefined}
+              onDetail={resources.length && !hasResourceChat ? () => setResourcePage(pageIndex) : undefined}
               validRelated={related}
               onRelatedClick={handleRelatedWordClick}
               newsItems={newsItems}
@@ -550,13 +567,11 @@ const WordCardScreen = () => {
               visualTerms={visualTerms}
             />}
             {page.id === 'concept' && primary && <>
-              <CharacterDialogue pose="lesson" className="mb-4">
-                <SpeechBubble className="word-character-bubble"><h1 className="type-page-title">{word.word}, 한눈에 이해하기</h1></SpeechBubble>
-              </CharacterDialogue>
+              <h1 className="type-page-title mb-6!">{word.word}, 한눈에 이해하기</h1>
               <div className="word-concept-content">
               <div className="word-concept-body">
               <WordVisuals visuals={[primary]} terms={visualTerms} emphasisWord={word.word} />
-              {resources.length > 0 && <button type="button" className="word-resource-entry" aria-label="더 알아보기" aria-haspopup="dialog" onClick={() => setResourcesOpen(true)}>더 알아보기<ChevronRight size={16} aria-hidden="true" /></button>}
+              {resources.length > 0 && !hasResourceChat && <button type="button" className="word-resource-entry" aria-label="더 알아보기" onClick={() => setResourcePage(pageIndex)}>더 알아보기<ChevronRight size={16} aria-hidden="true" /></button>}
               </div>
               </div>
             </>}
@@ -569,29 +584,29 @@ const WordCardScreen = () => {
               onSelect={setSelectedAnswer}
             />}
 
-        </div>
+        </StudyChatMessage>
+        {resourcePage === pageIndex && resourceChat}
       </div>
 
       {/* 하단: 이전 · 다음 */}
       <div className="word-study-controls">
-        <div className="flex gap-3">
-          {canPrev && <ActionButton tone="soft" onClick={() => slide(-1)} disabled={sliding} className="flex-1">
-            <ChevronLeft size={20} />이전
-          </ActionButton>}
-          <ActionButton
+        <div className="study-chat-composer">
+          {canPrev && <button type="button" onClick={() => slide(-1)} disabled={sliding} className="study-chat-back" aria-label="이전">
+            <ChevronLeft size={20} /> <span className="sr-only">이전</span>
+          </button>}
+          <button type="button"
             data-word-next
             onClick={() => slide(1)}
             disabled={sliding || (page.id === 'check' && selectedAnswer === null)}
-            className="flex-[2]"
+            className="study-chat-send"
           >
-            다음
-          </ActionButton>
+            <span>{reply}</span><span className="study-chat-send-icon"><ArrowRight size={20} aria-hidden="true" /></span>
+          </button>
         </div>
       </div>
       </div>
     </div>
 
-    {resourcesOpen && <WordResourcesDialog resources={resources} onClose={() => setResourcesOpen(false)} />}
     {previewWord && <RelatedWordPreview initialWord={previewWord} lookup={wordLookup} onClose={() => setPreviewWord(null)} />}
 
     </>

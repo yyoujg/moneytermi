@@ -1,0 +1,40 @@
+{
+  "animations": {
+    "reward": {
+      "frames": 16,
+      "gifDurationMs": 2010,
+      "webpDurationMs": 2000,
+      "uniqueFrames": 16,
+      "propTravelPx": 134.22,
+      "maxSilhouetteMismatch": 0.0002,
+      "webpBytes": 220640,
+      "gifBytes": 315100
+    },
+    "league": {
+      "frames": 16,
+      "gifDurationMs": 2010,
+      "webpDurationMs": 2000,
+      "uniqueFrames": 16,
+      "propTravelPx": 136.06,
+      "maxSilhouetteMismatch": 0.0002,
+      "webpBytes": 248496,
+      "gifBytes": 330201
+    }
+  },
+  "bgmUnchanged": true,
+  "gifTiming": "GIF delays are quantized to centiseconds; 10ms final-delay rounding is accepted.",
+  "appValidation": {
+    "date": "2026-11-25",
+    "tests": 8,
+    "testFiles": 3,
+    "browserLayouts": 12,
+    "reducedMotionCases": 4,
+    "pageErrors": 0,
+    "bgmLifecycle": "passed",
+    "viteBuild": "passed",
+    "appsInTossBuild": "passed",
+    "buildId": "01a2112e-1978-7e0f-87cb-df005e8eab6b",
+    "realDeviceChecked": false,
+    "deployed": false
+  }
+}
