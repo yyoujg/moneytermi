@@ -88,7 +88,7 @@ const mount = (state?: unknown) => {
 
   const normalize = (text: string) => text.replace(/\s+/g, ' ').trim();
   const findButton = (label: string) => [...container.querySelectorAll('button')]
-    .find(button => normalize(button.getAttribute('aria-label') ?? button.textContent ?? '') === normalize(label));
+    .find(button => normalize(button.querySelector('.step-check-option-label')?.textContent ?? button.getAttribute('aria-label') ?? button.textContent ?? '') === normalize(label));
   const click = (label: string) => {
     const button = findButton(label);
     expect(button, `버튼: ${label}`).toBeDefined();
@@ -205,8 +205,8 @@ describe('스텝형 학습: 설명 → 즉시 확인 → 총정리', () => {
     expect(feedback).toHaveTextContent('오답. 자신감은 정답이었는데.');
     expect(feedback).toHaveTextContent('정답 · 맞다');
     expect(feedback).toHaveTextContent('첫 번째 해설이야.');
-    expect(view.container.querySelector('.step-check-options [data-result="wrong"]')).toHaveTextContent('아니다');
-    expect(view.container.querySelector('.step-check-options [data-result="correct"]')).toHaveTextContent('맞다');
+    expect(view.container.querySelector('.step-check-options [data-result="wrong"]')).toHaveAccessibleName(/^[12]\s*아니다\s*내 선택$/);
+    expect(view.container.querySelector('.step-check-options [data-result="correct"]')).toHaveAccessibleName(/^[12]\s*맞다\s*정답$/);
     expect(view.container.querySelectorAll('.step-check-options button:disabled')).toHaveLength(2);
     expect(view.findButton('한 번 더 풀기')).toBeDefined();
     expect(view.findButton('다음 단계로')).toBeDefined();
@@ -214,6 +214,7 @@ describe('스텝형 학습: 설명 → 즉시 확인 → 총정리', () => {
 
     view.click('한 번 더 풀기');
     expect(view.container.querySelector('[data-step-feedback]')).toBeNull();
+    expect(view.container.querySelector('.step-check-question')).toHaveFocus();
     expect(view.container.querySelectorAll('.step-check-options button:disabled')).toHaveLength(0);
     expect(view.container.querySelector('.step-check-options button[aria-pressed="true"]')).toBeNull();
 

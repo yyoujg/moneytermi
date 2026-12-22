@@ -55,6 +55,7 @@ const StepLearningScreen = () => {
 
   const scrollRef = useRef<HTMLDivElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
+  const recapRef = useRef<HTMLHeadingElement>(null);
   const feedbackRef = useRef<HTMLHeadingElement>(null);
   const answerLockRef = useRef(false);
   const advanceLockRef = useRef(false);
@@ -79,12 +80,16 @@ const StepLearningScreen = () => {
 
   useEffect(() => {
     scrollRef.current?.scrollTo?.({ top: 0 });
-  }, [stepIndex, phase, tutorIndex]);
+  }, [stepIndex, phase, tutorIndex, attempt]);
 
   useEffect(() => {
     if (finished) return;
     headingRef.current?.focus({ preventScroll: true });
-  }, [stepIndex, phase, finished]);
+  }, [stepIndex, phase, finished, attempt]);
+
+  useEffect(() => {
+    if (tutorIndex > 0) recapRef.current?.focus();
+  }, [tutorIndex]);
 
   useEffect(() => {
     if (selected !== null) feedbackRef.current?.focus({ preventScroll: true });
@@ -259,7 +264,7 @@ const StepLearningScreen = () => {
         </div>
       </header>
 
-      <main ref={scrollRef} className="step-learning-content">
+      <main ref={scrollRef} tabIndex={selected === null ? undefined : 0} className="step-learning-content">
         {phase === 'explain' ? (
           <article className="step-explain" aria-label="용어 설명">
             <div className="step-explain-hero">
@@ -331,7 +336,7 @@ const StepLearningScreen = () => {
 
             {tutorDone && tutor.steps.length > 0 && (
               <section className="step-explain-section step-tutor-recap" data-step-section="recap">
-                <h2>한 줄로 정리하면</h2>
+                <h2 ref={recapRef} tabIndex={-1}>한 줄로 정리하면</h2>
                 <p className="step-tutor-flow">{tutor.flow ?? word.meaning}</p>
                 {confused.length > 0 && (
                   <ul className="step-tutor-confused" aria-label="막혔던 부분 다시 보기">
@@ -367,16 +372,15 @@ const StepLearningScreen = () => {
                   <button
                     key={optionIndex}
                     type="button"
-                    aria-label={option.label}
                     aria-pressed={isSelected}
                     disabled={revealed}
                     data-result={revealed ? option.isCorrect ? 'correct' : isSelected ? 'wrong' : undefined : undefined}
                     onClick={() => handleSelect(optionIndex)}
                   >
-                    <span className="step-check-number" aria-hidden="true">{optionIndex + 1}</span>
+                    <span className="step-check-number">{optionIndex + 1} </span>
                     <span className="step-check-option-label">{keepShortUnitsTogether(option.label)}</span>
-                    {revealed && option.isCorrect && <span className="step-check-result-label">정답</span>}
-                    {revealed && isSelected && !option.isCorrect && <span className="step-check-result-label">내 선택</span>}
+                    {revealed && option.isCorrect && <span className="step-check-result-label"> 정답</span>}
+                    {revealed && isSelected && !option.isCorrect && <span className="step-check-result-label"> 내 선택</span>}
                   </button>
                 );
               })}
