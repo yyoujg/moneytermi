@@ -1,15 +1,9 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import * as Sentry from '@sentry/react'
+import { startMonitoring } from './lib/monitoring'
 import './index.css'
 
-Sentry.init({
-  dsn: import.meta.env.VITE_SENTRY_DSN,
-  environment: import.meta.env.MODE,
-  tracesSampleRate: 1.0,
-  sendDefaultPii: false,
-  enabled: import.meta.env.PROD,
-})
+startMonitoring()
 
 const root = createRoot(document.getElementById('root')!)
 
