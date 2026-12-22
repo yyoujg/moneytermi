@@ -57,7 +57,9 @@ npm run dev
 |--------|-----------|------|
 | `VITE_SUPABASE_URL` | 필수 | 없으면 `src/lib/supabase.ts`에서 즉시 예외 발생 |
 | `VITE_SUPABASE_ANON_KEY` | 필수 | 위와 동일 |
-| `VITE_SENTRY_DSN` | 선택 | `src/main.tsx`에서 `PROD` 빌드일 때만 Sentry 활성화 |
+| `VITE_SENTRY_DSN` | 선택 | 프로덕션 빌드에서만 오류 전송. [수집 범위](docs/monitoring.md) |
+| `VITE_RUM_ENABLED` | 선택 | `true`일 때만 관리자 외 최초 문서의 핵심 웹 성능 지표 수집 |
+| `VITE_SENTRY_RELEASE` | 선택 | 빌드한 커밋의 전체 40자리 식별자 |
 | `VITE_REWARDED_AD_GROUP_ID` | 선택 | 리워드 광고 그룹 ID(`src/lib/ads.ts`). 없으면 광고 기능 숨김 |
 | `VITE_PROMOTION_CODE` | 선택 | 토스 프로모션 코드(`src/lib/promotion.ts`). 없으면 첫 학습 보상 숨김 |
 | `VITE_SHARE_REWARD_MODULE_ID` | 미사용 | 공유 리워드 연동 제거(a762db6) 후 코드에서 참조하지 않음 |
