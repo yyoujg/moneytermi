@@ -346,10 +346,10 @@ const CourseScreen = () => {
     </div>
   );
 
-  // 글자 한 줄 대신 실제 화면 모양을 먼저 보여줘 기다림을 짧게 느끼게 한다(도허티 임계)
-  if (contentStatus === 'loading') return (
+  // /course는 학습 기록으로 주제를 정할 때까지 빈 홈을 거치지 않고 뼈대를 유지한다.
+  if (contentStatus === 'loading' || isHome) return (
     // 뼈대는 지금 주제 화면 모양(에너지 칩, 주제·코스 카드, 지그재그 노드)을 그대로 따른다
-    <div className="course-screen course-topic-screen flex h-full flex-col overflow-hidden" role="status" aria-live="polite">
+    <div key="course-loading" className="course-screen course-topic-screen flex h-full flex-col overflow-hidden" role="status" aria-live="polite">
       <span className="sr-only">학습 내용을 불러오는 중이야</span>
       <div aria-hidden="true" className="flex justify-end px-5 py-2">
         <div className="h-11 w-24 rounded-full bg-[var(--color-card)] animate-pulse" />

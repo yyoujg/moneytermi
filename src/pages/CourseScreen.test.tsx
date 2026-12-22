@@ -349,6 +349,13 @@ describe('CourseScreen energy gates', () => {
     expect(target).toBeDefined();
   });
 
+  it.each(['/course', '/course?resume=1'])('%s는 학습 기록을 복원하는 동안 빈 홈 대신 로딩 화면을 유지한다', async entry => {
+    baseContext({ hydrated: false });
+    const { container } = await mount(entry);
+    expect(container.querySelector('[role="status"]')).toHaveTextContent('학습 내용을 불러오는 중이야');
+    expect(container.querySelector('.course-home-header')).toBeNull();
+  });
+
   it('레슨 콘텐츠 로드 실패 화면에서 다시 시도를 호출한다', async () => {
     baseContext({ contentStatus: 'error', courses: [] });
     const { container, clickButtonContaining } = await mount('/course');
