@@ -27,7 +27,8 @@
 .course-steps .course-step + .course-step { margin-top: var(--space-3); }
 .course-step[data-step-state='done']:not(:last-child)::before { background: var(--color-progress); }
 .course-steps .course-step .course-step-marker { position: relative; width: 72px; height: 72px; margin-top: var(--space-2); margin-left: calc(var(--step-offset) * 2); padding: 0; border: 0; background: transparent; }
-.course-step:has(> .course-step-bubble[data-open='true']) > .course-step-buddy { visibility: hidden; }
+/* 말풍선이 아래 두 돌까지 덮어 수달 발만 보이지 않게 함께 숨긴다 */
+.course-step:has(> .course-step-bubble[data-open='true']) > .course-step-buddy, .course-step:has(> .course-step-bubble[data-open='true']) + .course-step > .course-step-buddy, .course-step:has(> .course-step-bubble[data-open='true']) + .course-step + .course-step > .course-step-buddy { visibility: hidden; }
 .course-step-bubble:not([data-open='true']) { display: none; }
 button.course-step-marker { cursor: pointer; }
 button.course-step-marker[data-auto-focus] { outline: none !important; }

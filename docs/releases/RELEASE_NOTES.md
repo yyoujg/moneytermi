@@ -6,6 +6,7 @@
 |---|---|---|
 | 동그라미 | 화면이 열릴 때 현재 단계로 옮긴 초점에 키보드 테두리가 보이던 문제 수정. 초점 이동은 유지하고, 키보드를 쓸 때만 테두리 표시 | `src/pages/CourseScreen.tsx`, `src/pages/CourseScreen.css` |
 | 수달 | 돌 옆 수달을 150px에서 104px로 줄이고 돌 가까이, 같은 바닥 높이로 이동 | `src/index.css`, `src/pages/CourseScreen.css` |
+| 단계 말풍선 | 안쪽 버튼 모서리를 알약에서 12px로 바꿔 말풍선과 맞추고, 말풍선 뒤로 수달 발이 보이던 것 숨김 | `src/index.css`, `src/pages/CourseScreen.css` |
 
 미해결: 토스 앱 실기기 확인, 콘솔 검토 요청. PR #92 번들은 검토 요청하지 않고 이 번들에 #92 콘솔 문구를 그대로 쓴다
 

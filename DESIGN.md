@@ -132,7 +132,7 @@
 
 - 간격은 4px 격자: `--space-1` 4 · 2 8 · 3 12 · 4 16 · 5 20 · 6 24 · 8 32 · 10 40 · 12 48.
 - 페이지·시트 좌우 여백 20px. 섹션 안 요소 사이 12~16px, 섹션 사이 12px(`--section-gap`).
-- 곡률은 역할별 토큰을 쓴다. 일반 카드와 학습 안내는 `--shape-card` 28px, 주제 목록의 현재 항목은 `--shape-inset` 20px, 버튼과 칩은 `--shape-button` 및 `--shape-chip`이 참조하는 `--shape-full`이다. 원형 아이콘은 `50%`를 쓴다. 근거: `src/styles/tokens.css:278`.
+- 곡률은 역할별 토큰을 쓴다. 일반 카드와 학습 안내는 `--shape-card` 28px, 주제 목록의 현재 항목은 `--shape-inset` 20px, 코스 말풍선(24px) 안 버튼은 `--shape-xl` 12px, 그 밖의 버튼과 칩은 `--shape-button` 및 `--shape-chip`이 참조하는 `--shape-full`이다. 원형 아이콘은 `50%`를 쓴다. 근거: `src/styles/tokens.css:278`.
 - 둥근 상자 안쪽 여백은 사방 24px(`--card-padding`). 화면 폭 360px 미만에서는 사방 20px로 줄인다. 기존 `--box-pad-y`, `--box-pad-x`도 이 토큰을 참조한다.
 - 그림자는 쓰지 않는다(`--shadow-*` 모두 `none`). 깊이는 바탕색 차이와 1px 테두리(`--card-border`)로만 만든다.
 - 기본 버튼과 용어 검색창 높이는 52px, 큰 버튼은 56px이다. 노드 안내의 행동 영역과 난이도 탭은 최소 44px이다.
