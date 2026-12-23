@@ -57,9 +57,9 @@ describe('오류 정보 보호', () => {
         filename: 'https://private/assets/lesson-123.js?private', lineno: 12, colno: 8,
         function: 'private', vars: { email: 'private' },
       }] } }] },
-    }, '/course', '/step-learning');
+    }, '/course', '/word-card');
     expect(JSON.stringify(cleaned)).not.toContain('private');
-    expect(cleaned.tags).toEqual({ entry: '/course', screen: '/step-learning', source: 'react_boundary' });
+    expect(cleaned.tags).toEqual({ entry: '/course', screen: '/word-card', source: 'react_boundary' });
     expect(cleaned.exception?.values?.[0]).toMatchObject({ type: 'TypeError', stacktrace: {
       frames: [{ filename: '/assets/lesson-123.js', lineno: 12, colno: 8 }],
     } });

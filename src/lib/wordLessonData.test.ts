@@ -4,7 +4,7 @@ import { buildCourseContent } from './courseContent';
 import { additionalMeaning } from './learningText';
 import { buildWordLessonCheck } from './wordLesson';
 
-describe('스텝형 학습 데이터 호환', () => {
+describe('단어 학습 데이터', () => {
   const { courses, allWords } = buildCourseContent(content.words, content.courseWords, content.courses);
 
   it('모든 코스의 모든 단어가 설명(핵심 뜻·쉬운 설명·예시)과 확인 문제를 갖는다', () => {

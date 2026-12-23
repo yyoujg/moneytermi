@@ -208,7 +208,6 @@ button.text-xl, input.text-xl, select.text-xl, textarea.text-xl { font-size: var
 button:focus:not(:focus-visible) { outline: none !important; }
 @media (prefers-reduced-motion: reduce) {
   .anim-fade, .anim-fade-up, .anim-pop-in, .anim-slide-in, .anim-soft-nudge, .anim-answer-wash, .anim-stamp, .course-node-focus { animation: none !important; }
-  .splash-spinner { animation: splash-reveal 0s linear 1s forwards !important; }
   .animate-pulse { animation: none !important; }
   button:not(:disabled):active { transform: none; transition: none; }
 }
@@ -313,7 +312,7 @@ body {
   text-wrap: balance;
 }
 /* 여러 줄 읽는 설명은 줄을 꽉 채우고 마지막 줄 고아 어절만 막는다 */
-.word-term-panel-meaning, .lesson-feedback-reason > p { text-wrap: pretty; }
+.word-term-panel-meaning { text-wrap: pretty; }
 /* 전체 폰트 Pretendard로 통일. TDS가 body에, Tailwind가 button·input에 각자 폰트를 넣어서 !important로 덮는다.
    폰트를 못 받으면 기기 기본 폰트, 이모지는 Tossface/시스템 이모지. */
 body, body * {
@@ -456,66 +455,8 @@ button.word-term-button {
 .word-term-panel-title { display: block; font-size: var(--font-size-body); font-weight: var(--font-weight-bold); word-break: keep-all; overflow-wrap: anywhere; }
 .word-term-panel-meaning { display: block; margin-top: var(--space-1); word-break: keep-all; overflow-wrap: anywhere; white-space: pre-line; }
 
-/* 이해 확인: 질문은 전체 폭으로 읽고 보기와 구분한다. */
-.lesson-question-intro { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); margin-bottom: var(--space-5); }
-.lesson-question-intro h1 { color: var(--color-ink); font-size: var(--font-size-title-3); font-weight: var(--font-weight-bold); line-height: var(--line-height-title); letter-spacing: var(--letter-spacing-title); word-break: keep-all; }
-.lesson-question-intro > img { width: 60px; height: 64px; flex-shrink: 0; object-fit: contain; }
-.lesson-question-options { display: flex; flex-direction: column; gap: var(--space-3); margin-top: var(--space-6); }
-
-/* 이해 확인: 정답 이후에는 선택지보다 정답과 이유를 먼저 보여준다. */
-.lesson-question-screen, .lesson-feedback-screen, .lesson-complete-screen { display: flex; height: 100%; min-height: 0; flex-direction: column; overflow: hidden; }
-.lesson-feedback-header { flex-shrink: 0; padding: var(--space-5) var(--space-6) var(--space-3); }
-.lesson-feedback-header-row { display: flex; justify-content: space-between; gap: var(--space-3); color: var(--color-ink-3); font-size: var(--font-size-label); font-weight: var(--font-weight-semibold); line-height: var(--line-height-body); }
-.lesson-feedback-header-row > span:first-child { color: var(--color-ink-2); }
-.lesson-feedback-progress, .lesson-complete-score-track { overflow: hidden; border-radius: var(--shape-full); background: var(--color-surface); }
-.lesson-feedback-progress { height: 4px; margin-top: var(--space-3); }
-.lesson-feedback-progress > span, .lesson-complete-score-track > span { display: block; height: 100%; border-radius: inherit; }
-.lesson-feedback-progress > span { background: var(--color-progress); }
-.lesson-complete-score-track > span { background: var(--color-progress); }
-.lesson-question-content, .lesson-feedback-content { flex: 1; min-height: 0; overflow-y: auto; padding: var(--space-5) var(--space-6) var(--space-8); scrollbar-width: none; }
-.lesson-question-content::-webkit-scrollbar, .lesson-feedback-content::-webkit-scrollbar, .lesson-complete-content::-webkit-scrollbar { display: none; }
-.lesson-feedback-intro { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); margin-bottom: var(--space-6); }
-.lesson-feedback-intro h1 { color: var(--color-ink); font-size: var(--font-size-title-2); font-weight: var(--font-weight-bold); line-height: var(--line-height-title); letter-spacing: var(--letter-spacing-title); word-break: keep-all; overflow-wrap: anywhere; }
-.lesson-feedback-intro p { margin-top: 0; color: var(--color-ink-3); font-size: var(--font-size-label); line-height: var(--line-height-body); word-break: keep-all; }
-.lesson-feedback-card { padding: 0; }
-.lesson-feedback-situation { padding: 0; border-radius: 0; background: transparent; }
-.lesson-feedback-label { color: var(--color-ink-3); font-size: var(--font-size-label); font-weight: var(--font-weight-semibold); line-height: var(--line-height-body); }
-.lesson-feedback-question { margin-top: var(--space-2); color: var(--color-ink); font-size: var(--font-size-headline); font-weight: var(--font-weight-semibold); line-height: var(--line-height-relaxed); word-break: keep-all; overflow-wrap: anywhere; }
-.lesson-feedback-answer { display: flex; align-items: center; gap: var(--space-3); margin-top: var(--space-6); padding: var(--space-4) 0 0; border-radius: 0; background: transparent; color: var(--color-ink); border-top: 1px solid var(--color-line); }
-.lesson-feedback-answer-value { margin-top: var(--space-1); color: var(--color-ink); font-size: var(--font-size-title-3); font-weight: var(--font-weight-bold); line-height: var(--line-height-title); word-break: keep-all; overflow-wrap: anywhere; }
-.lesson-feedback-answer .lesson-feedback-label { color: var(--accent-green-ink); font-weight: var(--font-weight-bold); }
-.lesson-feedback-my-answer { display: flex; flex-direction: column; gap: var(--space-1); margin-top: var(--space-4); padding: 0; border-radius: 0; background: transparent; color: var(--color-danger-foreground); font-size: var(--font-size-label); line-height: var(--line-height-relaxed); word-break: keep-all; overflow-wrap: anywhere; }
-.lesson-feedback-my-answer > strong { min-width: 0; font-size: var(--font-size-body); font-weight: var(--font-weight-semibold); }
-.lesson-feedback-reason { margin-top: var(--space-6); padding-top: var(--space-6); border-top: 1px solid var(--color-line); }
-.lesson-feedback-reason h3 { color: var(--color-ink); font-size: var(--font-size-body); font-weight: var(--font-weight-bold); line-height: var(--line-height-body); }
-.lesson-feedback-reason > p { margin-top: var(--space-2); color: var(--color-ink-2); font-size: var(--font-size-body); line-height: var(--line-height-relaxed); word-break: keep-all; overflow-wrap: anywhere; white-space: pre-line; }
-.lesson-result-footer { display: flex; flex-shrink: 0; flex-direction: column; gap: var(--space-3); padding: var(--space-4) var(--space-6) max(var(--space-7), env(safe-area-inset-bottom)); border-top: 1px solid var(--color-line); background: var(--color-canvas); }
-
 /* 완료 화면: 결과와 다음 행동을 구분한다. */
-.lesson-complete-content { flex: 1; min-height: 0; overflow-y: auto; padding: var(--space-8) var(--space-6); scrollbar-width: none; }
-.lesson-complete-overline { color: var(--color-ink-3); font-size: var(--font-size-label); font-weight: var(--font-weight-semibold); line-height: var(--line-height-body); }
-.lesson-complete-hero { padding: var(--space-3) 0 var(--space-8); text-align: left; }
-.lesson-complete-hero h1 { color: var(--color-ink); font-size: var(--font-size-title-2); font-weight: var(--font-weight-bold); line-height: var(--line-height-title); letter-spacing: var(--letter-spacing-title); word-break: keep-all; }
-.lesson-complete-hero > p { max-width: 285px; margin: var(--space-2) auto 0; color: var(--color-ink-3); font-size: var(--font-size-body); line-height: var(--line-height-relaxed); word-break: keep-all; }
-.lesson-complete-summary { padding: var(--card-padding); border-radius: var(--space-6); background: var(--color-surface); }
-.lesson-complete-summary-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-2); }
-.lesson-complete-summary-heading h2 { color: var(--color-ink); font-size: var(--font-size-headline); font-weight: var(--font-weight-bold); line-height: var(--line-height-title); }
-.lesson-complete-summary-heading > span { color: var(--color-ink-3); font-size: var(--font-size-label); line-height: var(--line-height-body); }
-.lesson-complete-score { display: flex; align-items: baseline; gap: var(--space-2); margin-top: var(--space-3); font-variant-numeric: tabular-nums; }
-.lesson-complete-score > strong { color: var(--color-ink); font-size: var(--font-size-display); font-weight: var(--font-weight-bold); line-height: var(--line-height-tight); letter-spacing: var(--letter-spacing-display); }
-.lesson-complete-score > span { color: var(--color-ink-3); font-size: var(--font-size-title-2); font-weight: var(--font-weight-regular); line-height: var(--line-height-title); }
-.lesson-complete-score-track { height: 5px; margin-top: var(--space-5); background: var(--color-card); }
-.lesson-complete-note { margin-top: var(--space-5); padding-top: var(--space-5); border-top: 1px solid var(--color-line); color: var(--color-ink-2); font-size: var(--font-size-body); line-height: var(--line-height-relaxed); word-break: keep-all; overflow-wrap: anywhere; }
 /* 읽기 위치 안내를 위한 비대화형 제목 초점은 버튼 테두리로 표현하지 않는다. */
-:is(.lesson-feedback-intro, .lesson-complete-hero) h1:focus { outline: none; }
-@media (max-width: 359px) {
-  .lesson-feedback-header, .lesson-question-content, .lesson-feedback-content, .lesson-complete-content, .lesson-result-footer { padding-inline: var(--space-5); }
-  .lesson-question-intro { gap: var(--space-3); }
-  .lesson-question-intro > img { width: 48px; height: 56px; }
-  .lesson-feedback-intro h1 { font-size: var(--font-size-title-3); }
-  .lesson-complete-hero { padding-top: var(--space-1); padding-bottom: var(--space-5); }
-  .lesson-complete-hero h1 { font-size: var(--font-size-title-2); }
-}
 
 /* 퀴즈 결과: 의미는 항목명으로 전달하고 장식 아이콘은 한 선 규격으로 정렬한다. */
 .quiz-result-icon { flex-shrink: 0; color: var(--color-ink-3); }
@@ -668,7 +609,6 @@ button.energy-shop-option:focus-visible { outline: 2px solid var(--color-ink-3);
 .word-meaning-card h1 { margin-top: var(--space-3); word-break: keep-all; overflow-wrap: anywhere; }
 .word-meaning-card[data-study-section] h1 { margin-top: 0; }
 .word-meaning-card[data-study-section='meaning'] .word-meaning-example { padding: 0; border: 0; }
-.word-meaning-card[data-study-section='meaning'] .word-example-intro { margin-top: 0; }
 .word-meaning-definition { margin-top: var(--space-5); }
 .word-meaning-definition > p { margin-top: var(--space-1); word-break: keep-all; overflow-wrap: anywhere; white-space: pre-line; }
 .word-meaning-example { margin-top: var(--space-5); padding-top: var(--space-4); border-top: 1px solid var(--color-line); }
@@ -834,21 +774,11 @@ button.my-page-menu-row:active { opacity: 0.7; }
 .quiz-result-stats { display: flex; width: 100%; justify-content: center; }
 .quiz-result-xp { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--color-ink); font-size: var(--font-size-headline); font-weight: var(--font-weight-bold); font-variant-numeric: tabular-nums; }
 
-/* 상황 문제(ScenarioQuiz). 상황 카드 안: 라벨-상황 4px < 상황-질문 16px. 카드-답 영역은 보기 목록과 같은 24px */
-.scenario-setting { margin-top: var(--space-1); color: var(--color-ink-2); font-size: var(--font-size-reading); font-weight: var(--font-weight-regular); line-height: var(--line-height-reading); word-break: keep-all; overflow-wrap: anywhere; }
-.lesson-feedback-question.scenario-question { margin-top: var(--space-4); font-weight: var(--font-weight-bold); }  /* 문제가 바뀔 때 화면 읽기 위치만 옮기는 포커스라 링을 숨긴다 */
-.scenario-answer { margin-top: var(--space-8); }
-.scenario-sentence { text-align: left; color: var(--color-ink-2); font-size: var(--font-size-reading); font-weight: var(--font-weight-regular); line-height: 2.25; word-break: keep-all; overflow-wrap: anywhere; }
-/* 빈칸: 학습지 빈칸처럼 밑줄만 두고 글줄 높이에 맞춘다. 경계 수단은 밑줄 하나 */
-.scenario-input { display: inline-block; width: 4.5em; margin-inline: var(--space-1); padding: var(--space-3) 0 0; border: 0; border-bottom: 2px solid var(--color-line-strong); border-radius: 0; background: transparent; color: var(--color-ink); font-size: var(--font-size-reading); font-weight: var(--font-weight-semibold); line-height: var(--line-height-tight); text-align: center; vertical-align: baseline; outline: none; }
-.scenario-number { display: flex; align-items: baseline; justify-content: flex-start; gap: var(--space-2); color: var(--color-ink-2); font-size: var(--font-size-reading); font-weight: var(--font-weight-regular); }
-.scenario-number .scenario-input { height: calc(var(--space-3) + var(--font-size-title-3) * 1.25 + 2px); }  /* 입력 글자(20px)보다 작게 */
-.lesson-feedback-reason[data-scenario-feedback] > p { font-size: var(--font-size-reading); }
-.scenario-hint { margin-top: var(--space-4); text-align: left; color: var(--color-ink-2); font-size: var(--font-size-body); font-weight: var(--font-weight-semibold); line-height: var(--line-height-relaxed); word-break: keep-all; }
-/* 상황 문제(ScenarioQuiz) 보기 채점 표시: 정답 초록, 고른 오답 코랄. 경계는 테두리 하나만 쓴다 */
+  /* 문제가 바뀔 때 화면 읽기 위치만 옮기는 포커스라 링을 숨긴다 */
+/* 빈칸: 학습지 빈칸처럼 밑줄만 두고 글줄 높이에 맞춘다. 경계 수단은 밑줄 하나 */  /* 입력 글자(20px)보다 작게 */
 .welcome-screen.welcome-screen { background: var(--color-canvas); }
 .welcome-screen .welcome-actions button.rounded-button { border-radius: 16px !important; }
-/* 답 보기는 첫 문제·단어 확인·퀴즈·이해 확인·상황 문제가 모두 이 모양 하나를 쓴다 */
+/* 답 보기는 첫 문제·단어 확인·퀴즈가 모두 이 모양 하나를 쓴다 */
 .choice-button-label { min-width: 0; flex: 1; line-height: var(--line-height-body); word-break: keep-all; overflow-wrap: anywhere; }
 .choice-button-tag { flex-shrink: 0; font-size: var(--font-size-caption); font-weight: var(--font-weight-bold); }
 button.choice-button[data-state='correct'] .choice-button-tag { color: var(--color-success-foreground); }
@@ -901,10 +831,6 @@ button.choice-button:focus-visible { outline: 2px solid var(--color-brand-line);
 .learning-completion-heading > h2 { font-size: var(--font-size-result-title); line-height: var(--line-height-tight); }
 .learning-completion-heading > p { margin-top: var(--space-3); font-size: var(--font-size-body); line-height: var(--line-height-body); }
 [data-result-theme] .learning-completion-character { position: static; align-self: center; width: 160px; height: 160px; margin-top: var(--space-4); transform: none; }
-[data-result-theme] :is(.lesson-complete-content) { padding: var(--space-8) var(--space-6); }
-[data-result-theme] :is(.lesson-complete-hero) h1 { font-size: var(--font-size-result-title); line-height: var(--line-height-tight); }
-[data-result-theme] :is(.lesson-complete-summary) { padding: var(--space-5); border-radius: var(--shape-card); background: var(--color-card); }
-[data-result-theme] :is(.lesson-result-footer) { background: transparent; border-top: 0; }
 
 /* 주제 고르기 화면 용어 검색 */
 .course-word-search { display: block; width: 100%; min-height: var(--size-action); margin-bottom: var(--space-3); padding: 0 var(--space-4); border: 1px solid var(--color-line); border-radius: var(--shape-card); background: var(--color-card); color: var(--color-ink); font-size: var(--font-size-reading); }

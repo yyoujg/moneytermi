@@ -3,8 +3,8 @@ import { onCLS, onINP, onLCP, type Metric } from 'web-vitals';
 
 const routes = new Set([
   '/', '/welcome', '/home', '/course', '/course/topics', '/league', '/league/rules',
-  '/review', '/my', '/my/badges', '/word-card', '/quiz', '/lesson-check',
-  '/lesson-intro', '/step-learning',
+  '/review', '/my', '/my/badges', '/word-card', '/quiz',
+  '/lesson-intro',
 ]);
 
 export function screenName(path: string) {

@@ -46,7 +46,6 @@
   border-radius: var(--space-4);
   background: var(--color-surface);
 }
-.word-study-dialogue .word-example-intro { font-weight: var(--font-weight-semibold); }
 
 /* 한 화면에는 하나의 학습 단위만 두고, 이동 버튼은 같은 위치에 둔다. */
 .word-study-screen .word-study-content { flex: 1; }
@@ -60,7 +59,6 @@
   background: none;
   margin-top: 0;
 }
-.word-study-dialogue .word-meaning-card[data-study-section='example'] .word-example-intro { margin-bottom: var(--space-3); }
 .word-quick-check { padding: 0; }
 .word-check-question { display: flex; flex-direction: column; gap: var(--space-3); margin-bottom: var(--space-6); }
 .word-check-options { display: flex; flex-direction: column; gap: var(--space-3); }

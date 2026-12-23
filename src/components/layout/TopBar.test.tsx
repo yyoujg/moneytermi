@@ -84,7 +84,7 @@ beforeEach(() => {
 
 describe('자체 뒤로가기 없음', () => {
   // 토스 내비게이션 바와 중복되면 검수에서 반려된다.
-  it.each(['/word-card', '/quiz', '/lesson-check', '/review', '/course', '/home', '/my', '/league'])('%s에서 홈 이동 링크를 표시하지 않는다', async pathname => {
+  it.each(['/word-card', '/quiz', '/review', '/course', '/home', '/my', '/league'])('%s에서 홈 이동 링크를 표시하지 않는다', async pathname => {
     const { container } = await mount(pathname);
     expect(container.querySelector('[aria-label="홈으로 돌아가기"]')).toBeNull();
   });

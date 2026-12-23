@@ -111,22 +111,14 @@ for (const [name, values] of [['라이트', light]] as const) {
   });
 }
 
-describe('이해 확인의 정답·오답 표현', () => {
-  it('이해 확인 전용 파랑 역할 없이 결과 막대는 진행색을 쓴다', () => {
+describe('정답·오답 표현', () => {
+  it('전용 파랑 역할 없이 정답과 오답 색을 쓴다', () => {
     expect(css).not.toContain('--color-answer-');
     expect(indexCss).not.toContain('.lesson-feedback-character');
-    expect(indexCss).toContain('.lesson-complete-score-track > span { background: var(--color-progress); }');
     for (const [values, success, danger] of [[light, '#142e52', '#b23a33']] as const) {
       expect(resolve('--color-success-foreground', values)).toBe(success);
       expect(resolve('--color-danger-foreground', values)).toBe(danger);
     }
-  });
-  it('정답과 내 선택은 배경 박스 없이 초록과 빨강 글자로 구분한다', () => {
-    const body = (selector: string) => { const start = indexCss.indexOf(selector + ' {'); return indexCss.slice(start, indexCss.indexOf('}', start)); };
-    expect(body('.lesson-feedback-answer')).toContain('background: transparent');
-    expect(body('.lesson-feedback-answer .lesson-feedback-label')).toContain('color: var(--accent-green-ink)');
-    expect(body('.lesson-feedback-my-answer')).toContain('background: transparent');
-    expect(body('.lesson-feedback-my-answer')).toContain('color: var(--color-danger-foreground)');
   });
 });
 
