@@ -132,7 +132,7 @@
 
 - 간격은 4px 격자: `--space-1` 4 · 2 8 · 3 12 · 4 16 · 5 20 · 6 24 · 8 32 · 10 40 · 12 48.
 - 페이지·시트 좌우 여백 20px. 섹션 안 요소 사이 12~16px, 섹션 사이 12px(`--section-gap`).
-- 곡률은 역할별 토큰을 쓴다. 일반 카드와 학습 안내는 `--shape-card` 28px, 주제 목록의 현재 항목은 `--shape-inset` 20px, 버튼과 칩은 `--shape-button` 및 `--shape-chip`이 참조하는 `--shape-full`이다. 원형 아이콘은 `50%`를 쓴다. 근거: `src/styles/tokens.css:278`.
+- 곡률은 역할별 토큰을 쓴다. 일반 카드와 학습 안내는 `--shape-card` 28px, 주제 목록의 현재 항목은 `--shape-inset` 20px, 코스 말풍선(24px) 안 버튼은 `--shape-xl` 12px, 그 밖의 버튼과 칩은 `--shape-button` 및 `--shape-chip`이 참조하는 `--shape-full`이다. 원형 아이콘은 `50%`를 쓴다. 근거: `src/styles/tokens.css:278`.
 - 둥근 상자 안쪽 여백은 사방 24px(`--card-padding`). 화면 폭 360px 미만에서는 사방 20px로 줄인다. 기존 `--box-pad-y`, `--box-pad-x`도 이 토큰을 참조한다.
 - 그림자는 쓰지 않는다(`--shadow-*` 모두 `none`). 깊이는 바탕색 차이와 1px 테두리(`--card-border`)로만 만든다.
 - 기본 버튼과 용어 검색창 높이는 52px, 큰 버튼은 56px이다. 노드 안내의 행동 영역과 난이도 탭은 최소 44px이다.
@@ -222,7 +222,7 @@
 
 ### 7-2. 캐릭터
 
-- 마스코트는 현재 런타임 페이지별 3D 수달 그림이다. 현재 화면은 `public/otter/poses/`를 직접 사용한다.
+- 마스코트는 현재 런타임 페이지별 3D 수달 그림이다. 현재 화면은 `public/otter/poses/`를 직접 사용한다. 코스 징검다리 옆 수달은 노드(96px)와 비슷한 104px로 둔다.
 - 그림: `public/otter/poses/otter-<pose>.svg`의 현재 포즈(`lesson`, `review`, `quest`, `complete`, `home`, `quiz`, `retry`, `reward`, `streak`, `league`, `welcome`, `badge`, `correct`). 개별 포즈의 사용처는 화면 코드가 기준이다.
 - **사용자 아바타**: 기본은 원 안에 닉네임 첫 글자(`ProfileAvatar.tsx`). 마이에서 프로필을 누르면 수달 프로필 6종(방긋, 자신만만, 깜짝, 고민, 독서, 별) 중 고른다. 이름은 화면에 쓰지 않고 스크린리더용으로만 둔다. 뺀 그림(기본, 졸림)을 쓰던 값은 방긋으로 보인다(`profiles.emoji`에 `otter:<id>`). 리그 목록에도 같은 그림.
 

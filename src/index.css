@@ -687,7 +687,7 @@ button.my-profile-name-button { display: flex; align-items: center; gap: var(--s
 /* 주제 상세: 보라 챕터 카드와 원형 학습 단계 */
 .course-step { grid-template-columns: 72px minmax(0, 1fr); }
 /* 입체 수달 포즈는 같은 정사각 프레임으로 바닥선을 맞춘다. */
-.course-step-buddy { position: absolute; top: -12px; left: calc(50% + var(--buddy-x, 0px)); z-index: 0; width: 150px; transform: translateX(-50%); pointer-events: none; }
+.course-step-buddy { position: absolute; top: -20px; left: calc(50% + var(--buddy-x, 0px)); z-index: 0; width: 104px; transform: translateX(-50%); pointer-events: none; }
 .course-step-marker > [data-node-icon] { position: absolute; top: -9px; left: -12px; width: 96px; height: 96px; max-width: none; object-fit: contain; pointer-events: none; }
 /* 열린 안내는 자리를 차지하지 않고 돌 아래에 떠서 다음 노드 위에 겹친다. 넓이는 글자 길이를 따르고, 최소 넓이는 꼬리가 좌우로 휜 돌(최대 84px)까지 닿게 둔다. */
 .course-step-bubble.speech-bubble[data-tail] { position: absolute; top: 100%; left: 50%; padding: 0; z-index: 5; width: max-content; min-width: 240px; max-width: min(360px, calc(100% - 8px)); margin: 24px 0 0; transform: translateX(-50%); scroll-margin-top: 160px; scroll-margin-bottom: calc(var(--nav-height, 90px) + 16px); }
@@ -701,7 +701,7 @@ button.my-profile-name-button { display: flex; align-items: center; gap: var(--s
 .course-word-dots > i[data-done='true'] { background: var(--color-brand-action); }
 .course-word-count { position: absolute; top: 98px; left: 0; width: 100%; color: var(--color-ink-3); font-size: var(--font-size-caption); font-weight: var(--font-weight-semibold); line-height: 16px; text-align: center; }
 .course-step-bubble > .speech-bubble-content > button.course-node-card { flex-direction: column; align-items: stretch; padding: var(--box-pad-y) var(--box-pad-x) !important; gap: var(--space-4); }
-.course-node-action { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: var(--size-touch-min); padding: var(--space-2) var(--space-4); border-radius: var(--shape-button); background: var(--color-brand-action); color: var(--color-on-brand); font-size: var(--font-size-body); font-weight: var(--font-weight-semibold); }
+.course-node-action { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: var(--size-touch-min); padding: var(--space-2) var(--space-4); border-radius: var(--shape-xl); background: var(--color-brand-action); color: var(--color-on-brand); font-size: var(--font-size-body); font-weight: var(--font-weight-semibold); }
 .course-node-action > svg { flex-shrink: 0; }
 
 /* 학습 완료도 공통 바탕 위에 흰 결과 카드를 사용한다. */

@@ -1,6 +1,18 @@
-## 2026-12-23 PR 준비 (PR #92) - 대화형 학습, 주제 고르기와 축하 화면 개편, 머니 스코어
+## 2026-12-23 PR 준비 (PR #93) - 코스 화면 동그라미 제거, 수달 크기와 위치 조정
 
-상태: 머지 전. 전체 2,693개 테스트(Supabase 환경변수 없이), `npx tsc -b`, `src` eslint, 임시 폴더 vite 빌드 통과. 이 PR 때문에 새로 적용할 DB SQL 없음(새로 부르는 RPC와 테이블 없음). deploymentId는 머지 후 기입
+상태: 머지 전. 전체 2,694개 테스트(Supabase 환경변수 없이, 표 전체 렌더링 1개는 동시 실행 시 시간 초과라 단독 실행으로 확인), `npx tsc -b`, `src` eslint 통과. DB 변경 없음. deploymentId는 머지 후 기입. **콘솔 검토 요청은 이 번들로**
+
+| 항목 | 내용 | 파일 |
+|---|---|---|
+| 동그라미 | 화면이 열릴 때 현재 단계로 옮긴 초점에 키보드 테두리가 보이던 문제 수정. 초점 이동은 유지하고, 키보드를 쓸 때만 테두리 표시 | `src/pages/CourseScreen.tsx`, `src/pages/CourseScreen.css` |
+| 수달 | 돌 옆 수달을 150px에서 104px로 줄이고 돌 가까이, 같은 바닥 높이로 이동 | `src/index.css`, `src/pages/CourseScreen.css` |
+| 단계 말풍선 | 안쪽 버튼 모서리를 알약에서 12px로 바꿔 말풍선과 맞추고, 말풍선 뒤로 수달 발이 보이던 것 숨김 | `src/index.css`, `src/pages/CourseScreen.css` |
+
+미해결: 토스 앱 실기기 확인, 콘솔 검토 요청. PR #92 번들은 검토 요청하지 않고 이 번들에 #92 콘솔 문구를 그대로 쓴다
+
+## 2026-12-23 배포 · 다음 수정 번들로 대체 (PR #92) - 대화형 학습, 주제 고르기와 축하 화면 개편, 머니 스코어
+
+상태: 2026-12-23 PR #92 머지(`8a34576`), [자동 배포 51268715491](https://github.com/yyoujg/moneytermi/actions/runs/51268715491) 성공(15:47 KST 완료), deploymentId `01a2a1a7-4d6a-7e21-8a35-ac26e5b4ec81`. 실기기 `intoss-private://moneytermi?_deploymentId=01a2a1a7-4d6a-7e21-8a35-ac26e5b4ec81&host=appsInTossHost`. 머지 전: 전체 2,693개 테스트(Supabase 환경변수 없이), `npx tsc -b`, `src` eslint, 임시 폴더 vite 빌드 통과. 이 PR 때문에 새로 적용할 DB SQL 없음(새로 부르는 RPC와 테이블 없음)
 
 | 항목 | 내용 | 파일 |
 |---|---|---|

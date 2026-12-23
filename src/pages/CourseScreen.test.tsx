@@ -571,6 +571,17 @@ describe('학습 주제의 역할 아이콘', () => {
     expect(container.querySelectorAll('.course-node-focus')).toHaveLength(1);
   });
 
+  it('화면이 열리며 자동으로 옮긴 초점은 테두리를 숨기고, 키보드를 쓰면 다시 보인다', async () => {
+    await mount();
+    await flushScrollEffects();
+    const marker = document.activeElement!;
+    expect(marker).toHaveClass('course-step-marker');
+    expect(marker).toHaveAttribute('data-auto-focus');
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Shift' }));
+    expect(document.activeElement).toBe(marker);
+    expect(marker).not.toHaveAttribute('data-auto-focus');
+  });
+
   it('첫 화면(?resume=1)은 지금 할 단계가 있는 주제 화면으로 바뀐다', async () => {
     const { container } = await mount('/course?resume=1');
     expect(container.querySelector('.course-steps')).not.toBeNull();
