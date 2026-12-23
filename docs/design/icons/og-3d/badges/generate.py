@@ -23,7 +23,7 @@ def generate_badges():
             png = source.read_bytes()
             assert png[:8] == b'\x89PNG\r\n\x1a\n' and png[25] == 6, source
             for variant in ('', '-small', '-locked'):
-                height = 160 if variant == '-small' else 320
+                height = {'-small': 160, '-locked': 320}.get(variant, 480)  # 배지 축하 화면 160px
                 key = (badge['id'], height)
                 if key not in encoded:
                     target = Path(cache) / f"{badge['id']}-{height}.webp"

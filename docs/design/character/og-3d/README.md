@@ -36,7 +36,7 @@ Generated with the built-in image generation tool on 2026-11-24. The approved re
 
 Runtime assets keep the existing URLs in `public/profile`, `public/loading`, and `public/splash`. SVG files embed transparent WebP images so they also work when loaded through an HTML `img` element. Existing profile IDs and expression names remain unchanged.
 
-WebP encoding uses quality 88 and alpha quality 100. Full poses are 600px high, small poses 220px high, profile crops 160px square, and small profiles 96px square. The loading artwork disables its motion when reduced motion is requested.
+WebP encoding uses quality 88 and alpha quality 100. Full poses are 600px high, small poses 220px high, profile crops 240px square, and small profiles 128px square. The loading artwork disables its motion when reduced motion is requested.
 
 Profile crops from the source PNGs use `(x, y, width, height)`:
 
