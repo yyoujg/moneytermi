@@ -222,7 +222,7 @@
 
 ### 7-2. 캐릭터
 
-- 마스코트는 현재 런타임 페이지별 3D 수달 그림이다. 현재 화면은 `public/otter/poses/`를 직접 사용한다.
+- 마스코트는 현재 런타임 페이지별 3D 수달 그림이다. 현재 화면은 `public/otter/poses/`를 직접 사용한다. 코스 징검다리 옆 수달은 노드(96px)와 비슷한 104px로 둔다.
 - 그림: `public/otter/poses/otter-<pose>.svg`의 현재 포즈(`lesson`, `review`, `quest`, `complete`, `home`, `quiz`, `retry`, `reward`, `streak`, `league`, `welcome`, `badge`, `correct`). 개별 포즈의 사용처는 화면 코드가 기준이다.
 - **사용자 아바타**: 기본은 원 안에 닉네임 첫 글자(`ProfileAvatar.tsx`). 마이에서 프로필을 누르면 수달 프로필 6종(방긋, 자신만만, 깜짝, 고민, 독서, 별) 중 고른다. 이름은 화면에 쓰지 않고 스크린리더용으로만 둔다. 뺀 그림(기본, 졸림)을 쓰던 값은 방긋으로 보인다(`profiles.emoji`에 `otter:<id>`). 리그 목록에도 같은 그림.
 

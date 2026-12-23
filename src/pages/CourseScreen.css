@@ -22,14 +22,15 @@
 .course-steps .course-step:nth-child(8n + 3) { --step-offset: 84px; }
 .course-steps .course-step:nth-child(8n + 6), .course-steps .course-step:nth-child(8n + 8) { --step-offset: -60px; }
 .course-steps .course-step:nth-child(8n + 7) { --step-offset: -84px; }
-.course-steps .course-step:nth-child(8n + 3) .course-step-buddy { --buddy-x: -100px; }
-.course-steps .course-step:nth-child(8n + 7) .course-step-buddy { --buddy-x: 100px; }
+.course-steps .course-step:nth-child(8n + 3) .course-step-buddy { --buddy-x: -56px; }
+.course-steps .course-step:nth-child(8n + 7) .course-step-buddy { --buddy-x: 56px; }
 .course-steps .course-step + .course-step { margin-top: var(--space-3); }
 .course-step[data-step-state='done']:not(:last-child)::before { background: var(--color-progress); }
 .course-steps .course-step .course-step-marker { position: relative; width: 72px; height: 72px; margin-top: var(--space-2); margin-left: calc(var(--step-offset) * 2); padding: 0; border: 0; background: transparent; }
 .course-step:has(> .course-step-bubble[data-open='true']) > .course-step-buddy { visibility: hidden; }
 .course-step-bubble:not([data-open='true']) { display: none; }
 button.course-step-marker { cursor: pointer; }
+button.course-step-marker[data-auto-focus] { outline: none !important; }
 .course-steps .course-step-marker[data-word-count] { margin-bottom: var(--space-8); }
 .course-node-action[data-completed] { background: var(--color-surface); color: var(--color-ink-2); }
 .course-node-current { border-color: var(--color-accent-line) !important; }

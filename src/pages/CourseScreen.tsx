@@ -257,7 +257,18 @@ const CourseScreen = () => {
     if (!target) return;
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     const t = setTimeout(() => {
-      if (target === focusRef.current && document.activeElement === document.body) target.focus({ preventScroll: true });
+      if (target === focusRef.current && document.activeElement === document.body) {
+        // 자동으로 옮긴 초점에는 테두리를 숨기고, 키보드를 쓰거나 초점이 떠나면 평소대로 보인다
+        const showRing = () => {
+          target.removeAttribute('data-auto-focus');
+          target.removeEventListener('blur', showRing);
+          document.removeEventListener('keydown', showRing, true);
+        };
+        target.setAttribute('data-auto-focus', '');
+        target.addEventListener('blur', showRing);
+        document.addEventListener('keydown', showRing, true);
+        target.focus({ preventScroll: true });
+      }
       (document.querySelector<HTMLElement>('[data-step-bubble][data-open="true"]') ?? target).scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' });
     }, reduce ? 0 : 80);
     return () => clearTimeout(t);
