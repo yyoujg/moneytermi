@@ -55,3 +55,6 @@ export const getGrowthStage = (stageId: number): GrowthStage => GROWTH_STAGES.fi
 
 // 하루 복습 큐 상한 (홈 "오늘 복습할 단어 N개")
 export const DAILY_REVIEW_CAP = 10;
+
+// 첫 문제 화면을 이미 본 기기인지
+export const WELCOME_KEY = 'welcome_seen_v1';

@@ -31,3 +31,6 @@ export const COURSE_NAMES: Record<string, string> = {
   l4_t14_1: '바젤 자본규제', l4_t14_2: '위험가중자산과 유동성', l4_t15_1: '거액·소액 결제망',
   l4_t15_2: '증권결제와 공동망', l4_t15_3: '청산과 결제시스템', l4_t17_1: '현금흐름 기업가치',
 };
+
+// 코스 표시 이름: 용어로 지은 이름(COURSE_NAMES), 없으면 원래 제목
+export const courseName = (course: { id: string; title: string }) => COURSE_NAMES[course.id] ?? course.title;
