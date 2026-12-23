@@ -1,3 +1,13 @@
+## 2026-12-23 PR 준비 (PR #준비) - 앉은 수달 크기 맞춤
+
+상태: 머지 전. 전체 2,694개 테스트(Supabase 환경변수 없이), `npx tsc -b`, `src` eslint 통과. DB 변경 없음. deploymentId는 머지 후 기입. **콘솔 검토 요청은 이 번들로**
+
+| 항목 | 내용 | 파일 |
+|---|---|---|
+| 수달 | 코스 화면의 앉은 포즈 2개를 104px에서 90px로 줄여 선 포즈와 머리 크기, 바닥선을 맞춤 | `src/pages/CourseScreen.css` |
+
+미해결: 토스 앱 실기기 확인, 콘솔 검토 요청. 콘솔 문구는 PR #92 것을 그대로 쓴다
+
 ## 2026-12-23 배포 · 검토 필요 (PR #93) - 코스 화면 동그라미 제거, 수달 크기와 위치 조정
 
 상태: 2026-12-23 PR #93 머지, [자동 배포 51274111881](https://github.com/yyoujg/moneytermi/actions/runs/51274111881) 성공(16:19 KST 완료), deploymentId `01a2a1c4-8099-7a7f-aa81-fac8205a4a55`, 콘솔 번들 20261223-207. 실기기 `intoss-private://moneytermi?_deploymentId=01a2a1c4-8099-7a7f-aa81-fac8205a4a55&host=appsInTossHost`. 머지 전: 전체 2,694개 테스트(Supabase 환경변수 없이, 표 전체 렌더링 1개는 동시 실행 시 시간 초과라 단독 실행으로 확인), `npx tsc -b`, `src` eslint 통과. DB 변경 없음. **콘솔 검토 요청은 이 번들로**
