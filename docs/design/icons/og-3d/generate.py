@@ -24,8 +24,7 @@ encoded = {}
 outputs = []
 
 
-def image(name, x=0, y=0, size=96, small=False):
-    height = 160 if small else 320
+def image(name, x=0, y=0, size=96, height=320):
     key = (name, height)
     if key not in encoded:
         target = Path(cache) / f'{name}-{height}.webp'
@@ -52,7 +51,7 @@ with TemporaryDirectory(prefix='moneytermi-icons-3d-') as cache:
             write(f'public/icons/nav/{name}{"-inactive" if inactive else ""}.svg', name, image(source), 'muted' if inactive else None)
 
     for name, source in {'terms': 'book', 'streak': 'flame', 'xp': 'star', 'score': 'chart', 'energy': 'energy', 'energy-ad': 'video', 'edit': 'edit'}.items():
-        write(f'public/icons/stat/icon-{name}.svg', name, image(source))
+        write(f'public/icons/stat/icon-{name}.svg', name, image(source, height=480 if name == 'streak' else 320))  # 연속 학습 축하 화면 160px
 
     point = image('coin') + image('star', 28, 27, 40)
     write('public/icons/stat/icon-point.svg', 'points', point)
@@ -65,17 +64,18 @@ with TemporaryDirectory(prefix='moneytermi-icons-3d-') as cache:
 
     stages = {'01-empty': 'wallet', '02-ledger': 'ledger', '03-saver': 'coin', '04-savings': 'piggy', '05-routine': 'phone', '06-news': 'news', '07-investor': 'chart', '08-holder': 'plant', '09-rich': 'safe', '10-master': 'crown'}
     for name, source in stages.items():
-        body = image(source)
-        if name == '03-saver':
-            body = image('coin', 4, 4, 68) + image('coin', 29, 28, 64)
         for locked in (False, True):
+            height = 320 if locked else 600  # 리그 축하 화면 200px
+            body = image(source, height=height)
+            if name == '03-saver':
+                body = image('coin', 4, 4, 68, height) + image('coin', 29, 28, 64, height)
             write(f'public/league/icons/league-icon-{name}{"-locked" if locked else ""}.svg', name, body, 'muted' if locked else None)
 
     outputs.extend(generate_badges())
 
     write('public/icons/week/week-done-star.svg', 'attendance completed', image('star'), 'cream')
 
-assert len(outputs) == 98
+assert len(outputs) == 99
 for path in outputs:
     text = path.read_text()
     root = ET.fromstring(text)
