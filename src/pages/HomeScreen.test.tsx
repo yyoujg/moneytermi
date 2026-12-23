@@ -68,7 +68,7 @@ describe('퀘스트 미션과 큰 보상', () => {
     expect(container.querySelector('[data-mission="w-attend"] .quest-reward-amount')).toHaveTextContent('+20XP');
     expect(container.querySelector('[data-mission="w-xp"] .quest-reward-delivery')).toHaveTextContent('25 XP 남음');
     expect(container.querySelector('[data-period="month"] .quest-reward-amount')).toHaveTextContent('+50XP');
-    expect(container.querySelector('.quest-reward-unavailable')).toBeNull();
+    expect(container).not.toHaveTextContent('지급 상태 확인 불가');
     act(() => now.click());
     expect(container.querySelector('#quest-panel-now')).toBeVisible();
     expect(container.querySelector('.quest-header')).toBeNull();
@@ -131,7 +131,7 @@ describe('퀘스트 미션과 큰 보상', () => {
     act(() => container.querySelector<HTMLButtonElement>('#quest-tab-rewards')!.click());
     expect(container.querySelectorAll('.quest-reward-card')).toHaveLength(3);
     expect(container.querySelector('.quest-reward-amount')).toHaveAttribute('aria-label', '보상 기준 20 XP');
-    expect(container.querySelector('.quest-reward-unavailable')).toHaveTextContent('보상 지급 상태 확인 불가');
+    expect(container.querySelector('.quest-reward-delivery')).toHaveTextContent('지급 상태 확인 불가');
     expect(container).not.toHaveTextContent('달성하면 자동 적립');
     expect(container.querySelector('[data-mission="w-xp"] [role="status"]')).toHaveAttribute('data-state', 'unknown');
     expect(container.querySelector('#quest-panel-rewards [data-state="claimed"], #quest-panel-rewards [data-state="pending"]')).toBeNull();

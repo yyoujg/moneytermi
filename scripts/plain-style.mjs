@@ -88,9 +88,9 @@ const plainWord = (word, before, ask, order) => {
 };
 
 export const plainText = (text, order = false) => text
-  .replace(/([가-힣]+)([.!?]+)(?=["'”’)\]]*(?:\s|$))/g, (all, word, mark, at) => {
+  .replace(/([가-힣]+)((?:\([^()\n]*\))?[.!?]+)(?=["'”’)\]]*(?:\s|$))/g, (all, word, mark, at) => {
     const before = text.slice(text.lastIndexOf('\n', at) + 1, at).split(/[.!?]\s+/).at(-1);
-    return plainWord(word, before, mark.includes('?'), order) + mark;
+    return plainWord(word, before, mark.endsWith('?'), order) + mark;
   })
   // 골라 줘 -> 고르기
   .replace(/([가-힣]+) (주기|보기)(?=[.!])/g, (all, verb, tail) => { const stem = order && tail === '주기' ? verbStem(verb) : null; return stem ? `${stem}기` : all; });

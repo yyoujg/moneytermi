@@ -117,7 +117,6 @@ const HomeScreen = () => {
       </div>
 
       <div id="quest-panel-rewards" role="tabpanel" aria-labelledby="quest-tab-rewards" hidden={tab !== 'rewards'} className="quest-panel">
-        {!periodClaimed && <p className="quest-reward-unavailable" role="status">보상 지급 상태 확인 불가</p>}
         <div className="quest-reward-cards">
           <section className="quest-reward-group" aria-labelledby="quest-weekly-title">
             <div className="quest-reward-group-heading"><h2 id="quest-weekly-title">이번 주 미션</h2><span>{daysLeftInWeek()}일 남음</span></div>
