@@ -17,7 +17,7 @@ import { StudyChatMessage } from '../components/learning/StudyChatMessage';
 import { WordMeaningCard } from '../components/learning/WordMeaningCard';
 import { StudyText } from '../components/learning/StudyText';
 import { WordQuickCheck } from '../components/learning/WordQuickCheck';
-import { additionalMeaning, spokenDefinition } from '../lib/learningText';
+import { additionalMeaning } from '../lib/learningText';
 import { buildWordLessonCheck, wordLessonVisuals } from '../lib/wordLesson';
 import { WordVisuals } from '../components/learning/WordVisuals';
 import { buildWordLookup, relatedWordNames, type WordLookup } from '../lib/wordLookup';
@@ -202,12 +202,12 @@ const WordCardScreen = () => {
     return (
       <LearningCompletionScreen
         theme="lesson"
-        title={<>용어 <strong>{words.length}개</strong>, 이제 내 거야!</>}
-        subtitle={learnedTotal > words.length ? <>지금까지 <strong>{learnedTotal.toLocaleString()}개</strong>나 살펴봤어</> : '첫 학습부터 끝까지 해냈어.'}
+        title={<>용어 <strong>{words.length}개</strong> 학습 완료</>}
+        subtitle={learnedTotal > words.length ? <>누적 <strong>{learnedTotal.toLocaleString()}개</strong></> : undefined}
         actionLabel="확인"
         onAction={() => void navigateAfterLearning(navigate, backPath, { ...(backState as object | undefined), openFocus: true })}
       >
-        <ul className="lesson-complete-words" aria-label="이번에 해낸 용어">
+        <ul className="lesson-complete-words" aria-label="학습한 용어">
           {words.map(item => <li key={item.id}>{item.word}</li>)}
         </ul>
       </LearningCompletionScreen>
@@ -224,10 +224,10 @@ const WordCardScreen = () => {
   const lastWord = wordIndex === words.length - 1;
   const example = word.learningExample?.replace(/^\s*학습용 가정\s*:\s*/, '').trim();
   const pages = [
-    { id: 'meaning', label: '뜻', reply: '뜻을 알려줘' },
-    ...(example ? [{ id: 'example', label: '생활 속 예시', reply: '예시도 알려줘' }] : []),
-    ...(primary ? [{ id: 'concept', label: '한눈에 이해', reply: '핵심을 더 설명해 줘' }] : []),
-    ...(hasCheck ? [{ id: 'check', label: '확인 문제', reply: '문제를 풀어볼게' }, { id: 'feedback', label: '해설', reply: '답변 보내기' }] : []),
+    { id: 'meaning', label: '뜻', reply: '뜻 보기' },
+    ...(example ? [{ id: 'example', label: '생활 속 예시', reply: '예시 보기' }] : []),
+    ...(primary ? [{ id: 'concept', label: '한눈에 이해', reply: '핵심 더 보기' }] : []),
+    ...(hasCheck ? [{ id: 'check', label: '확인 문제', reply: '문제 풀기' }, { id: 'feedback', label: '해설', reply: '답변 보내기' }] : []),
   ];
   const visualPart = (visual: WordVisual) => ({ title: visual.type === 'quiz' || visual.type === 'tutor' ? '' : visual.title, content: <WordVisuals visuals={[visual]} terms={visualTerms} emphasisWord={word.word} showTitle={false} /> });
   const explanations = textVisuals.length ? textVisuals.map(visualPart) : detail.trim() ? [{
@@ -265,7 +265,7 @@ const WordCardScreen = () => {
     );
   });
   const reply = page.id === 'check'
-    ? selectedAnswer === null ? '답을 골라줘' : '답변 보내기'
+    ? selectedAnswer === null ? '답 고르기' : '답변 보내기'
     : lastPage ? lastWord ? '학습 마치기' : '다음 용어로' : pages[pageIndex + 1].reply;
 
   const goNext = () => {
@@ -329,7 +329,7 @@ const WordCardScreen = () => {
         {pages.slice(0, pageIndex).map((previous, index) => (
           <React.Fragment key={`${word.id}:${previous.id}:history`}>
             <StudyChatMessage className="study-chat-history" data-study-history={previous.id}>
-            {previous.id === 'meaning' && <p className="type-reading study-key-definition"><StudyText text={spokenDefinition(word.meaning)} word={word.word} /></p>}
+            {previous.id === 'meaning' && <p className="type-reading study-key-definition"><StudyText text={word.meaning} word={word.word} /></p>}
             {previous.id === 'example' && <p className="type-reading"><StudyText text={example ?? ''} word={word.word} /></p>}
             {previous.id === 'concept' && primary && <WordVisuals visuals={[primary]} terms={visualTerms} emphasisWord={word.word} />}
             {previous.id === 'check' && question && <p className="type-reading">{question.type === 'word_to_meaning' ? `${question.promptMain}의 뜻은?` : question.promptMain}</p>}

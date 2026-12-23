@@ -86,9 +86,9 @@ export const TopBar = () => {
 
   const startRewardedAd = (onReward: (amount: number, unit: string) => void) => {
     if (rewardedAdLockRef.current || rewardedAdPending) return false;
-    if (!isRewardedAdEnabled()) { showModal('지금은 광고를 볼 수 없어', 'error'); return false; }
+    if (!isRewardedAdEnabled()) { showModal('지금은 광고 시청 불가', 'error'); return false; }
     if (!rewardedAdReady) {
-      showModal('광고를 준비 중이야. 잠시 후 다시 눌러줘', 'error');
+      showModal('광고 준비 중. 잠시 후 다시 시도', 'error');
       prepareRewardedAd();
       return false;
     }
@@ -107,7 +107,7 @@ export const TopBar = () => {
         if (result === 'dismissed') closeShop();
         rewardedAdLockRef.current = false;
         setRewardedAdPending(false);
-        if (result !== 'dismissed') showModal('광고를 열지 못했어. 잠시 후 다시 눌러줘', 'error');
+        if (result !== 'dismissed') showModal('광고 열기 실패. 잠시 후 다시 시도', 'error');
         prepareRewardedAd();
       },
     });
@@ -115,7 +115,7 @@ export const TopBar = () => {
       rewardedAdLockRef.current = false;
       setRewardedAdPending(false);
       setRewardedAdReady(false);
-      showModal('광고를 준비 중이야. 잠시 후 다시 눌러줘', 'error');
+      showModal('광고 준비 중. 잠시 후 다시 시도', 'error');
       prepareRewardedAd();
       return false;
     }
@@ -123,7 +123,7 @@ export const TopBar = () => {
   };
 
   const handleEnergyAd = () => {
-    if (energy >= energyMax) { showModal('에너지? 이미 가득 찼어'); return; }
+    if (energy >= energyMax) { showModal('에너지 가득 참'); return; }
     if (!startRewardedAd(() => {
       claimEnergyAd().then(credited => {
         if (credited) { feedbackClaim(); showModal(`에너지 +${credited}`); }
@@ -159,9 +159,9 @@ export const TopBar = () => {
               {tip === 'streak' ? `연속 학습 ${streak}일` : tip === 'xp' ? `경험치(XP) ${xp.toLocaleString()}` : `익힌 용어 ${knownWords.length}개`}
             </p>
             <p className="relative mt-1 text-2xs text-[var(--color-tooltip-ink)] leading-relaxed break-keep">
-              {tip === 'streak' ? '오늘까지 하루도 빠지지 않고 학습한 날 수야. 하루라도 쉬면 처음부터 다시 세. 꾸준함도 실력이지.'
-                : tip === 'xp' ? '학습과 퀴즈로 쌓여. 리그 순위와 성장 단계도 XP로 정해지지. 내 기록이 내 실력이야.'
-                : '학습을 마친 용어 수야. 같은 용어를 다시 배워도 늘지 않아. 하나씩 제대로 접수하자.'}
+              {tip === 'streak' ? '오늘까지 빠짐없이 학습한 날 수. 하루 쉬면 처음부터 다시 계산.'
+                : tip === 'xp' ? '학습과 퀴즈로 얻는 점수. 리그 순위의 기준.'
+                : '학습을 마친 용어 수. 같은 용어는 한 번만 계산.'}
             </p>
           </div>
         )}

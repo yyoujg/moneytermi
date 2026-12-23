@@ -91,9 +91,9 @@ describe('내 정보의 정확한 숫자 표시', () => {
     const guide = [...container.querySelectorAll('button')].find(button => button.textContent?.includes('앱 사용법'))!;
     act(() => guide.click());
     // 학습·퀴즈·복습 순서와 에너지를 확인할 위치를 안내한다
-    expect(container).toHaveTextContent('퀴즈로 실력을 보이고, 헷갈린 건 복습으로 잡으면 되지.');
+    expect(container).toHaveTextContent('용어 학습, 퀴즈, 복습 순서');
     expect(container).not.toHaveTextContent("퀘스트의 '오늘 다시 볼 용어'");
-    expect(container).toHaveTextContent('주제 화면 위쪽 에너지를 눌러봐');
+    expect(container).toHaveTextContent('충전은 주제 화면 위쪽 에너지에서 가능');
     // XP·에너지 수치는 리그 안내·에너지 시트에만 둔다
     expect(container).not.toHaveTextContent('1시간마다');
     expect(container).not.toHaveTextContent('퀴즈 정답 2');

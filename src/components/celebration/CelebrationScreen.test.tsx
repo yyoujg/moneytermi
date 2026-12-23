@@ -16,7 +16,7 @@ describe('축하 화면 미디어', () => {
     document.body.appendChild(container);
     const root = createRoot(container);
     const close = vi.fn();
-    act(() => root.render(<CelebrationScreen label="배지 획득" title="새 배지 획득!" subtitle="컬렉션에 추가!" art={<span data-existing-art>배지</span>} record="100 XP" description="기록" shareCard={{ kind: 'badge', title: '배지', value: '1', unit: '개', description: '기록' }} onClose={close} />));
+    act(() => root.render(<CelebrationScreen label="배지 획득" title="새 배지 획득!" subtitle="컬렉션에 추가!" art={<span data-existing-art>배지</span>} record="100 XP" shareCard={{ kind: 'badge', title: '배지', value: '1', unit: '개', description: '기록' }} onClose={close} />));
     cleanup = () => { act(() => root.unmount()); container.remove(); };
     expect(container.querySelector('.celebration-art')?.children).toHaveLength(1);
     expect(container.querySelector('[data-existing-art]')).toHaveTextContent('배지');

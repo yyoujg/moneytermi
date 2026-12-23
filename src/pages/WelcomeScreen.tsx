@@ -8,10 +8,10 @@ import { Storage } from '../lib/storage';
 
 // 소개 문구 대신 첫 화면에서 바로 한 문제를 풀어 본다. 기록·XP와 무관한 체험용 문제다
 const WELCOME_QUIZ = {
-  question: '월급명세서에서 세금과 4대 보험료를 빼고 실제로 통장에 들어오는 돈을 뭐라고 할까?',
+  question: '월급명세서에서 세금과 4대 보험료를 빼고 실제로 통장에 들어오는 돈은?',
   options: ['연봉', '실수령액', '통상임금'],
   answer: '실수령액',
-  explain: '연봉은 세금을 빼기 전 1년 치 금액이야. 실제로 받는 돈은 실수령액이라고 해.',
+  explain: '연봉은 세금을 빼기 전 1년 치 금액, 실수령액은 실제로 받는 돈.',
 };
 
 const WelcomeScreen = () => {
@@ -28,7 +28,6 @@ const WelcomeScreen = () => {
     <div className="welcome-screen start-scene app-soft-screen flex h-full flex-col">
       <div className="welcome-content flex grow shrink-0 flex-col justify-center px-5 py-8">
         <div className="welcome-question-row flex shrink-0 flex-col gap-3">
-          <p className="type-supporting">간단한 문제로 시작해 볼까?</p>
           <h1 className="text-xl font-bold leading-snug text-[var(--color-ink)] break-keep">{WELCOME_QUIZ.question}</h1>
         </div>
 
@@ -47,7 +46,7 @@ const WelcomeScreen = () => {
 
         {picked && (
           <p role="status" className="mt-5 text-sm leading-relaxed text-[var(--color-ink-2)] break-keep">
-            <strong className="text-[var(--color-ink)]">{correct ? '정답이야! ' : '아쉬워. '}</strong>{WELCOME_QUIZ.explain}
+            <strong className="text-[var(--color-ink)]">{correct ? '정답. ' : '오답. '}</strong>{WELCOME_QUIZ.explain}
           </p>
         )}
       </div>
@@ -64,7 +63,6 @@ const WelcomeScreen = () => {
             건너뛰고 시작하기
           </button>
         )}
-        <p className="mt-3! text-xs text-[var(--color-ink-4)]">가입 없이 바로 학습할 수 있어.</p>
       </div>
     </div>
   );

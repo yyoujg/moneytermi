@@ -188,9 +188,7 @@ button.text-xl, input.text-xl, select.text-xl, textarea.text-xl { font-size: var
   background: var(--color-accent-soft);
 }
 .course-node-current::before { content: none; }
-/* 스플래시: 달리 그림 한 장. 로딩이 1초를 넘을 때만 문구 아래 작은 스피너가 나타난다(진행률이 없어 막대는 쓰지 않는다) */
-@keyframes splash-spin { to { transform: rotate(360deg); } }
-@keyframes splash-reveal { to { opacity: 1; } }
+/* 스플래시: 글자 로고 하나만 */
 .splash-screen {
   display: flex;
   flex: 1;
@@ -214,19 +212,6 @@ button.text-xl, input.text-xl, select.text-xl, textarea.text-xl { font-size: var
 @media (prefers-reduced-motion: reduce) {
   .loading-dots i { animation: loading-fade 1.6s ease-in-out infinite; }
   @keyframes loading-fade { 50% { opacity: 1; } }
-}
-.splash-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
-.splash-spinner {
-  /* 그림 속 태그라인과 하단 문구 사이 */
-  position: absolute;
-  top: calc(50% + 200px);
-  width: 20px;
-  height: 20px;
-  border: 2px solid var(--color-line);
-  border-top-color: var(--color-ink-3);
-  border-radius: var(--shape-full);
-  opacity: 0;
-  animation: splash-reveal 0s linear 1s forwards, splash-spin 0.9s linear infinite;
 }
 /* 마일스톤 축하 색종이: 위에서 흔들리며 떨어진다. --x(가로 위치 %), --d(지연), --r(회전 방향)은 인라인 */
 /* 터치는 표면색으로 구분하고 버튼의 위치와 크기는 유지한다. */

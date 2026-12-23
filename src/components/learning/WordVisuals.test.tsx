@@ -107,7 +107,7 @@ describe('WordVisuals tables and charts', () => {
       series: [{ name: '단리', values: [100, 110, 120] }, { name: '복리', values: [100, 110, 121.5] }],
     }]);
     const slider = container.querySelector('input')!;
-    expect(slider).toHaveAccessibleName('지점을 옮기면, 차이가 딱 보이지.');
+    expect(slider).toHaveAccessibleName('지점 선택');
     expect(container.querySelector('.word-chart-values')).toHaveTextContent('2년단리120만 원복리121.5만 원');
     act(() => {
       Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(slider, '0');
@@ -136,7 +136,7 @@ describe('WordVisuals tables and charts', () => {
       container = mount([{ type: 'ecos', title: '최근 통계', stat: 'test', item: 'test', cycle: 'M', unit: '%' }]);
     });
     expect(container!.querySelector('h3')).toHaveTextContent('최근 통계');
-    expect(container!.querySelector('[role="status"]')).toHaveTextContent('통계 데이터를 표시할 수 없어.');
+    expect(container!.querySelector('[role="status"]')).toHaveTextContent('통계 데이터를 표시 불가');
     expect(container!.querySelector('.animate-pulse')).toBeNull();
   });
 
@@ -148,7 +148,7 @@ describe('WordVisuals tables and charts', () => {
     await act(async () => {
       container = mount([{ type:'ecos',title:'통계 비교',stat:'test',item:'a',cycle:'M',unit:'%',series:[{name:'A',stat:'test',item:'a'},{name:'B',stat:'test',item:'b'}] }]);
     });
-    expect(container!.querySelector('[role="status"]')).toHaveTextContent('통계 데이터를 표시할 수 없어.');
+    expect(container!.querySelector('[role="status"]')).toHaveTextContent('통계 데이터를 표시 불가');
   });
 
   it('서버 오류 후 다른 통계도 제목만 남지 않는다', async () => {
@@ -158,11 +158,11 @@ describe('WordVisuals tables and charts', () => {
     await act(async () => {
       container = mount([{ type:'ecos',title:'통계 A',stat:'test',item:'a',cycle:'M',unit:'%' }]);
     });
-    expect(container!.querySelector('[role="status"]')).toHaveTextContent('통계 데이터를 표시할 수 없어.');
+    expect(container!.querySelector('[role="status"]')).toHaveTextContent('통계 데이터를 표시 불가');
     cleanup();
     container = mount([{ type:'ecos',title:'통계 B',stat:'test',item:'b',cycle:'M',unit:'%' }]);
     expect(container.querySelector('h3')).toHaveTextContent('통계 B');
-    expect(container.querySelector('[role="status"]')).toHaveTextContent('통계 데이터를 표시할 수 없어.');
+    expect(container.querySelector('[role="status"]')).toHaveTextContent('통계 데이터를 표시 불가');
     expect(fetch).toHaveBeenCalledTimes(1);
   });
 
@@ -338,6 +338,6 @@ describe('설명 속 용어 연결', () => {
   it('뜻이 비어 있으면 임의의 설명 대신 준비 중임을 알린다', () => {
     const container = mount(visuals, { ...terms(), meaningOf: () => undefined });
     act(() => container.querySelector<HTMLButtonElement>('.word-term-button')!.click());
-    expect(container.querySelector('.word-term-panel-meaning')).toHaveTextContent('이 용어는 준비 중. 다른 용어부터 접수하자.');
+    expect(container.querySelector('.word-term-panel-meaning')).toHaveTextContent('준비 중인 용어');
   });
 });

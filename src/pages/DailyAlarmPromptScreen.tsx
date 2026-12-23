@@ -43,7 +43,7 @@ const DailyAlarmPromptScreen = () => {
     logClick('notification_prompt_tap', { source: 'prompt_card' });
     const outcome = await requestAgreement('prompt_card');
     if (outcome === 'error') {
-      setMessage('알림 설정을 완료하지 못했어. 다시 시도하거나 나중에 진행해 줘.');
+      setMessage('알림 설정 실패. 다시 시도하거나 나중에 설정');
     } else {
       finish();
     }
@@ -54,8 +54,8 @@ const DailyAlarmPromptScreen = () => {
       <main className="flex shrink-0 flex-col items-center gap-5 px-5 py-6 text-center">
         <img src="/otter/poses/otter-streak.svg" alt="" aria-hidden="true" width={160} height={160} className="h-40 w-40 object-contain" />
         <div className="w-full max-w-sm">
-          <h1 ref={headingRef} tabIndex={-1} className="type-page-title break-keep">꾸준함? 내일도 보여줄까?</h1>
-          <p className="type-supporting mt-3! break-keep">매일 오전 9시, 자주 쓰는 경제 용어를 보내줄게.</p>
+          <h1 ref={headingRef} tabIndex={-1} className="type-page-title break-keep">매일 경제 용어 알림</h1>
+          <p className="type-supporting mt-3! break-keep">매일 오전 9시, 용어 하나</p>
         </div>
         {message && <p role="alert" className="type-supporting w-full max-w-sm break-keep">{message}</p>}
       </main>

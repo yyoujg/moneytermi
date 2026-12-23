@@ -32,7 +32,6 @@ export const WordQuickCheck = ({ question, meaning, selected, revealed, feedback
   return <section className="word-quick-check" aria-label="단어 확인 문제">
     <div className="word-check-question">
       <p className="type-reading">{question.type === 'word_to_meaning' ? `${question.promptMain}의 뜻은?` : keepShortUnitsTogether(question.promptMain)}</p>
-      {revealed && <p className="type-supporting">다음 해설까지 보면 더 당당해지지.</p>}
     </div>
     <div className="word-check-options" role="group" aria-label="답 고르기">
       {question.options.map((option, index) => <ChoiceButton

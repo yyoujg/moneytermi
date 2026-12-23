@@ -4,7 +4,7 @@ import { StreakIcon } from '../ui/StatIcons';
 import { useAppContext } from '../../context/AppContext';
 import { logClick } from '../../lib/analytics';
 import { toDateStr } from '../../lib/date';
-import { calcStreak, streakMessage, streakMilestone, weekDays } from '../../lib/streak';
+import { calcStreak, streakMilestone, weekDays } from '../../lib/streak';
 import { feedbackCelebrate, feedbackStreak } from '../../lib/feedback';
 import { Storage } from '../../lib/storage';
 import { useModalTurn } from '../../lib/modalTurn';
@@ -45,8 +45,8 @@ export const StreakCelebration = () => {
   return (
     <CelebrationScreen
       label="연속 출석"
-      title={streak === 1 ? <><strong>1일</strong> 차, 시작이 좋은데!</> : <><strong>{streak}일</strong> 연속, 멈출 수가 없네!</>}
-      subtitle={milestone ?? '오늘 공부도 빠뜨리지 않았어'}
+      title={streak === 1 ? <><strong>1일</strong> 차 출석</> : <><strong>{streak}일</strong> 연속 출석</>}
+      subtitle={milestone}
       art={<StreakIcon size={milestone ? 176 : 160} />}
       record={(
         <div className="celebration-week flex gap-2" role="group" aria-label="이번 주 출석">
@@ -68,7 +68,6 @@ export const StreakCelebration = () => {
           ))}
         </div>
       )}
-      description={streakMessage(streak)}
       shareCard={streakShareCard(streak, attendanceDates)}
       onClose={() => { logClick('streak_close', { streak }); setShow(false); }}
     />

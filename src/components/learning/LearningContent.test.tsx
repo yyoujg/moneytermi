@@ -23,8 +23,8 @@ describe('뜻과 생활 예시', () => {
     const original = JSON.stringify(word);
     const container = await mount(<WordMeaningCard word={word} section="meaning" className="quiz-bubble" />);
     expect(container.querySelector('h1')).toHaveTextContent('기회비용');
-    expect(container.querySelector('.word-meaning-definition > p')).toHaveTextContent('선택하면서 포기한 것 중 가장 큰 가치야.');
-    expect(container.querySelector('.word-meaning-definition strong')).toHaveTextContent('선택하면서 포기한 것 중 가장 큰 가치야.');
+    expect(container.querySelector('.word-meaning-definition > p')).toHaveTextContent('선택하면서 포기한 것 중 가장 큰 가치');
+    expect(container.querySelector('.word-meaning-definition strong')).toHaveTextContent('선택하면서 포기한 것 중 가장 큰 가치');
     expect(container.querySelector('.word-meaning-heading')).toBeNull();
     expect(container.querySelector('h2')).toBeNull();
     expect(container.querySelector('.word-meaning-example')).toHaveTextContent('영화 대신 일하면 10,000 원을 벌 수 있어.');
@@ -32,12 +32,11 @@ describe('뜻과 생활 예시', () => {
   });
   it('뜻에 이어 가정 예시를 대화로 소개하고 숫자와 원래 조건은 유지한다', async () => {
     const container = await mount(<WordMeaningCard word={word} section="meaning" className="quiz-bubble" />);
-    expect(container).toHaveTextContent('이 상황, 내가 풀어줄게.');
     expect(container).toHaveTextContent('영화 대신 일하면 10,000 원을 벌 수 있어.');
     expect(container.querySelector('.word-meaning-example .study-figure')).toHaveTextContent('10,000 원');
     expect(container.querySelector('.word-meaning-heading')).toBeNull();
     expect(container.querySelector('h2')).toBeNull();
-    expect(container.querySelector('.word-meaning-definition')).toHaveTextContent('선택하면서 포기한 것 중 가장 큰 가치야.');
+    expect(container.querySelector('.word-meaning-definition')).toHaveTextContent('선택하면서 포기한 것 중 가장 큰 가치');
   });
   it('핵심 뜻과 가상 예시를 구분하고 출처와 상세 보기 기능을 보존한다', async () => {
     const onDetail = vi.fn();
@@ -87,6 +86,6 @@ describe('정답과 풀이', () => {
     const container = await mount(<QuizAnswerFeedback {...props} correct combo={3} pending />);
     expect(container.querySelector('.quiz-answer-reward')).toHaveTextContent(/^3연속$/);
     expect(container.querySelector('button')).toBeDisabled();
-    expect(container.querySelector('button')).toHaveTextContent('답안 확인 중...');
+    expect(container.querySelector('button')).toHaveTextContent('답안 확인 중');
   });
 });

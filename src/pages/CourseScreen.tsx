@@ -39,7 +39,7 @@ const expandFromNode = (nodeId: string, courseTitle: string) => new Promise<void
   const ov = document.createElement('div');
   ov.setAttribute('aria-hidden', 'true');
   Object.assign(ov.style, { position: 'fixed', left: `${left}px`, top: `${top}px`, width: `${app?.width ?? window.innerWidth}px`, height: `${app?.height ?? window.innerHeight}px`, zIndex: '2000', pointerEvents: 'none', overflow: 'hidden', background: 'var(--color-canvas)', display: 'flex', alignItems: 'center', justifyContent: 'center' });
-  // 가운데 그림은 로딩 화면과 같은 수달(용어 카드를 보는 애니메이션). 초록 바탕 앱 아이콘(logo.png)은 쓰지 않는다
+  // 가운데 그림은 로딩 화면과 같은 수달(용어 카드를 보는 애니메이션).
   const logo = document.createElement('img');
   logo.src = '/loading/otter-study.svg';
   logo.alt = '';
@@ -76,12 +76,12 @@ const nodeCopy = (node: PathNode) => {
   if (node.type === 'quiz') {
     return {
       kind: '용어 퀴즈',
-      title: '배운 용어, 실력 좀 보여줄까',
+      title: '배운 용어 확인',
     };
   }
   return {
     kind: '유닛 총복습',
-    title: `${node.words.length}개 용어, 한 번에 정리`,
+    title: `${node.words.length}개 용어 정리`,
   };
 };
 
@@ -321,8 +321,8 @@ const CourseScreen = () => {
 
   if (contentStatus === 'error' || (contentStatus === 'ready' && courses.length === 0)) return (
     <div className="app-soft-screen flex h-full flex-col items-center justify-center gap-3 px-5 text-center">
-      <h1 className="text-lg font-bold text-[var(--color-ink)]">학습 내용을 불러오지 못했어</h1>
-      <p className="text-sm text-[var(--color-ink-2)]">연결을 확인하고 다시 시도해 줘.</p>
+      <h1 className="text-lg font-bold text-[var(--color-ink)]">학습 내용 불러오기 실패</h1>
+      <p className="text-sm text-[var(--color-ink-2)]">인터넷 연결 확인 필요</p>
       <ActionButton fullWidth onClick={retryContent} className="mt-3">다시 시도</ActionButton>
     </div>
   );
@@ -331,7 +331,7 @@ const CourseScreen = () => {
   if (contentStatus === 'loading' || isHome) return (
     // 뼈대는 지금 주제 화면 모양(에너지 칩, 주제·코스 카드, 지그재그 노드)을 그대로 따른다
     <div key="course-loading" className="course-screen course-topic-screen flex h-full flex-col overflow-hidden" role="status" aria-live="polite">
-      <span className="sr-only">학습 내용을 준비 중이야. 곧 내 차례지.</span>
+      <span className="sr-only">학습 내용 불러오는 중</span>
       <div aria-hidden="true" className="flex justify-end px-5 py-2">
         <div className="h-11 w-24 rounded-full bg-[var(--color-card)] animate-pulse" />
       </div>
@@ -446,8 +446,8 @@ const CourseScreen = () => {
                       <span data-learning-status className={done || nodeStatus === '시작 가능' ? 'sr-only' : `font-normal ${locked ? 'text-[var(--color-ink-4)]' : isFocus ? 'text-[var(--color-ink-2)]' : 'text-[var(--color-ink-3)]'}`}>{nodeStatus}</span>
                     </span>
                     <span className={`mt-1 block type-item-title break-keep ${locked ? 'font-semibold text-[var(--color-ink-3)]' : done ? 'font-semibold text-[var(--color-ink-2)]' : 'font-bold text-[var(--color-ink)]'}`}>{copy.title}</span>
-                    {node.type === 'lesson' && <span className="mt-2 block type-supporting">{completedWords}/{node.words.length}단어 완료 · 한 단어씩 배우기</span>}
-                    {locked && <span className="mt-1 block text-xs text-[var(--color-ink-3)]">앞 단계부터 접수하면 열려.</span>}
+                    {node.type === 'lesson' && <span className="mt-2 block type-supporting">{completedWords}/{node.words.length}단어 완료</span>}
+                    {locked && <span className="mt-1 block text-xs text-[var(--color-ink-3)]">앞 단계를 마치면 열림</span>}
                   </span>
                   {!locked && <span className="course-node-action" data-completed={done || undefined}>
                     {actionLabel}<ChevronRight size={20} strokeWidth={1.75} aria-hidden="true" data-learning-action />

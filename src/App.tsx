@@ -56,8 +56,7 @@ class ErrorBoundary extends Component<{ children: ReactNode }, { error: Error | 
     if (this.state.error) {
       return (
         <div className="flex flex-col items-center justify-center h-full gap-4 px-6 text-center">
-          <p className="text-lg font-bold text-[var(--color-ink)]">앱에 문제가 생겼어</p>
-          <p className="text-sm text-[var(--color-ink-3)]">앱을 다시 시작해 줘.</p>
+          <p className="text-lg font-bold text-[var(--color-ink)]">앱 오류 발생</p>
           <button
             onClick={() => closeView()}
             className="mt-2 px-5 py-2 rounded-button bg-brand-500 text-sm font-bold text-white active:opacity-80"

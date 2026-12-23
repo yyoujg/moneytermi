@@ -65,8 +65,7 @@ const LessonCheckScreen = () => {
     const hasLesson = Boolean(state?.words?.length);
     return (
       <div className="lesson-check-screen app-soft-screen flex h-full flex-col items-center justify-center gap-4 px-5 text-center">
-        <h1 className="mt-1 text-xl font-bold text-[var(--color-ink)]">{hasLesson ? '이번 레슨은 용어까지만!' : '용어부터 가볍게 시작하자'}</h1>
-        <p className="text-sm text-[var(--color-ink-2)] break-keep">{hasLesson ? '다음 학습도 만나볼까?' : '용어 하나 배우면 상황 문제도 풀 수 있어.'}</p>
+        <h1 className="mt-1 text-xl font-bold text-[var(--color-ink)]">{hasLesson ? '상황 문제 없음' : '학습한 용어 없음'}</h1>
         <ActionButton fullWidth onClick={() => navigate(backPath, { replace: true })} className="mt-3">
           {hasLesson ? '다음 학습 선택하기' : '학습 시작하기'}
         </ActionButton>
@@ -117,7 +116,7 @@ const LessonCheckScreen = () => {
       </header>
       <main className="lesson-question-content">
         <div className="lesson-question-intro">
-          <h1>{attempt === 1 ? '이 상황엔 어떤 답이 딱일까?' : '틀린 문제 다시 풀기'}</h1>
+          <h1>{attempt === 1 ? '알맞은 답 고르기' : '틀린 문제 다시 풀기'}</h1>
         </div>
         <section className="lesson-feedback-situation" aria-labelledby="lesson-question-prompt">
           <p className="lesson-feedback-label">이번 상황</p>

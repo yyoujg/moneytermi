@@ -98,9 +98,9 @@ const mount = (state?: unknown) => {
   return { container, click, findButton };
 };
 
-// 튜터 설명을 모두 이해됐어요로 넘기고 이해 확인 문제로 간다
+// 튜터 설명을 모두 이해 완료로 넘기고 이해 확인 문제로 간다
 const startCheck = (view: ReturnType<typeof mount>) => {
-  while (view.findButton('이해됐어요')) view.click('이해됐어요');
+  while (view.findButton('이해 완료')) view.click('이해 완료');
   view.click('이해 확인 문제 풀기');
 };
 
@@ -126,11 +126,11 @@ describe('스텝형 학습: 설명 → 즉시 확인 → 총정리', () => {
     expect(explain.querySelector('[data-step-section="tutor"]')).toHaveTextContent('더 쉬운 설명 1.');
     expect(view.findButton('이해 확인 문제 풀기')).toBeUndefined();
 
-    view.click('모르겠어요');
+    view.click('쉬운 설명 보기');
     expect(explain.querySelector('[data-step-easier]')).toHaveTextContent('학습 용어1으로 계산하는 예시야.');
     expect(explain.querySelector('[data-step-easier]')).not.toHaveTextContent('학습용 가정:');
     expect(logClick).toHaveBeenCalledWith('tutor_step_confused', { course_id: 'c1', node_id: 'c1-l0', word_id: 1, step: 0 });
-    view.click('이제 알겠어요');
+    view.click('이해 완료');
     const recap = view.container.querySelector('[data-step-section="recap"]')!;
     expect(recap).toHaveTextContent('핵심 뜻 1');
     expect(recap.querySelector('ul')).toHaveTextContent('더 쉬운 설명 1.');
@@ -146,7 +146,7 @@ describe('스텝형 학습: 설명 → 즉시 확인 → 총정리', () => {
     expect(feedbackWrong).not.toHaveBeenCalled();
     expect(logClick).toHaveBeenCalledWith('lesson_check_answer', { course_id: 'c1', node_id: 'c1-l0', word_id: 1, correct: true, attempt: 1 });
     const feedback = view.container.querySelector('[data-step-feedback="correct"]')!;
-    expect(feedback).toHaveTextContent('정답. 제법인데?');
+    expect(feedback).toHaveTextContent('정답');
     expect(feedback).toHaveTextContent('첫 번째 해설이야.');
     expect(view.findButton('증가')).toBeUndefined();
     expect(mocks.setKnownWords).not.toHaveBeenCalled();
@@ -181,7 +181,6 @@ describe('스텝형 학습: 설명 → 즉시 확인 → 총정리', () => {
     expect(feedbackLessonComplete).toHaveBeenCalledTimes(1);
     expect(logClick).toHaveBeenCalledWith('lesson_view_complete', { course_id: 'c1', node_id: 'c1-l0', total: 2 });
     expect(logClick).toHaveBeenCalledWith('lesson_check_complete', { course_id: 'c1', node_id: 'c1-l0', total: 2, correct: 2, attempt: 1 });
-    expect(view.container).toHaveTextContent('2개 용어');
 
     view.click('코스로 돌아가기');
     const destination = view.container.querySelector('[data-destination]')!.textContent!;
@@ -202,7 +201,7 @@ describe('스텝형 학습: 설명 → 즉시 확인 → 총정리', () => {
     expect(feedbackCorrect).not.toHaveBeenCalled();
     expect(logClick).toHaveBeenCalledWith('lesson_check_answer', { course_id: 'c1', node_id: 'c1-l0', word_id: 1, correct: false, attempt: 1 });
     const feedback = view.container.querySelector('[data-step-feedback="wrong"]')!;
-    expect(feedback).toHaveTextContent('오답. 자신감은 정답이었는데.');
+    expect(feedback).toHaveTextContent('오답');
     expect(feedback).toHaveTextContent('정답 · 맞다');
     expect(feedback).toHaveTextContent('첫 번째 해설이야.');
     expect(view.container.querySelector('.step-check-options [data-result="wrong"]')).toHaveAccessibleName(/^[12]\s*아니다\s*내 선택$/);
@@ -259,7 +258,7 @@ describe('스텝형 학습: 설명 → 즉시 확인 → 총정리', () => {
     expect(view.container.querySelectorAll('.step-check-options button')).toHaveLength(4);
     view.click('핵심 뜻 1');
     expect(view.container.querySelector('[data-step-feedback="correct"]')).toHaveTextContent('핵심 뜻 1');
-    expect(view.container.querySelector('.step-check-feedback')).toHaveTextContent('정답. 제법인데?');
+    expect(view.container.querySelector('.step-check-feedback')).toHaveTextContent('정답');
     view.click('오늘 배운 내용 정리하기');
     expect(view.container).toHaveTextContent('오늘 배운 내용 총정리');
   });
@@ -343,22 +342,22 @@ describe('스텝형 학습: 설명 → 즉시 확인 → 총정리', () => {
   it('손으로 쓴 튜터 단계는 용어 풀이, 표, 확인 질문을 보여 주고 확인 질문을 고른 뒤에만 넘어간다', () => {
     const w1 = makeWord(1, '학습 용어1', [{ type: 'tutor', flow: 'A -> B -> C', steps: [
       { text: '첫 단계예요.', terms: [['어려운 말', '쉬운 풀이예요.']] },
-      { text: '비교해 봐요.', table: { columns: ['구분', '값'], rows: [['가', '1']] }, check: { q: '어느 쪽일까요?', options: ['가', '나'], answer: 0, explanation: '가가 맞아요.' } },
+      { text: '비교해 봐요.', table: { columns: ['구분', '값'], rows: [['가', '1']] }, check: { q: '어느 쪽일까요?', options: ['가', '나'], answer: 0, explanation: '가가 정답.' } },
     ] }]);
     mocks.allWords = [w1, makeWord(3, '보기 용어3'), makeWord(4, '보기 용어4')];
     const view = mount(lessonState([w1]));
 
-    expect(view.findButton('모르겠어요')).toBeUndefined();
+    expect(view.findButton('쉬운 설명 보기')).toBeUndefined();
     const term = view.click('어려운 말');
     expect(term).toHaveAttribute('aria-expanded', 'true');
     expect(term).toHaveTextContent('쉬운 풀이예요.');
-    view.click('이해됐어요');
+    view.click('이해 완료');
 
     expect(view.container.querySelector('.step-tutor-table')).toHaveTextContent('구분');
-    expect(view.findButton('이해됐어요')).toBeUndefined();
+    expect(view.findButton('이해 완료')).toBeUndefined();
     view.click('나');
-    expect(view.container.querySelector('[data-tutor-feedback="wrong"]')).toHaveTextContent('가가 맞아요.');
-    view.click('이해됐어요');
+    expect(view.container.querySelector('[data-tutor-feedback="wrong"]')).toHaveTextContent('가가 정답.');
+    view.click('이해 완료');
 
     expect(view.container.querySelector('[data-step-section="recap"]')).toHaveTextContent('A -> B -> C');
     view.click('이해 확인 문제 풀기');

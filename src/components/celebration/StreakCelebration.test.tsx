@@ -31,7 +31,7 @@ describe('원래의 출석 축하 그림', () => {
     expect(container.querySelector('.celebration-art img')).toHaveAttribute('width', days === 7 ? '176' : '160');
     expect(container.querySelector('img[src^="/otter/"], picture')).toBeNull();
     expect(container.querySelectorAll('[aria-label="이번 주 출석"] > div')).toHaveLength(7);
-    expect(container).toHaveTextContent(days === 1 ? '1일 차, 시작이 좋은데!' : `${days}일 연속, 멈출 수가 없네!`);
+    expect(container).toHaveTextContent(days === 1 ? '1일 차 출석' : `${days}일 연속 출석`);
     act(() => container.querySelector('button')!.click());
     expect(container.querySelector('[role="dialog"]')).toBeNull();
   });

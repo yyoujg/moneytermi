@@ -151,7 +151,7 @@ it('결과에는 알림 카드를 넣지 않고 계속하기 후 별도 페이�
   await click('용어2');
   await click('결과 보기');
   expect(container.querySelector('.learning-completion-screen')).toBeInTheDocument();
-  expect(container).not.toHaveTextContent('꾸준함? 내일도 보여줄까?');
+  expect(container).not.toHaveTextContent('매일 경제 용어 알림');
   await click('주제로 돌아가기');
   expect(container).toHaveTextContent('별도 알림 안내 페이지');
 });
@@ -186,7 +186,7 @@ describe('QuizScreen review SRS', () => {
     await click('결과 보기');
     expect(container.querySelector('.learning-completion-screen')).not.toBeNull();
     expect(container.querySelector('.review-complete-screen')).toBeNull();
-    expect(container).toHaveTextContent(mode === 'course_review' ? '유닛 총복습, 전부 끝냈어!' : '퀴즈 한 판, 깔끔하게 끝!');
+    expect(container).toHaveTextContent(mode === 'course_review' ? '유닛 총복습 완료' : '퀴즈 완료');
     expect(markNodeDone).toHaveBeenCalledWith('test-node', undefined);
     expect(state.refreshWallet).toHaveBeenCalledTimes(1);
   });
@@ -205,7 +205,7 @@ describe('QuizScreen review SRS', () => {
     expect(container.querySelector('.learning-completion-screen')).toBeNull();
     expect(state.refreshWallet).not.toHaveBeenCalled();
     await click('용어2'); await click('결과 보기');
-    expect(container).toHaveTextContent('첫 도전에 2문제 중 1문제를 맞혔어');
+    expect(container).toHaveTextContent('2문제 중 1문제 정답');
     expect(markNodeDone).toHaveBeenCalledTimes(1);
     expect(state.recordReview.mock.calls).toEqual([[1, true, false], [2, false, false]]);
     expect(new Set(state.submitQuizAnswer.mock.calls.map(call => call[5])).size).toBe(4);
@@ -257,7 +257,7 @@ describe('QuizScreen review SRS', () => {
     expect(icon.parentElement).toHaveTextContent('+0');
     expect(summary).not.toHaveTextContent('코인');
     // 결과는 한 문장과 보상 한 줄만(정답률·연속 기록 칸 없음)
-    expect(container).toHaveTextContent('문제를 맞혔어');
+    expect(container).toHaveTextContent('문제 정답');
     expect(container).not.toHaveTextContent('연속');
     // 등급은 주간 순위로 오르므로 퀴즈 결과에 누적 XP 승급 막대를 두지 않는다
     expect(summary!.querySelector('[role="progressbar"]')).toBeNull();
@@ -284,7 +284,7 @@ describe('코인 없이 XP와 연속 정답만 표시', () => {
     state.submitQuizAnswer.mockResolvedValue(quizResult({ combo, earned: 15 }));
     const { container, click } = await mount();
     await click('용어1');
-    expect(container.textContent).toContain(combo + '연속!');
+    expect(container.textContent).toContain(combo + '연속');
     expect(container.textContent).not.toMatch(/코인|x2 보너스|\+15개/);
     expect(container.querySelector('.anim-reward-rise')).toBeNull();
     expect(state.submitQuizAnswer).toHaveBeenCalledWith(1, '용어1', 'mc', false, true, expect.any(String));
@@ -349,7 +349,7 @@ describe('선택 후 정답 확인과 답안 전송 순서', () => {
     state.submitQuizAnswer.mockImplementationOnce(() => new Promise(done => { resolve = done; }));
     const { container, click } = await mount();
     await click('용어1');
-    const next = [...container.querySelectorAll<HTMLButtonElement>('button')].find(button => button.textContent === '답안 확인 중...')!;
+    const next = [...container.querySelectorAll<HTMLButtonElement>('button')].find(button => button.textContent === '답안 확인 중')!;
     expect(next).toBeDisabled();
     expect(state.recordReview).not.toHaveBeenCalled();
     expect(shouldScheduleRetry).not.toHaveBeenCalled();
@@ -368,7 +368,7 @@ describe('선택 후 정답 확인과 답안 전송 순서', () => {
     state.submitQuizAnswer.mockRejectedValueOnce(new Error('연결 끊김'));
     const { container, click } = await mount();
     await click('용어1');
-    expect(container.querySelector('[role="alert"]')).toHaveTextContent('답안 전송을 확인하지 못했어.');
+    expect(container.querySelector('[role="alert"]')).toHaveTextContent('답안 전송 확인 실패');
     expect(container).not.toHaveTextContent('+10개');
     expect(container).toHaveTextContent('뜻1');
     expect(state.recordReview).not.toHaveBeenCalled();
@@ -413,7 +413,7 @@ describe('선택 정보와 문제 전환', () => {
     state.submitQuizAnswer.mockResolvedValueOnce(null);
     const { container, click } = await mount();
     await click('용어1');
-    expect(container.querySelector('[role="alert"]')).toHaveTextContent('답안 전송을 확인하지 못했어.');
+    expect(container.querySelector('[role="alert"]')).toHaveTextContent('답안 전송 확인 실패');
     expect(container.querySelector('.quiz-answer-reward')).toBeNull();
     expect(state.recordReview).not.toHaveBeenCalled();
     expect(container.querySelector('.quiz-confirm-footer button')).toHaveTextContent('다시 저장하기');
@@ -439,7 +439,7 @@ describe('서버 채점과 저장 확정 회귀', () => {
     const { container, click } = await mount();
     await click('용어1');
     expect(state.recordReview).toHaveBeenNthCalledWith(1, 1, false, false);
-    expect(container.querySelector('[role="alert"]')).toHaveTextContent('문제 정보와 서버 채점이 달라 정답 표시를 생략했어.');
+    expect(container.querySelector('[role="alert"]')).toHaveTextContent('문제 정보와 서버 채점이 달라 정답 표시 생략');
     expect(container.querySelector('.quiz-answer-feedback')).toHaveAttribute('data-correct', 'false');
     expect(container.querySelector('.quiz-answer-result')).toBeNull();
     expect(container.querySelector('.quiz-answer-explanation')).toBeNull();
@@ -454,7 +454,7 @@ describe('서버 채점과 저장 확정 회귀', () => {
     expect(container.querySelector('.quiz-prompt-main')).toHaveTextContent('뜻1');
     await click('용어1');
     await click('결과 보기');
-    expect(container).toHaveTextContent('첫 도전에 2문제 중 1문제를 맞혔어');
+    expect(container).toHaveTextContent('2문제 중 1문제 정답');
     expect(logClick).toHaveBeenCalledWith('quiz_complete', expect.objectContaining({ total: 2, correct: 1, attempts: 3 }));
     expect(state.recordReview).toHaveBeenCalledTimes(2);
   });
@@ -471,7 +471,7 @@ describe('서버 채점과 저장 확정 회귀', () => {
     await click('다음 문제');
     await click('용어2');
     await click('결과 보기');
-    expect(container).toHaveTextContent('첫 도전에 2문제 중 2문제를 맞혔어');
+    expect(container).toHaveTextContent('2문제 중 2문제 정답');
     expect(state.submitQuizAnswer).toHaveBeenCalledTimes(2);
     expect(logClick).toHaveBeenCalledWith('quiz_complete', expect.objectContaining({ total: 2, correct: 2, attempts: 2 }));
   });
@@ -503,7 +503,7 @@ describe('서버 채점과 저장 확정 회귀', () => {
     await click('다음 문제');
     await click('용어1');
     await click('결과 보기');
-    expect(container).toHaveTextContent('첫 도전에 2문제 중 1문제를 맞혔어');
+    expect(container).toHaveTextContent('2문제 중 1문제 정답');
     expect(state.recordReview.mock.calls.filter(([id]) => id === 1)).toEqual([[1, false, false], [1, false, false]]);
   });
 
@@ -515,7 +515,7 @@ describe('서버 채점과 저장 확정 회귀', () => {
     expect(state.submitQuizAnswer).toHaveBeenCalledTimes(1);
     expect(state.recordReview).toHaveBeenCalledWith(1, true, false);
     const pending = container.querySelector<HTMLButtonElement>('.quiz-confirm-footer button')!;
-    expect(pending).toHaveTextContent('답안 확인 중...');
+    expect(pending).toHaveTextContent('답안 확인 중');
     expect(pending).toBeDisabled();
     expect(container.querySelector('.quiz-answer-feedback')).toBeNull();
     expect(shouldScheduleRetry).not.toHaveBeenCalled();
@@ -545,7 +545,7 @@ describe('서버 채점과 저장 확정 회귀', () => {
     }
     await click('용어3');
     await click('결과 보기');
-    expect(container).toHaveTextContent('첫 도전에 3문제 중 3문제를 맞혔어');
+    expect(container).toHaveTextContent('3문제 중 3문제 정답');
     expect(logClick).toHaveBeenCalledWith('quiz_complete', expect.objectContaining({ total: 3, correct: 3, attempts: 3 }));
   });
 
@@ -585,7 +585,7 @@ describe('작은 화면 저장 실패 안내', () => {
     selected.scrollIntoView = scrollIntoView;
     await click('정답 확인');
     expect(scrollIntoView).toHaveBeenCalledWith({ block: 'nearest' });
-    expect(container.querySelector('.quiz-selection-guide')).toHaveTextContent('선택한 답안 그대로 다시 저장할 수 있어.');
+    expect(container.querySelector('.quiz-selection-guide')).toHaveTextContent('같은 답안으로 다시 저장 가능');
     expect(container.querySelector('.quiz-confirm-footer button')).toHaveTextContent('다시 저장하기');
   });
 });

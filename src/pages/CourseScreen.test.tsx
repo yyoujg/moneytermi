@@ -359,7 +359,7 @@ describe('CourseScreen energy gates', () => {
     expect(tabs.filter(tab => tab.tabIndex === 0)).toEqual([tabs[1]]);
     await press(1, 'End');
     expect(document.activeElement).toBe(tabs[3]);
-    expect(container.querySelector('[role="tabpanel"]')).toHaveTextContent('이 난이도는 준비 중. 다른 주제부터 접수하자.');
+    expect(container.querySelector('[role="tabpanel"]')).toHaveTextContent('준비 중인 난이도');
     await press(3, 'ArrowRight');
     expect(document.activeElement).toBe(tabs[0]);
     await press(0, 'ArrowLeft');
@@ -394,7 +394,7 @@ describe('CourseScreen energy gates', () => {
   it.each(['/course', '/course?resume=1'])('%s는 학습 기록을 복원하는 동안 빈 홈 대신 로딩 화면을 유지한다', async entry => {
     baseContext({ hydrated: false });
     const { container } = await mount(entry);
-    expect(container.querySelector('[role="status"]')).toHaveTextContent('학습 내용을 준비 중이야');
+    expect(container.querySelector('[role="status"]')).toHaveTextContent('학습 내용 불러오는 중');
     expect(container.querySelector('.course-home-header')).toBeNull();
   });
 
@@ -402,7 +402,7 @@ describe('CourseScreen energy gates', () => {
     baseContext({ contentStatus: 'error', courses: [] });
     const { container, clickButtonContaining } = await mount('/course');
 
-    expect(container.textContent).toContain('학습 내용을 불러오지 못했어');
+    expect(container.textContent).toContain('학습 내용 불러오기 실패');
     await clickButtonContaining('다시 시도');
 
     expect(state.retryContent).toHaveBeenCalledTimes(1);
@@ -474,7 +474,7 @@ describe('CourseScreen energy gates', () => {
     expect(state.spendEnergy).not.toHaveBeenCalled();
     expect(state.pickRecallWords).toHaveBeenCalledWith({ excludeIds: [1, 2, 3, 4], count: 3 });
     // 처음 여는 레슨은 수달 로딩을 잠깐 보여준 뒤 인출 퀴즈로 보낸다
-    expect(container.textContent).toContain('새 용어 4개를 준비했어.');
+    expect(container.textContent).toContain('새 용어 4개 준비 중');
     await passLessonIntro();
     expect(container.textContent).toContain('퀴즈 화면');
   });
@@ -498,7 +498,7 @@ describe('CourseScreen energy gates', () => {
     baseContext({ courses: [previous, unit], knownIds: new Set([...previous.words, ...unit.words].map(word => word.id)) });
     state.doneNodes = new Set(['previous-q1', 'previous-r', 'unit-q4', 'unit-q6']);
     const { container, clickButtonContaining } = await mount('/course?topic=0&course=unit');
-    await clickButtonContaining('16개 용어, 한 번에 정리');
+    await clickButtonContaining('16개 용어 정리');
     const destination = JSON.parse(container.querySelector('[data-location]')!.getAttribute('data-state')!);
     expect(destination.mode).toBe('course_review');
     expect(destination.nodeId).toBe('unit-r');

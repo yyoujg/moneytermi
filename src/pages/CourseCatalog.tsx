@@ -90,7 +90,7 @@ export const CourseCatalog = ({ topics, focusTopic, isDone }: {
         </div>}
       </div>
       {normalizedQuery && <section aria-label="검색 결과" className="course-home-catalog">
-        {wordResults.length === 0 && <p className="type-supporting py-5 text-center">찾는 용어가 없어. 다른 말로 찾아볼까?</p>}
+        {wordResults.length === 0 && <p className="type-supporting py-5 text-center">검색 결과 없음</p>}
         <ul className="course-word-results">
           {wordResults.map(word => <li key={word.id}>
             <button type="button" className="course-word-result" onClick={() => navigate('/word-card', { state: { words: [word], index: 0, backPath: '/course/topics' } })}>
@@ -108,7 +108,7 @@ export const CourseCatalog = ({ topics, focusTopic, isDone }: {
           <h2>{`${levelLabel(selectedLevel)} 주제`}</h2><span>{visibleTopics.length}개 주제</span>
         </div>
 
-        {visibleTopics.length === 0 && <p className="type-supporting py-5 text-center">이 난이도는 준비 중. 다른 주제부터 접수하자.</p>}
+        {visibleTopics.length === 0 && <p className="type-supporting py-5 text-center">준비 중인 난이도</p>}
         {/* 지금 배울 주제는 분야와 상관없이 맨 위에 크게 둔다 */}
         {visibleTopics.filter(topic => topic.index === focusTopic?.index).map(topic => {
           const steps = topicSteps(topic);

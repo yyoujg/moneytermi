@@ -80,8 +80,8 @@ export const LeagueRankCelebration = () => {
   return (
     <CelebrationScreen
       label="주간 순위 상승"
-      title={<>순위가 <strong>{rankUp.fromRank - rankUp.toRank}계단</strong> 올랐어!</>}
-      subtitle="이번 주도 치고 올라가는 중이야"
+      title={<>순위 <strong>{rankUp.fromRank - rankUp.toRank}계단</strong> 상승</>}
+      subtitle={`${rankUp.total.toLocaleString()}명 중 ${rankUp.toRank}위`}
       theme="league"
       art={(
         <img src="/league/icons/league-icon-07-investor.svg" alt="" aria-hidden="true" width={200} height={200} data-icon="rank-up" data-rank-up-icon />
@@ -94,7 +94,6 @@ export const LeagueRankCelebration = () => {
         </div>
         <p className="celebration-record">이번 주 {rankUp.points.toLocaleString()} XP</p>
       </div>}
-      description={`${rankUp.total.toLocaleString()}명 중 ${rankUp.toRank}위야. 더 위도 노려볼 만하지?`}
       onClose={close}
     />
   );

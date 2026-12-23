@@ -135,7 +135,7 @@ export const ScenarioQuiz = ({ scenario, onAnswer, onDone }: {
         )}
 
         {phase === 'retry' && (
-          <p role="status" className="scenario-hint">아깝다! {keepShortUnitsTogether(step.hint)}</p>
+          <p role="status" className="scenario-hint">오답. {keepShortUnitsTogether(step.hint)}</p>
         )}
         </section>
 

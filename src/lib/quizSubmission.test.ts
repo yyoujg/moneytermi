@@ -46,7 +46,7 @@ describe('학습 저장 제한 시간', () => {
     let signal: AbortSignal | undefined;
     let resolve!: (value: typeof response) => void;
     const request = withStudyRequestTimeout(value => { signal = value; return new Promise<typeof response>(done => { resolve = done; }); }, 100);
-    const rejected = expect(request).rejects.toThrow('응답 시간이 초과');
+    const rejected = expect(request).rejects.toThrow('응답 시간 초과');
     await vi.advanceTimersByTimeAsync(100);
     await rejected;
     expect(signal?.aborted).toBe(true);

@@ -118,7 +118,6 @@ const StepLearningScreen = () => {
             <img className="learning-completion-character" src="/otter/poses/otter-complete.svg" data-otter="complete" alt="" aria-hidden="true" width={128} height={128} />
             <div className="text-center anim-fade-up" style={{ '--i': 1 } as CSSProperties}>
               <h2 id="step-summary-title" className="type-result-title mb-1!">오늘 배운 내용 총정리</h2>
-              <p className="type-supporting break-keep">{sessionWords.length}개 용어, 핵심만 한눈에 다시 보자.</p>
             </div>
             <ul className="step-summary-list" aria-label="오늘 배운 용어" data-step-summary>
               {sessionWords.map(item => (
@@ -319,7 +318,7 @@ const StepLearningScreen = () => {
                     </div>
                     {tutorPick !== null && (
                       <p className="step-tutor-check-explanation" data-tutor-feedback={tutorPick === tutorStep.check.answer ? 'correct' : 'wrong'}>
-                        <strong>{tutorPick === tutorStep.check.answer ? '맞아요.' : '여기서 많이 헷갈려요.'}</strong> {tutorStep.check.explanation}
+                        <strong>{tutorPick === tutorStep.check.answer ? '정답.' : '오답.'}</strong> {tutorStep.check.explanation}
                       </p>
                     )}
                   </div>
@@ -360,7 +359,7 @@ const StepLearningScreen = () => {
               <h1 ref={headingRef} tabIndex={-1} className="step-check-question">
                 {question.type === 'word_to_meaning' ? `${question.promptMain}의 뜻은?` : keepShortUnitsTogether(question.promptMain)}
               </h1>
-              <p className="step-check-guide">{selected === null ? '알맞은 답을 하나 골라줘.' : '해설을 확인하고 다음 단계로 넘어가자.'}</p>
+              <p className="step-check-guide">{selected === null ? '알맞은 답 고르기' : '해설 확인'}</p>
             </div>
 
             <div className="step-check-options" role="group" aria-label="답 고르기">
@@ -393,7 +392,7 @@ const StepLearningScreen = () => {
                 aria-label="정답과 해설"
                 data-step-feedback={correct ? 'correct' : 'wrong'}
               >
-                <h2 ref={feedbackRef} tabIndex={-1}>{correct ? '정답. 제법인데?' : '오답. 자신감은 정답이었는데.'}</h2>
+                <h2 ref={feedbackRef} tabIndex={-1}>{correct ? '정답' : '오답'}</h2>
                 {!correct && <p className="step-check-answer"><strong>정답</strong> · {keepShortUnitsTogether(answerOption?.label ?? '')}</p>}
                 <p className="step-check-explanation">{keepShortUnitsTogether(question.explanation ?? word.meaning)}</p>
               </section>
@@ -404,11 +403,11 @@ const StepLearningScreen = () => {
 
       <footer className="step-learning-footer">
         {phase === 'explain' && tutorStep && (tutorStep.check && tutorPick === null ? null : easierShown ? (
-          <ActionButton fullWidth onClick={understood}>이제 알겠어요</ActionButton>
+          <ActionButton fullWidth onClick={understood}>이해 완료</ActionButton>
         ) : (
           <>
-            {tutorStep.easier && <ActionButton tone="soft" fullWidth onClick={notUnderstood}>모르겠어요</ActionButton>}
-            <ActionButton fullWidth onClick={understood}>이해됐어요</ActionButton>
+            {tutorStep.easier && <ActionButton tone="soft" fullWidth onClick={notUnderstood}>쉬운 설명 보기</ActionButton>}
+            <ActionButton fullWidth onClick={understood}>이해 완료</ActionButton>
           </>
         ))}
         {phase === 'explain' && tutorDone && (

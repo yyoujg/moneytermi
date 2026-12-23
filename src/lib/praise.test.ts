@@ -1,16 +1,7 @@
-import { describe, expect, it } from 'vitest';
-import { praiseForAnswer, praiseForQuiz } from './praise';
+import { expect, it } from 'vitest';
+import { praiseForAnswer } from './praise';
 
-describe('praise copy', () => {
-  it('praises perfect quiz results', () => {
-    expect(praiseForQuiz({ accuracy: 100, maxCombo: 5, total: 3 })).toContain('올클');
-  });
-
-  it('uses a light retry message for missed quiz results', () => {
-    expect(praiseForQuiz({ accuracy: 40, maxCombo: 1, total: 5 })).toBe('이번 판은 몸풀기. 해설 보고 다시 보여주자.');
-  });
-
-  it('uses a clear correct-answer message', () => {
-    expect(praiseForAnswer(1)).toBe('정답. 이 정도쯤이야.');
-  });
+it('정답은 짧게, 세 번 연속부터 연속 횟수를 붙인다', () => {
+  expect(praiseForAnswer(1)).toBe('정답');
+  expect(praiseForAnswer(3)).toBe('3연속 정답');
 });

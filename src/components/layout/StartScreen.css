@@ -12,8 +12,6 @@
 .start-orbit { position: absolute; z-index: 1; width: 44px; height: 44px; background-position: center; background-size: contain; background-repeat: no-repeat; pointer-events: none; }
 .start-orbit-star { background-image: url('/icons/stat/icon-xp.svg'); animation: start-orbit 4s ease-in-out infinite; }
 .start-orbit-coin { background-image: url('/league/icons/league-icon-03-saver.svg'); animation: start-orbit 4.8s ease-in-out -1s infinite reverse; }
-.splash-screen .start-orbit-star { top: 39%; left: 74%; }
-.splash-screen .start-orbit-coin { top: 65%; left: 15%; }
 .loading-stage .start-orbit-star { top: 16px; right: 8px; }
 .loading-stage .start-orbit-coin { bottom: 24px; left: 0; }
 .loading-screen.start-scene { justify-content: safe center; gap: var(--space-5); overflow-y: auto; padding: var(--space-6) var(--space-5); text-align: center; }

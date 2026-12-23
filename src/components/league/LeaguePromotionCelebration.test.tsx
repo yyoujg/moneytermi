@@ -87,8 +87,8 @@ describe('LeaguePromotionCelebration', () => {
     baseContext(2, 340);
     const { container } = await mount();
 
-    expect(container.querySelector('[role="dialog"]')?.textContent).toContain('꼼꼼이 리그 입성!');
-    expect(container.querySelector('[role="dialog"]')?.textContent).toContain('지난주 내 리그 TOP 3에 들었거든.');
+    expect(container.querySelector('[role="dialog"]')?.textContent).toContain('꼼꼼이 리그 승급');
+    expect(container.querySelector('[role="dialog"]')?.textContent).toContain('지난주 리그 TOP 3 달성');
     expect(state.feedbackTierUp).toHaveBeenCalledTimes(1);
     expect(state.logClick).toHaveBeenCalledWith('league_promotion_modal_view', { from: 1, to: 2, xp: 340 });
   });

@@ -33,7 +33,7 @@ describe('학습 완료 후 안내', () => {
     expect(container).not.toHaveTextContent('포인트를 받았어요');
     expect(container.querySelector('.learning-completion-character source')).toHaveAttribute('srcset', '/celebration/otter-reward.webp');
     expect(container.querySelector('.learning-completion-character source')).toHaveAttribute('media', '(prefers-reduced-motion: no-preference)');
-    expect(container).not.toHaveTextContent('꾸준함? 내일도 보여줄까?');
+    expect(container).not.toHaveTextContent('매일 경제 용어 알림');
     expect(container).toHaveTextContent('출석 안내');
     const button = container.querySelector('button')!;
     expect(button).toHaveTextContent('주제로 돌아가기');

@@ -29,8 +29,7 @@ export const LessonCheckFeedback = ({ question, selected, number, total, nextLab
 
       <main className="lesson-feedback-content">
         <div className="lesson-feedback-intro">
-            <h1 ref={headingRef} tabIndex={-1}>{correct ? '정답. 이 정도쯤이야.' : '오답. 이번 판은 몸풀기야.'}</h1>
-            <p>{correct ? '이유까지 알면, 더 당당해져도 되지.' : '내 답이랑 비교해 보자. 다음엔 보여주지.'}</p>
+            <h1 ref={headingRef} tabIndex={-1}>{correct ? '정답' : '오답'}</h1>
         </div>
 
         <section className="lesson-feedback-card" data-lesson-check-feedback={correct ? 'correct' : 'wrong'} aria-label="정답과 해설">
@@ -54,7 +53,7 @@ export const LessonCheckFeedback = ({ question, selected, number, total, nextLab
           </div>
 
           <div className="lesson-feedback-reason">
-            <h3>핵심? 내가 짚어줄게</h3>
+            <h3>해설</h3>
             <p>{keepShortUnitsTogether(question.explanation ?? '')}</p>
           </div>
         </section>

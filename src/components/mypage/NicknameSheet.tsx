@@ -44,7 +44,7 @@ export const NicknameSheet = ({
       if (result.error) setError(result.error);
       else onClose();
     } catch {
-      setError('닉네임을 변경하지 못했어. 다시 시도해 줘.');
+      setError('닉네임 변경 실패. 다시 시도');
     } finally {
       setLoading(false);
     }
@@ -55,7 +55,7 @@ export const NicknameSheet = ({
       open={open}
       className="original-modal nickname-sheet-modal"
       onDimmerClick={required ? () => {} : onClose}
-      header={<span className="sheet-title">{required ? '닉네임을 정해 줘' : '닉네임 변경'}</span>}
+      header={<span className="sheet-title">{required ? '닉네임 정하기' : '닉네임 변경'}</span>}
       hasTextField
     >
       <div className="nickname-sheet-body">
@@ -98,7 +98,7 @@ export const NicknameSheet = ({
           size="lg"
           className="nickname-save"
         >
-          {loading ? '확인 중...' : required ? '시작하기' : '저장하기'}
+          {loading ? '확인 중' : required ? '시작하기' : '저장하기'}
         </ActionButton>
       </div>
     </BottomSheet>

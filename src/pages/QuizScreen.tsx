@@ -31,7 +31,6 @@ const quizShareMessage = (modeLabel: string, total: number, accuracy: number, ma
   return [
     `머니터미 ${modeLabel} ${total}문제 · 정답률 ${accuracy}%${maxCombo >= 3 ? ` ${maxCombo}연속 정답까지` : ''}`,
     learned && `오늘 본 용어: ${learned}`,
-    '내 실력은 기록으로 말하지. 너도 한 판?',
   ].filter(Boolean).join('\n');
 };
 
@@ -148,12 +147,12 @@ const QuizScreen = () => {
   if (currentQuizIndex >= quizQueue.length) {
     if (!completesNode) return null;
     const accuracy = baseQueue.length > 0 ? Math.round((firstCorrect / baseQueue.length) * 100) : 0;
-    const completionTitle = mode === 'course_review' ? '유닛 총복습, 전부 끝냈어!' : '퀴즈 한 판, 깔끔하게 끝!';
+    const completionTitle = mode === 'course_review' ? '유닛 총복습 완료' : '퀴즈 완료';
 
     return (
       <LearningCompletionScreen
         title={completionTitle}
-        subtitle={<>첫 도전에 {baseQueue.length}문제 중 <strong>{firstCorrect}문제</strong>를 맞혔어</>}
+        subtitle={<>{baseQueue.length}문제 중 <strong>{firstCorrect}문제</strong> 정답</>}
         actionLabel={navState?.nextRoute?.label ?? (backPath.startsWith('/course') ? '주제로 돌아가기' : '퀘스트로')}
         onAction={() => {
           // 결과 화면을 넘어갈 때 1을 쓴다. 레슨 앞 워밍업은 결과 화면 없이 레슨으로 넘어가 여기 오지 않는다
@@ -194,7 +193,7 @@ const QuizScreen = () => {
       const res = attempt.receipt ?? await submitQuizAnswer(attempt.wordId, attempt.answer, 'mc', false, currentQuizIndex === 0, attempt.requestId);
       if (!mountedRef.current) return;
       if (!res) {
-        setSubmissionMessage('답안 전송을 확인하지 못했어. 같은 답안으로 다시 저장해 줘.');
+        setSubmissionMessage('답안 전송 확인 실패. 같은 답안으로 다시 저장');
         return;
       }
       attempt.receipt = res;
@@ -202,7 +201,7 @@ const QuizScreen = () => {
         const saved = await recordReview(attempt.wordId, res.correct, false);
         if (!mountedRef.current) return;
         if (!saved) {
-          setSubmissionMessage('학습 기록 저장을 확인하지 못했어. 같은 답안으로 다시 저장해 줘.');
+          setSubmissionMessage('학습 기록 저장 확인 실패. 같은 답안으로 다시 저장');
           return;
         }
         reviewRecordedIds.current.add(attempt.wordId);
@@ -214,7 +213,7 @@ const QuizScreen = () => {
       setMaxCombo(value => Math.max(value, res.combo));
       const conflict = res.correct !== option.isCorrect;
       setGradingConflict(conflict);
-      if (conflict) setSubmissionMessage('문제 정보와 서버 채점이 달라 정답 표시를 생략했어. 최신 학습 내용으로 다시 확인해 줘.');
+      if (conflict) setSubmissionMessage('문제 정보와 서버 채점이 달라 정답 표시 생략');
       setStatus(res.correct ? 'correct' : 'wrong');
       if (res.correct) {
         feedbackCorrect(soundOn, vibrationOn, res.combo);
@@ -229,7 +228,7 @@ const QuizScreen = () => {
         if (shouldScheduleRetry(quizQueue, currentQuizIndex, attempt.wordId)) setRetryQueue(queue => [...queue, { word: currentWord, quizItem: quizItem! }]);
       }
     } catch {
-      if (mountedRef.current) setSubmissionMessage('답안 전송을 확인하지 못했어. 같은 답안으로 다시 저장해 줘.');
+      if (mountedRef.current) setSubmissionMessage('답안 전송 확인 실패. 같은 답안으로 다시 저장');
     } finally {
       answerLock.current = false;
       if (mountedRef.current) setAnswerPending(false);
@@ -250,7 +249,7 @@ const QuizScreen = () => {
     const option = quizItem?.options.find(candidate => candidate.answer === selected);
     if (option) void handleSelect(option);
   };
-  const streakMessage = combo >= 3 ? `${combo}연속!` : null;
+  const streakMessage = combo >= 3 ? `${combo}연속` : null;
   const answeredCorrectly = status === 'correct';
   const correctOption = quizItem?.options.find(option => option.isCorrect);
   const answerLabel = gradingConflict ? '' : quizItem?.type === 'word_to_meaning' ? currentWord.meaning : correctOption?.label ?? currentWord.word;
@@ -285,7 +284,7 @@ const QuizScreen = () => {
           )}
         </div>
 
-        <p className="quiz-selection-guide">{status === 'idle' ? answerPending ? '답안 저장을 확인하고 있어.' : submissionMessage ? '선택한 답안 그대로 다시 저장할 수 있어.' : '' : gradingConflict ? '서버 채점 결과로 기록했어. 문제 정보를 다시 확인해 줘.' : ''}</p>
+        <p className="quiz-selection-guide">{status === 'idle' ? answerPending ? '답안 저장 확인 중' : submissionMessage ? '같은 답안으로 다시 저장 가능' : '' : gradingConflict ? '서버 채점 결과로 기록' : ''}</p>
         {/* 객관식 선택지는 채점 뒤에도 숨기지 않는다. */}
         <div className="quiz-options grid grid-cols-1" role="group" aria-label="답 고르기">
           {(quizItem?.options ?? []).map((opt, i) => {
@@ -313,11 +312,11 @@ const QuizScreen = () => {
       {status === 'idle' ? (
         <footer className="quiz-confirm-footer">
           {submissionMessage && <p className="quiz-answer-network mb-3!" role="alert">{submissionMessage}</p>}
-          <ActionButton fullWidth onClick={confirmAnswer} disabled={selected === null || answerPending} aria-busy={answerPending}>{answerPending ? '답안 확인 중...' : submissionMessage ? '다시 저장하기' : '정답 확인'}</ActionButton>
+          <ActionButton fullWidth onClick={confirmAnswer} disabled={selected === null || answerPending} aria-busy={answerPending}>{answerPending ? '답안 확인 중' : submissionMessage ? '다시 저장하기' : '정답 확인'}</ActionButton>
         </footer>
       ) : (
         <QuizAnswerFeedback key={currentQuizIndex}
-          correct={answeredCorrectly} title={gradingConflict ? '서버 채점 결과를 반영했어' : answeredCorrectly ? praiseForAnswer(combo) : '이번 판은 몸풀기. 해설 보고 다시 보여주자.'}
+          correct={answeredCorrectly} title={gradingConflict ? '서버 채점 결과 반영' : answeredCorrectly ? praiseForAnswer(combo) : '오답'}
           answerLabel={answerLabel} word={currentWord.word} meaning={gradingConflict ? '' : currentWord.meaning}
           explanation={gradingConflict ? undefined : quizItem?.explanation} example={gradingConflict ? undefined : currentWord.learningExample}
           pending={answerPending} submissionMessage={submissionMessage}

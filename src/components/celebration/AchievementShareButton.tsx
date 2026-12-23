@@ -33,7 +33,7 @@ export const AchievementShareButton = ({ card, label = '이미지로 공유', cl
     sharing.current = true;
     setBusy(mode);
     try { await task(); }
-    catch { showModal('공유하지 못했어. 다시 시도해 줘.', 'error'); }
+    catch { showModal('공유 실패. 다시 시도', 'error'); }
     finally { sharing.current = false; setBusy(null); }
   };
 
@@ -43,7 +43,7 @@ export const AchievementShareButton = ({ card, label = '이미지로 공유', cl
       if (!image) {
         setPrepared(null);
         setAttempt(value => value + 1);
-        showModal('이미지를 준비하지 못했어. 잠시 후 다시 눌러줘.', 'error');
+        showModal('이미지 준비 실패. 잠시 후 다시 시도', 'error');
         return;
       }
       void run('image', async () => {

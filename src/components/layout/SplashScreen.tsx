@@ -1,10 +1,6 @@
-// 375x812 스플래시 그림(입체 수달 + 워드마크, 바탕 투명). 화면 비율이 달라도 잘리지 않게 contain, 바탕은 --color-splash-bg
+// 앱 첫 진입: 바탕색 위에 글자 로고 하나만 둔다
 export const SplashScreen = () => (
-  <div className="splash-screen start-scene" role="status" aria-live="polite" aria-label="머니터미를 불러오는 중">
-    <img className="splash-art" src="/splash/splash.svg" alt="" aria-hidden="true" />
-    <span className="start-orbit start-orbit-star" aria-hidden="true" />
-    <span className="start-orbit start-orbit-coin" aria-hidden="true" />
-    <span className="splash-spinner" aria-hidden="true" />
+  <div className="splash-screen" role="status" aria-live="polite" aria-label="머니터미 불러오는 중">
+    <img src="/splash/splash.svg" alt="" aria-hidden="true" width={207} height={62} />
   </div>
 );
-import './StartScreen.css';

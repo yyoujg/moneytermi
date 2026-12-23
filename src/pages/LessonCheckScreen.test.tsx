@@ -112,7 +112,7 @@ describe('레슨 이해 확인', () => {
     const { container, click } = mount({ pathname: '/lesson-check', state: { words: [word(entry.wordId, [quiz])] } });
     expect(container.textContent?.replace(/\u00a0/g, ' ')).toContain(quiz.q);
     click(quiz.options[quiz.answer]);
-    expect(container.textContent).toContain('정답. 이 정도쯤이야.');
+    expect(container.textContent).toContain('정답');
     expect(container.textContent?.replace(/\u00a0/g, ' ')).toContain(quiz.explanation);
     click('결과 보기');
     expect(container.textContent).toContain('1/ 1');
@@ -124,7 +124,7 @@ describe('레슨 이해 확인', () => {
     const correct = container.querySelector('[data-lesson-check-result="correct"]');
     expect(correct).toHaveClass('lesson-feedback-answer');
     expect(container.querySelector('.lesson-feedback-intro img[data-otter]')).toBeNull();
-    expect(container.querySelector('.lesson-feedback-intro h1')).toHaveTextContent('정답. 이 정도쯤이야.');
+    expect(container.querySelector('.lesson-feedback-intro h1')).toHaveTextContent('정답');
     expect(container.querySelector('.lesson-feedback-status-icon')).toBeNull();
     expect(container.querySelector('.lesson-feedback-answer :is(svg, img[data-icon])')).toBeNull();
     expect(container.querySelector('[class*="answer-soft"]')).toBeNull();
@@ -144,7 +144,7 @@ describe('레슨 이해 확인', () => {
     const { container, click } = mount({ pathname: '/lesson-check', state: { words: [word(1, [check])] } });
     click('내린다');
     expect(container.querySelector('.lesson-feedback-intro img[data-otter]')).toBeNull();
-    expect(container.querySelector('.lesson-feedback-intro h1')).toHaveTextContent('오답. 이번 판은 몸풀기야.');
+    expect(container.querySelector('.lesson-feedback-intro h1')).toHaveTextContent('오답');
     expect(container.querySelector('[data-lesson-check-result="wrong"]')).toHaveClass('lesson-feedback-my-answer');
     expect(container.querySelector('[class*="danger-"], [class*="answer-soft"], [class*="success-"]')).toBeNull();
     expect(container.querySelector('.lesson-feedback-my-answer :is(svg, img[data-icon])')).toBeNull();
@@ -161,10 +161,10 @@ describe('레슨 이해 확인', () => {
   it('정답 뒤에는 상황과 해설을 보여주고 바로 결과로 이동한다', () => {
     const { container, click } = mount({ pathname: '/lesson-check', state: { words: [word(1, [check])] } });
     click('오른다');
-    expect(container.querySelector('.lesson-feedback-intro h1')).toHaveTextContent('정답. 이 정도쯤이야.');
+    expect(container.querySelector('.lesson-feedback-intro h1')).toHaveTextContent('정답');
     expect(document.activeElement).toBe(container.querySelector('.lesson-feedback-intro h1'));
     expect(container.querySelector('.lesson-feedback-question')).toHaveTextContent(check.q);
-    expect(container.querySelector('.lesson-feedback-reason')).toHaveTextContent('핵심? 내가 짚어줄게');
+    expect(container.querySelector('.lesson-feedback-reason')).toHaveTextContent('해설');
     expect([...container.querySelectorAll('button')].map(button => button.textContent)).toEqual(['결과 보기']);
     click('결과 보기');
     expect(container.querySelector('.lesson-complete-score')).toHaveTextContent('1/ 1');
@@ -187,7 +187,7 @@ describe('레슨 이해 확인', () => {
     expect(container.querySelector('.lesson-complete-score')).toHaveTextContent('1/ 1');
     expect(container.querySelector('[data-lesson-check-summary]')).toHaveAttribute('aria-label', '다시 풀기 결과');
     expect(container.querySelector('[data-lesson-check-first-result]')).toHaveTextContent('첫 풀이 1/2');
-    expect(container.querySelector('.lesson-complete-hero h1')).toHaveTextContent('헷갈린 문제까지 접수. 이제 핑계 없음.');
+    expect(container.querySelector('.lesson-complete-hero h1')).toHaveTextContent('전부 정답');
   });
 
 
@@ -233,7 +233,7 @@ describe('레슨 이해 확인', () => {
   it('첫 풀이에서 모두 맞히면 재도전 결과 없이 다음 학습 선택으로 복귀한다', () => {
     const { container, click } = mount({ pathname: '/lesson-check', state: { words: [word(1, [check])], backPath: '/course?topic=3' } });
     click('오른다'); click('결과 보기');
-    expect(container.querySelector('.lesson-complete-hero h1')).toHaveTextContent('전부 정답. 틀린 문제는 내가 못 찾겠네.');
+    expect(container.querySelector('.lesson-complete-hero h1')).toHaveTextContent('전부 정답');
     expect(container.querySelector('[data-lesson-check-first-result]')).toBeNull();
     expect(container.querySelector('[aria-label="이전 재도전 결과"]')).toBeNull();
     click('코스에서 이어 하기');
@@ -265,7 +265,7 @@ describe('레슨 이해 확인', () => {
 
     click('틀린 문제 다시 풀기');
     click('오른다');
-    expect(container.textContent).toContain('정답. 이 정도쯤이야.');
+    expect(container.textContent).toContain('정답');
     click('결과 보기');
     expect(container.textContent).toContain('1/ 1');
     click('코스에서 이어 하기');
@@ -274,14 +274,14 @@ describe('레슨 이해 확인', () => {
 
   it('직접 진입해 문제가 없으면 코스로 돌아간다', () => {
     const { container, click } = mount('/lesson-check');
-    expect(container.textContent).toContain('용어부터 가볍게 시작하자');
+    expect(container.textContent).toContain('학습한 용어 없음');
     click('학습 시작하기');
     expect(container.textContent).toContain('코스 화면');
   });
 
   it('레슨에 이해 확인 문제가 없으면 다음 학습을 안내한다', () => {
     const { container, click } = mount({ pathname: '/lesson-check', state: { words: [word(1)] } });
-    expect(container.textContent).toContain('이번 레슨은 용어까지만!');
+    expect(container.textContent).toContain('상황 문제 없음');
     click('다음 학습 선택하기');
     expect(container.textContent).toContain('코스 화면');
   });
@@ -291,7 +291,7 @@ it('결과 보기를 연속 눌러도 첫 풀이를 가짜 재도전으로 중�
  const {container,click}=mount({pathname:'/lesson-check',state:{words:[word(1,[check])]}});click('오른다');
  const button=[...container.querySelectorAll('button')].find(el=>el.textContent?.includes('결과 보기'))!;
  act(()=>{button.click();button.click();});
- expect(container.querySelector('h1')).toHaveTextContent('전부 정답. 틀린 문제는 내가 못 찾겠네.');
+ expect(container.querySelector('h1')).toHaveTextContent('전부 정답');
  expect(container.querySelector('[data-lesson-check-first-result]')).toBeNull();
  expect(vi.mocked(logClick).mock.calls.filter(([name])=>name==='lesson_check_complete')).toHaveLength(1);
 });

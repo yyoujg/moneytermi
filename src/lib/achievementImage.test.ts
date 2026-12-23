@@ -51,12 +51,12 @@ describe('공유 카드 내용과 PNG 생성', () => {
     expect(src).toBe('/share/quest.jpg');
     expect(size).toEqual([1080, 1920]);
     expect(result.file.name).toMatch(/^moneytermi-quest-.*\.png$/);
-    expect(fillText).toHaveBeenCalledWith('오늘 미션도 내가 접수', 66, expect.any(Number), 948);
+    expect(fillText).toHaveBeenCalledWith('오늘의 미션 완료', 66, expect.any(Number), 948);
     expect(fillText).toHaveBeenCalledWith('경제 용어 5개 학습 · +17 XP', 66, expect.any(Number), 948);
   });
   it('종류마다 템플릿 라벨과 값 줄을 실제 기록으로 만든다', () => {
-    expect(achievementImageLines(streakShareCard(7, []))).toEqual(['내 꾸준함, 기록으로 보자', '7일 연속 출석']);
-    expect(achievementImageLines({ kind: 'league', title: '', value: '꼼꼼이', unit: '', description: '' })).toEqual(['이번 주, 내가 올라온 리그', '꼼꼼이 리그로 승급']);
+    expect(achievementImageLines(streakShareCard(7, []))).toEqual(['연속 출석 기록', '7일 연속 출석']);
+    expect(achievementImageLines({ kind: 'league', title: '', value: '꼼꼼이', unit: '', description: '' })).toEqual(['이번 주 리그', '꼼꼼이 리그로 승급']);
     expect(achievementImageLines({ kind: 'badge', title: '', value: '2', unit: '', description: '첫 단어 · 3일 연속' })).toEqual(['첫 단어 · 3일 연속', '새 배지 2개']);
     expect(achievementImageLines({ kind: 'quiz', title: '', value: '90%', unit: '', description: '퀴즈 10문제 중 9문제 정답' })).toEqual(['오늘의 퀴즈', '퀴즈 10문제 중 9문제 정답']);
   });

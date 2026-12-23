@@ -141,9 +141,9 @@ describe('리그 화면 순위', () => {
     state.mine.mockResolvedValueOnce({ data: null, error: { message: 'offline' } });
     const container = await mount();
     expect(state.guestClient).toHaveBeenCalledWith('test-guest');
-    expect(container).toHaveTextContent('순위를 불러오지 못했어');
+    expect(container).toHaveTextContent('순위 불러오기 실패');
     const retry = [...container.querySelectorAll('button')].find(button => button.textContent === '다시 시도')!;
     await act(async () => { retry.click(); });
-    expect(container).not.toHaveTextContent('순위를 불러오지 못했어');
+    expect(container).not.toHaveTextContent('순위 불러오기 실패');
   });
 });

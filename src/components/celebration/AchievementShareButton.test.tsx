@@ -102,7 +102,7 @@ describe('성과 바로 공유', () => {
     const { button } = mount();
     await ready();
     await act(async () => button.click());
-    expect(showModal).toHaveBeenCalledWith('공유하지 못했어. 다시 시도해 줘.', 'error');
+    expect(showModal).toHaveBeenCalledWith('공유 실패. 다시 시도', 'error');
     expect(button).toBeEnabled();
     await act(async () => button.click());
     expect(shareAchievementImage).toHaveBeenCalledTimes(2);
@@ -114,7 +114,7 @@ describe('성과 바로 공유', () => {
     const { button } = mount();
     await ready();
     await act(async () => button.click());
-    expect(showModal).toHaveBeenCalledWith('이미지를 준비하지 못했어. 잠시 후 다시 눌러줘.', 'error');
+    expect(showModal).toHaveBeenCalledWith('이미지 준비 실패. 잠시 후 다시 시도', 'error');
     expect(shareAchievementImage).not.toHaveBeenCalled();
     expect(createAchievementImage).toHaveBeenCalledTimes(2);
     await act(async () => button.click());

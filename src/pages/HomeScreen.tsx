@@ -50,7 +50,7 @@ const HomeScreen = () => {
       setCelebration({ xp: res.xpGained, title: missions[missionId]?.title });
     } else {
       feedbackError();
-      showModal('보상을 받지 못했어. 잠시 후 다시 눌러줘.', 'error');
+      showModal('보상 받기 실패. 잠시 후 다시 시도', 'error');
     }
   };
   const resetLabel = `${Math.ceil(msUntilNextSlot() / 3600000)}시간 뒤 새 미션`;
@@ -86,7 +86,7 @@ const HomeScreen = () => {
             <ProgressBar label="데일리 미션 완료" current={doneMissions} target={missionList.length} />
             <span><strong>{doneMissions}</strong> / {missionList.length}</span>
           </div>
-          <p className="quest-daily-caption" aria-live="polite">{allMissionsDone ? '데일리 미션 올클. 역시 나지!' : readyMissions > 0 ? `받을 수 있는 보상 ${readyMissions}개` : '미션 하나쯤? 가볍게 접수하지.'}</p>
+          <p className="quest-daily-caption" aria-live="polite">{allMissionsDone ? '데일리 미션 모두 완료' : readyMissions > 0 ? `받을 수 있는 보상 ${readyMissions}개` : ''}</p>
           <div className="quest-mission-list">
             {missionList.map(mission => {
               const done = mission.current >= mission.target;
@@ -112,13 +112,12 @@ const HomeScreen = () => {
               );
             })}
           </div>
-        </section> : <div className="quest-empty"><p>새 미션은 준비 중. 그동안 실력 좀 쌓아둘까?</p><button type="button" className="quest-go" onClick={() => navigate('/course')}>학습하기</button></div>}
+        </section> : <div className="quest-empty"><p>새 미션 준비 중</p><button type="button" className="quest-go" onClick={() => navigate('/course')}>학습하기</button></div>}
 
-        <p className="quest-footnote">데일리 미션은 매일 0시·8시·16시에 새 판이 열려</p>
       </div>
 
       <div id="quest-panel-rewards" role="tabpanel" aria-labelledby="quest-tab-rewards" hidden={tab !== 'rewards'} className="quest-panel">
-        {!periodClaimed && <p className="quest-reward-unavailable" role="status">아래는 보상 기준이야. 현재 지급 상태는 확인할 수 없어.</p>}
+        {!periodClaimed && <p className="quest-reward-unavailable" role="status">보상 지급 상태 확인 불가</p>}
         <div className="quest-reward-cards">
           <section className="quest-reward-group" aria-labelledby="quest-weekly-title">
             <div className="quest-reward-group-heading"><h2 id="quest-weekly-title">이번 주 미션</h2><span>{daysLeftInWeek()}일 남음</span></div>
@@ -152,7 +151,7 @@ const PeriodMissionCard = ({ mission, claimed, period }: {
         : <DayStamps label={mission.title} current={mission.current} target={mission.target} />}<span>{mission.current}/{mission.target}{mission.id === 'w-xp' ? ' XP' : '일'}</span></div>
       <div className="quest-reward-action">
         <p className="quest-reward-delivery" role="status" data-state={!claimed ? 'unknown' : rewarded ? 'claimed' : done ? 'pending' : 'ongoing'}>
-          {!claimed ? '지급 상태 확인 불가' : rewarded ? <><Check size={14} aria-hidden="true" />보상 적립 완료</> : done ? <span aria-busy="true">적립 중</span> : `${mission.target - mission.current}${mission.id === 'w-xp' ? ' XP 더 모으면' : '일 더 출석하면'} 달성`}
+          {!claimed ? '지급 상태 확인 불가' : rewarded ? <><Check size={14} aria-hidden="true" />보상 적립 완료</> : done ? <span aria-busy="true">적립 중</span> : `${mission.target - mission.current}${mission.id === 'w-xp' ? ' XP' : '일'} 남음`}
         </p>
       </div>
     </section>

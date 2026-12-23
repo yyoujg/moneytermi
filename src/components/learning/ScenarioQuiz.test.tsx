@@ -47,7 +47,7 @@ describe('ScenarioQuiz', () => {
     type('빈칸 1', '1200');
     type('빈칸 2', '재고 자산');
     click('확인');
-    expect(container).toHaveTextContent('아깝다! 창고에 남은 건 가진 거야.');
+    expect(container).toHaveTextContent('오답. 창고에 남은 건 가진 거야.');
     click('확인');
     expect(onAnswer).toHaveBeenLastCalledWith('매출원가', false, 2);
     expect(container).toHaveTextContent('정답: 1000, 재고자산');
@@ -67,7 +67,7 @@ describe('ScenarioQuiz', () => {
     expect(container).toHaveTextContent('맞아. 1,500 - 400이야.');
     click('다음 문제');
     click('한 번에');
-    expect(container).toHaveTextContent('아깝다! 쓰는 기간을 생각해 봐.');
+    expect(container).toHaveTextContent('오답. 쓰는 기간을 생각해 봐.');
     click('5년에 나눠');
     expect(container.querySelector('.choice-button[data-state="correct"]')).toHaveTextContent('5년에 나눠');
     click('결과 보기');

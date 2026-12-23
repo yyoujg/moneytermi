@@ -15,7 +15,7 @@ export const LearningCompletionScreen = ({
   theme = 'quiz',
 }: {
   title: ReactNode;
-  subtitle: ReactNode;
+  subtitle?: ReactNode;
   children?: ReactNode;
   actionLabel: string;
   onAction: () => void;
@@ -39,7 +39,7 @@ export const LearningCompletionScreen = ({
           </picture>}
           <div className="learning-completion-heading anim-fade-up" style={{ '--i': 1 } as CSSProperties}>
             <h2 className="type-result-title mb-1!">{title}</h2>
-            <p className="type-supporting break-keep">{subtitle}</p>
+            {subtitle && <p className="type-supporting break-keep">{subtitle}</p>}
           </div>
           {children}
           <div className="w-full">

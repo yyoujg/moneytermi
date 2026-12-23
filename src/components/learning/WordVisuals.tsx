@@ -67,7 +67,7 @@ const LineChart = ({ x, series, unit }: { x: string[]; series: { name: string; v
         ))}
       </svg>
       {x.length > 1 && <div className="word-chart-control">
-        <label htmlFor={inputId} className="type-supporting">지점을 옮기면, 차이가 딱 보이지.</label>
+        <label htmlFor={inputId} className="type-supporting">지점 선택</label>
         <input id={inputId} type="range" min={0} max={x.length - 1} step={1} value={point} onChange={event => setSelected(Number(event.target.value))} aria-valuetext={x[point]} style={{ '--progress': `${x.length > 1 ? point / (x.length - 1) * 100 : 0}%` } as React.CSSProperties} />
       </div>}
       <div className="word-chart-values" aria-live="polite" aria-atomic="true">
@@ -98,7 +98,7 @@ const DemandComparison = ({ columns, rows }: { columns: string[]; rows: string[]
   const directions = ['상승', '하락'] as const;
   return (
     <div className="word-demand-explorer">
-      <p className="type-supporting">다른 조건은 같고, 아래 상품의 가격만 바뀐다면?</p>
+      <p className="type-supporting">다른 조건은 같고, 아래 상품의 가격만 바뀔 때</p>
       <div className="word-demand-price" role="group" aria-label="관련 상품의 가격 변화">
         {directions.map(direction => (
           <button key={direction} type="button" aria-pressed={price === direction} onClick={() => setPrice(direction)}>
@@ -185,7 +185,6 @@ const Table = ({ title, columns, rows }: { title: string; columns: string[]; row
         </tbody>
       </table>
       </div>
-      {minWidth && <p className="type-supporting">좌우로 밀면, 비교도 가볍게 끝.</p>}
     </div>
   );
 };
@@ -248,7 +247,7 @@ const EcosChart = ({ v, onFail }: { v: Extract<WordVisual, { type: 'ecos' }>; on
   // 여러 통계는 모두 값이 있는 달만 맞춰 그린다
   const times = data.map(l => new Set(l.map(p => p.time)));
   const common = data[0].map(p => p.time).filter(t => times.every(s => s.has(t)));
-  if (common.length < 2) return <p role="status" className="type-reading">통계 데이터를 표시할 수 없어.</p>;
+  if (common.length < 2) return <p role="status" className="type-reading">통계 데이터를 표시 불가</p>;
 
   const k = v.scale ?? 1;
   const last = label(common[common.length - 1]);
@@ -274,7 +273,7 @@ const EcosCard = ({ v, showTitle }: { v: Extract<WordVisual, { type: 'ecos' }>; 
         <p className="type-caption">실제 통계</p>
         {showTitle && <h3 className="type-section-title break-keep">{v.title}</h3>}
       </div>
-      {unavailable ? <p role="status" className="type-reading">통계 데이터를 표시할 수 없어.</p>
+      {unavailable ? <p role="status" className="type-reading">통계 데이터를 표시 불가</p>
         : <EcosChart v={v} onFail={down => { if (down) ecosDown = true; setFailed(true); }} />}
       {!unavailable && v.caption && <p className="type-supporting break-keep whitespace-pre-line">{v.caption}</p>}
     </Card>
@@ -363,7 +362,7 @@ const LinkedText = ({ text, terms, emphasisWord }: { text: string; terms?: Terms
       {open && (
         <span ref={panelRef} id={panelId} role="region" aria-label={`${open} 뜻 설명`} className="word-term-panel anim-fade">
           <strong className="word-term-panel-title">{open}</strong>
-          <span className="word-term-panel-meaning type-body">{terms.meaningOf(open) || '이 용어는 준비 중. 다른 용어부터 접수하자.'}</span>
+          <span className="word-term-panel-meaning type-body">{terms.meaningOf(open) || '준비 중인 용어'}</span>
         </span>
       )}
     </>

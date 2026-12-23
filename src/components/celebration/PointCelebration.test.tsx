@@ -23,8 +23,8 @@ describe('수달과 미션 보상 안내', () => {
   it('미션으로 받은 실제 경험치만 보여준다', async () => {
     const { container, onClose } = mount({ xp: 10 });
     await act(async () => {});
-    expect(container).toHaveTextContent('미션 완료, 역시 나야!');
-    expect(container).toHaveTextContent('이 기세로 다음 미션도 가볼까?');
+    expect(container).toHaveTextContent('미션 완료');
+    expect(container).toHaveTextContent('미션 완료');
     expect(container).toHaveTextContent('+10 XP');
     expect(container.querySelector('[role="dialog"]')).toHaveAttribute('aria-label', '미션 완료');
     expect(container.querySelector('[role="dialog"]')).toHaveAttribute('aria-modal', 'true');

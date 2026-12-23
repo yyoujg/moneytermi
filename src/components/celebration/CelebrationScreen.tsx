@@ -5,15 +5,14 @@ import { startCelebrationBgm } from '../../lib/feedback';
 import './CelebrationScreen.css';
 import './AchievementScene.css';
 
-// 축하 화면 공통 틀(레슨 완료와 같은 배치): 제목 · 부제 · 그림 · 기록 한 줄 · 설명 · 공유 · 확인. label은 대화상자 이름으로만 쓴다.
+// 축하 화면 공통 틀(레슨 완료와 같은 배치): 제목 · 부제 · 그림 · 기록 한 줄 · 공유 · 확인. label은 대화상자 이름으로만 쓴다.
 // 연속 출석·퀘스트·리그 승급·배지 획득이 같은 배치를 쓴다. 화면 빈 곳을 눌러도 닫힌다
-export const CelebrationScreen = ({ label, title, subtitle, art, record, description, shareCard, theme = shareCard?.kind, onClose }: {
+export const CelebrationScreen = ({ label, title, subtitle, art, record, shareCard, theme = shareCard?.kind, onClose }: {
   label: string;
   title: ReactNode;
-  subtitle: ReactNode;
+  subtitle?: ReactNode;
   art: ReactNode;
   record: ReactNode;
-  description: ReactNode;
   shareCard?: AchievementCard;
   theme?: AchievementCard['kind'];
   onClose: () => void;
@@ -36,12 +35,11 @@ export const CelebrationScreen = ({ label, title, subtitle, art, record, descrip
         buttons[next]?.focus();
       }
     }}>
-      <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={label} aria-describedby="celebration-description" onClick={e => e.stopPropagation()} className="celebration-content anim-pop-in">
+      <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={label} onClick={e => e.stopPropagation()} className="celebration-content anim-pop-in">
         <h2>{title}</h2>
-        <p className="celebration-subtitle">{subtitle}</p>
+        {subtitle && <p className="celebration-subtitle">{subtitle}</p>}
         <div className="celebration-art">{art}</div>
         {record}
-        <p id="celebration-description" className="celebration-description">{description}</p>
         <div className="celebration-actions">
           {shareCard && <AchievementShareButton card={shareCard} />}
           <button type="button" onClick={onClose} className="action-button celebration-confirm">확인</button>

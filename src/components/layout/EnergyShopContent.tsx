@@ -51,7 +51,7 @@ export const EnergyShopContent = ({
         <button type="button" onClick={onEnergyAd} disabled={full || adDisabled} className="energy-shop-option" data-energy-option="ad">
           <img src="/icons/stat/icon-energy-ad.svg" alt="" width={24} height={24} data-stat-icon="energy-ad" />
           <span className="energy-shop-option-body"><strong>광고 보고 +{ENERGY_AD_REWARD}</strong></span>
-          <span className="energy-shop-option-state">{full ? '충전 완료!' : adHint}{!(full || adDisabled) && <ChevronRight size={16} />}</span>
+          <span className="energy-shop-option-state">{full ? '충전 완료' : adHint}{!(full || adDisabled) && <ChevronRight size={16} />}</span>
         </button>
       </section>
     </div>

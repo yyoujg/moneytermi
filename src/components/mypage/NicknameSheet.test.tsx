@@ -56,12 +56,12 @@ describe('둥근 영역에 초점을 표시하는 닉네임 입력', () => {
   });
   it('저장 오류는 입력과 연결하고 편집을 시작하면 초기화한다', async () => {
     const { container, input, change, save, onSave, onClose } = mount();
-    onSave.mockResolvedValueOnce({ error: '이미 사용 중인 닉네임이야. 다른 이름을 입력해 줘.' });
+    onSave.mockResolvedValueOnce({ error: '이미 사용 중인 닉네임' });
     change('다른 닉네임');
     await act(async () => save().click());
     expect(input).toHaveAttribute('aria-invalid', 'true');
     expect(container.querySelector('.nickname-field')).toHaveClass('has-error');
-    const error = [...container.querySelectorAll('p')].find(e => e.textContent === '이미 사용 중인 닉네임이야. 다른 이름을 입력해 줘.')!;
+    const error = [...container.querySelectorAll('p')].find(e => e.textContent === '이미 사용 중인 닉네임')!;
     expect(input.getAttribute('aria-describedby')).toContain(error.id);
     expect(error).toHaveAttribute('role', 'alert');
     expect(onClose).not.toHaveBeenCalled();

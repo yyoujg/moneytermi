@@ -50,7 +50,7 @@ describe('학습 완료 후 별도 알림 안내', () => {
 
   it('독립 페이지에서 한 번 노출을 기록하고 제목에 초점을 둔다', async () => {
     const { container } = await mount();
-    expect(container.querySelector('h1')).toHaveTextContent('꾸준함? 내일도 보여줄까?');
+    expect(container.querySelector('h1')).toHaveTextContent('매일 경제 용어 알림');
     expect(container).toHaveTextContent('매일 오전 9시');
     expect(container.querySelector('.app-card')).toBeNull();
     expect(document.activeElement).toBe(container.querySelector('h1'));
@@ -79,7 +79,7 @@ describe('학습 완료 후 별도 알림 안내', () => {
     requestAgreement.mockResolvedValue('error');
     const { container, click } = await mount();
     await click('알림 받기');
-    expect(container.querySelector('[role="alert"]')).toHaveTextContent('알림 설정을 완료하지 못했어');
+    expect(container.querySelector('[role="alert"]')).toHaveTextContent('알림 설정 실패');
     expect(container.querySelector('output')).toBeNull();
     requestAgreement.mockResolvedValue('agreed');
     await click('알림 받기');

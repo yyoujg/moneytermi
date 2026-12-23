@@ -75,11 +75,10 @@ const mount = (visuals: Word['visuals'], initialIndex = 1, node = true) => {
 describe('레슨 완료 후 다음 행동', () => {
   it('추가 문제를 강제하지 않고 코스로 돌아간다', () => {
     const { container, click } = mount([{ type: 'quiz', lessonCheck: true, q: '어떤 변화가 생길까요?', options: ['증가', '감소'], answer: 0, explanation: '조건이 같을 때 증가해요.' }]);
-    expect(container.textContent).toContain('용어 1개, 이제 내 거야!');
+    expect(container.textContent).toContain('용어 1개 학습 완료');
     expect(container.textContent).not.toContain('이제 할 수 있어요');
     expect(container.querySelector('.learning-completion-screen [data-otter="complete"]')).not.toBeNull();
-    expect(container.querySelector('.learning-completion-screen')).toHaveTextContent('첫 학습부터 끝까지 해냈어.');
-    expect(container.querySelector('.learning-completion-screen h2')).toHaveTextContent('용어 1개, 이제 내 거야!');
+    expect(container.querySelector('.learning-completion-screen h2')).toHaveTextContent('용어 1개 학습 완료');
     expect(logClick).toHaveBeenCalledWith('lesson_view_complete', { course_id: 'c1', node_id: 'c1-l0', total: 1 });
     expect([...container.querySelectorAll('.learning-completion-footer button')].map(button => button.textContent)).toEqual(['확인']);
     click('확인');
@@ -92,7 +91,7 @@ describe('레슨 완료 후 다음 행동', () => {
   it('홈과 같은 기준(살펴본 용어)으로 누적 수를 보여주고 이번 용어를 겹쳐 세지 않는다', () => {
     [1, 101, 102].forEach(id => mocks.viewedIds.add(id));
     try {
-      expect(mount([]).container.querySelector('.learning-completion-screen')).toHaveTextContent('지금까지 3개나 살펴봤어');
+      expect(mount([]).container.querySelector('.learning-completion-screen')).toHaveTextContent('누적 3개');
     } finally { [101, 102].forEach(id => mocks.viewedIds.delete(id)); }
   });
 });
@@ -171,7 +170,7 @@ describe('단어별 페이지 학습', () => {
     act(() => container.querySelector<HTMLButtonElement>('[data-word-next]')!.click());
     act(() => vi.advanceTimersByTime(700));
     expect(container.querySelector('.word-complete-screen')).toBeNull();
-    expect(container.querySelector('.learning-completion-screen')).toHaveTextContent('용어 1개, 이제 내 거야!');
+    expect(container.querySelector('.learning-completion-screen')).toHaveTextContent('용어 1개 학습 완료');
     expect(container).not.toHaveTextContent('학습 마무리');
     expect(mocks.setKnownWords).toHaveBeenCalledOnce();
     expect(feedbackLearned).not.toHaveBeenCalled();
@@ -207,7 +206,7 @@ describe('단어별 페이지 학습', () => {
     expect(counter()).toHaveTextContent('2/4');
     expect(screen().querySelector('[role="progressbar"]')).toHaveAttribute('aria-valuetext', '2/4 생활 속 예시');
     expect(screen().querySelector('[data-study-history="meaning"]')).toHaveTextContent('첫 용어의 뜻');
-    expect(screen().querySelector('.study-chat-answer')).toHaveTextContent('예시도 알려줘');
+    expect(screen().querySelector('.study-chat-answer')).toHaveTextContent('예시 보기');
     expect(screen().querySelectorAll('[data-study-history]')).toHaveLength(1);
     expect(screen()).toHaveTextContent('물건을 비교하는 예시야.');
     expect(screen().querySelector('[data-study-unit="example"] img[data-otter]')).toBeNull();
@@ -302,8 +301,8 @@ describe('단어별 페이지 학습', () => {
     expect(mocks.setKnownWords).toHaveBeenCalledTimes(4);
     expect(view.container.querySelector('.word-complete-screen')).toBeNull();
     expect(view.container).not.toHaveTextContent('학습 마무리');
-    expect(view.container).toHaveTextContent('용어 4개, 이제 내 거야!');
-    expect([...view.container.querySelectorAll('[aria-label="이번에 해낸 용어"] li')].map(item => item.textContent)).toEqual(view.words.map(word => word.word));
+    expect(view.container).toHaveTextContent('용어 4개 학습 완료');
+    expect([...view.container.querySelectorAll('[aria-label="학습한 용어"] li')].map(item => item.textContent)).toEqual(view.words.map(word => word.word));
     expect(feedbackLearned).toHaveBeenCalledTimes(3);
     expect(feedbackLessonComplete).toHaveBeenCalledOnce();
     expect(logClick).toHaveBeenCalledWith('lesson_view_complete', { course_id: 'c1', node_id: 'c1-l0', total: 4 });

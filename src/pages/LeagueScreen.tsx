@@ -87,7 +87,7 @@ const LeagueScreen = () => {
 
         {failed && (
           <div className="flex flex-col items-center gap-3 py-6">
-            <p className="text-sm text-[var(--color-ink-3)] text-center">순위를 불러오지 못했어</p>
+            <p className="text-sm text-[var(--color-ink-3)] text-center">순위 불러오기 실패</p>
             <ActionButton tone="soft" onClick={() => { setFailed(false); setRows(null); setReloadKey(key => key + 1); }}>다시 시도</ActionButton>
           </div>
         )}
@@ -101,7 +101,7 @@ const LeagueScreen = () => {
         )}
 
         {!failed && rows?.length === 0 && (
-          <p className="py-6 text-sm text-[var(--color-ink-3)] text-center">이번 주 리그, 내 자리 비었네?<br />XP 쌓고, 내 이름부터 올려볼까.</p>
+          <p className="py-6 text-sm text-[var(--color-ink-3)] text-center">이번 주 참여자 없음</p>
         )}
 
 
@@ -140,7 +140,7 @@ const LeagueScreen = () => {
           </Card>
         )}
         {!failed && rows && rows.length > 0 && mine && mine.rank == null && !rows.some(r => r.is_me) && (
-          <p className="py-4 text-sm text-[var(--color-ink-3)] text-center">이번 주 XP 쌓고, 내 존재감 좀 보여주자.</p>
+          <p className="py-4 text-sm text-[var(--color-ink-3)] text-center">XP를 얻으면 순위 표시</p>
         )}
 
         <Spacing size={8} />

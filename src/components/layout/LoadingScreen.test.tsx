@@ -21,9 +21,9 @@ describe('달리 로딩 화면', () => {
     const container = mount(<LoadingScreen />);
     expect(container.querySelector('[role="status"]')).toBeNull();
     act(() => { vi.advanceTimersByTime(300); });
-    expect(container.querySelector('[role="status"]')).toHaveTextContent('학습을 준비하고 있어.');
+    expect(container.querySelector('[role="status"]')).toHaveTextContent('학습 준비 중');
     act(() => { vi.advanceTimersByTime(2400); });
-    expect(container.querySelector('[role="status"]')).toHaveTextContent('경제 용어를 불러오고 있어.');
+    expect(container.querySelector('[role="status"]')).toHaveTextContent('경제 용어 불러오는 중');
   });
 
   it('문구를 주면 바꾸지 않고, 지연 0이면 바로 보인다', () => {

@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import './StartScreen.css';
 
-const MESSAGES = ['학습을 준비하고 있어.', '경제 용어를 불러오고 있어.', '곧 시작할게.'];
+const MESSAGES = ['학습 준비 중', '경제 용어 불러오는 중'];
 
 export const LoadingScreen = ({ message, delayMs = 300 }: { message?: string; delayMs?: number }) => {
   const [visible, setVisible] = useState(delayMs === 0);

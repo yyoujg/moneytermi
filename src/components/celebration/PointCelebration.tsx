@@ -15,8 +15,8 @@ export const PointCelebration = ({ reward, onClose }: { reward: PointReward; onC
   return (
     <CelebrationScreen
       label="미션 완료"
-      title="미션 완료, 역시 나야!"
-      subtitle="마음먹은 건 해내는 편이지"
+      title="미션 완료"
+      subtitle={reward.title}
       art={<picture>
         <source media="(prefers-reduced-motion: no-preference)" srcSet="/celebration/otter-reward.webp" type="image/webp" />
         <img src="/otter/poses/otter-reward.svg" alt="" aria-hidden="true" width={172} height={192} data-otter="reward" />
@@ -26,8 +26,7 @@ export const PointCelebration = ({ reward, onClose }: { reward: PointReward; onC
           <XpIcon size={24} />+{reward.xp} XP
         </m.div>
       )}
-      description="이 기세로 다음 미션도 가볼까?"
-      shareCard={questShareCard(reward.title ?? '오늘의 돈 공부도 내가 접수!', reward.xp)}
+      shareCard={questShareCard(reward.title ?? '오늘의 미션', reward.xp)}
       onClose={close}
     />
   );
