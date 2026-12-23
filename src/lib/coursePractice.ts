@@ -2,7 +2,6 @@ import type { Word } from '../types';
 import { takeShuffled, type RandomFn } from './random';
 
 export const COURSE_QUIZ_COUNT = 5;
-export const COURSE_REVIEW_COUNT = 10;
 export const LESSON_WARMUP_COUNT = 3;
 
 export const learnedOrFallbackWords = (words: Word[], knownIds: Set<number>): Word[] => {

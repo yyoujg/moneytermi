@@ -55,7 +55,8 @@ export const buildCourseContent = (
     else courseWordMap.set(row.course_id, [row]);
   }
 
-  const courses = courseRows.map(row => ({
+  // TESAT 묶음(N일차)은 목록에 따로 두지 않는다. 용어는 모두 일반 주제 코스에도 들어 있다
+  const courses = courseRows.filter(row => row.level !== 'TESAT').map(row => ({
     id: row.id,
     level: row.level,
     title: row.title,

@@ -1,0 +1,7 @@
+.speech-bubble.speech-bubble { --color-ink: var(--gray-900); --color-ink-2: var(--gray-700); --color-ink-3: var(--gray-600); --speech-fill: var(--gray-0); --speech-line: var(--gray-200); position: relative; min-width: 0; padding: 20px; border: 1px solid var(--speech-line); border-radius: 24px; background: var(--speech-fill); box-shadow: none !important; color: var(--color-ink); text-align: left; word-break: keep-all; overflow-wrap: anywhere; }
+.speech-bubble.speech-bubble { --font-size-title-2: var(--font-size-title-3); --font-size-page-title: var(--font-size-title-3); --font-size-content-title: var(--font-size-title-3); --font-size-result-title: var(--font-size-title-3); --font-size-reading: var(--font-size-body); --font-size-caption: var(--font-size-label); --line-height-reading: 1.6; font-size: var(--font-size-body); line-height: 1.6; }
+.speech-bubble-content { display: flex; min-width: 0; flex-direction: column; gap: var(--space-3); }
+.speech-bubble::before { content: ''; position: absolute; width: 14px; height: 14px; border: solid var(--speech-line); border-width: 0 1px 1px 0; border-radius: 0 0 4px 0; background: var(--speech-fill); pointer-events: none; }
+.speech-bubble[data-tail='left']::before { top: calc(50% - 7px); left: -8px; transform: rotate(135deg); }
+.speech-bubble[data-tail='bottom']::before { bottom: -8px; left: calc(50% - 7px); transform: rotate(45deg); }
+.speech-bubble[data-tail='top']::before { top: -8px; left: calc(50% - 7px); transform: rotate(225deg); }

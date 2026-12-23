@@ -39,15 +39,6 @@ export const weekDays = (attendanceDates: string[], today: Date = new Date()): W
 
 // 특별히 크게 축하하는 연속 일수. 정확히 그 날에만 (7일째 하루) 마일스톤 화면을 띄운다.
 const MILESTONES: Record<number, string> = {
-  7: '일주일 연속!', 14: '2주 연속!', 30: '한 달 연속!', 50: '50일 연속!', 100: '100일 연속!',
+  7: '일주일 달성', 14: '2주 달성', 30: '한 달 달성', 50: '50일 달성', 100: '100일 달성',
 };
 export const streakMilestone = (streak: number): string | null => MILESTONES[streak] ?? null;
-
-export const streakMessage = (streak: number): string => {
-  if (streak >= 30) return '한 달째 또 너야. 이제 단골 할인이라도 해줘야 하나.';
-  if (streak >= 14) return '2주째 출석. 수달보다 여기 자주 오는 중.';
-  if (streak >= 7) return '일주일 꽉 채웠네. 작심삼일이 두 번 지나갔는데?';
-  if (streak >= 3) return '또 왔네. 이제 꾸준한 사람인 거 받아들여.';
-  if (streak >= 2) return '이틀째네. 첫날은 우연인 줄 알았지.';
-  return '출석 접수. 일단 얼굴은 기억해 둘게.';
-};

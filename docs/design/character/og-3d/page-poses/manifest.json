@@ -1,0 +1,75 @@
+{
+  "generated": "2026-11-24",
+  "method": "Built-in image generation, transparent background",
+  "references": [
+    "../otter-explain.png",
+    "../otter-cheer.png"
+  ],
+  "poses": [
+    {
+      "pose": "welcome",
+      "prompt": "Use case: stylized-concept. Asset type: one reusable transparent PNG mascot pose for a Korean economics learning mobile app. The two input images are the approved SAME otter identity and rendering style. Keep exactly the same warm brown short plush fur, ivory muzzle and belly, big glossy dark brown eyes, dark brown nose, little round ears, rounded paws and feet, long thick otter tail, head-to-body proportions, soft warm studio lighting and premium tactile 3D rendering. Do not redesign the face or turn it into another animal. One character only, complete full body, centered with 6% transparent margins, consistent apparent scale, all limbs and tail completely inside the frame. Real alpha transparency. No background, floor, ground shadows, floating decorations, logos, words or scene furniture. Do not make an atlas or layout. Specific pose: Warmly waving one rounded paw toward the viewer in a friendly hello. Hold one small closed navy-blue book against the belly with the other paw. Upright welcoming pose, relaxed bright smile.",
+      "source": "otter-welcome.png"
+    },
+    {
+      "pose": "home",
+      "prompt": "Use case: stylized-concept. Asset type: one reusable transparent PNG mascot pose for a Korean economics learning mobile app. The two input images are the approved SAME otter identity and rendering style. Keep exactly the same warm brown short plush fur, ivory muzzle and belly, big glossy dark brown eyes, dark brown nose, little round ears, rounded paws and feet, long thick otter tail, head-to-body proportions, soft warm studio lighting and premium tactile 3D rendering. Do not redesign the face or turn it into another animal. One character only, complete full body, centered with 6% transparent margins, consistent apparent scale, all limbs and tail completely inside the frame. Real alpha transparency. No background, floor, ground shadows, floating decorations, logos, words or scene furniture. Do not make an atlas or layout. Specific pose: Sitting comfortably on the floor, holding and reading an open navy-blue book with both paws, looking up gently toward the viewer. Calm focused study mood. No chair, cushion or furniture.",
+      "source": "otter-home.png"
+    },
+    {
+      "pose": "quest",
+      "prompt": "Use case: stylized-concept. Asset type: one reusable transparent PNG mascot pose for a Korean economics learning mobile app. The two input images are the approved SAME otter identity and rendering style. Keep exactly the same warm brown short plush fur, ivory muzzle and belly, big glossy dark brown eyes, dark brown nose, little round ears, rounded paws and feet, long thick otter tail, head-to-body proportions, soft warm studio lighting and premium tactile 3D rendering. Do not redesign the face or turn it into another animal. One character only, complete full body, centered with 6% transparent margins, consistent apparent scale, all limbs and tail completely inside the frame. Real alpha transparency. No background, floor, ground shadows, floating decorations, logos, words or scene furniture. Do not make an atlas or layout. Specific pose: Standing and holding a cream clipboard with a navy clip and three simple orange check marks, with a short orange pencil in the other paw. Cheerful ready-to-do-a-mission pose. No letters or numbers.",
+      "source": "otter-quest.png"
+    },
+    {
+      "pose": "league",
+      "prompt": "Use case: stylized-concept. Asset type: one reusable transparent PNG mascot pose for a Korean economics learning mobile app. The two input images are the approved SAME otter identity and rendering style. Keep exactly the same warm brown short plush fur, ivory muzzle and belly, big glossy dark brown eyes, dark brown nose, little round ears, rounded paws and feet, long thick otter tail, head-to-body proportions, soft warm studio lighting and premium tactile 3D rendering. Do not redesign the face or turn it into another animal. One character only, complete full body, centered with 6% transparent margins, consistent apparent scale, all limbs and tail completely inside the frame. Real alpha transparency. No background, floor, ground shadows, floating decorations, logos, words or scene furniture. Do not make an atlas or layout. Specific pose: Standing proudly and holding a rounded orange-gold trophy cup with a small navy-blue base. A simple orange scarf around the neck, tail visible. Confident warm smile. No podium or background.",
+      "source": "otter-league.png"
+    },
+    {
+      "pose": "lesson",
+      "prompt": "Use case: stylized-concept. Asset type: one reusable transparent PNG mascot pose for a Korean economics learning mobile app. The two input images are the approved SAME otter identity and rendering style. Keep exactly the same warm brown short plush fur, ivory muzzle and belly, big glossy dark brown eyes, dark brown nose, little round ears, rounded paws and feet, long thick otter tail, head-to-body proportions, soft warm studio lighting and premium tactile 3D rendering. Do not redesign the face or turn it into another animal. One character only, complete full body, centered with 6% transparent margins, consistent apparent scale, all limbs and tail completely inside the frame. Real alpha transparency. No background, floor, ground shadows, floating decorations, logos, words or scene furniture. Do not make an atlas or layout. Specific pose: Standing as a friendly teacher, an open navy-blue book resting in one paw while the other rounded paw points upward to explain one idea. Attentive soft smile, looking toward viewer.",
+      "source": "otter-lesson.png"
+    },
+    {
+      "pose": "quiz",
+      "prompt": "Use case: stylized-concept. Asset type: one reusable transparent PNG mascot pose for a Korean economics learning mobile app. The two input images are the approved SAME otter identity and rendering style. Keep exactly the same warm brown short plush fur, ivory muzzle and belly, big glossy dark brown eyes, dark brown nose, little round ears, rounded paws and feet, long thick otter tail, head-to-body proportions, soft warm studio lighting and premium tactile 3D rendering. Do not redesign the face or turn it into another animal. One character only, complete full body, centered with 6% transparent margins, consistent apparent scale, all limbs and tail completely inside the frame. Real alpha transparency. No background, floor, ground shadows, floating decorations, logos, words or scene furniture. Do not make an atlas or layout. Specific pose: Standing in a concentrated but friendly thinking pose, holding a short orange pencil close to the chin and a blank cream quiz card in the other paw. Slight head tilt, curious eyebrows, eyes looking thoughtfully upward.",
+      "source": "otter-quiz.png"
+    },
+    {
+      "pose": "correct",
+      "prompt": "Use case: stylized-concept. Asset type: one reusable transparent PNG mascot pose for a Korean economics learning mobile app. The two input images are the approved SAME otter identity and rendering style. Keep exactly the same warm brown short plush fur, ivory muzzle and belly, big glossy dark brown eyes, dark brown nose, little round ears, rounded paws and feet, long thick otter tail, head-to-body proportions, soft warm studio lighting and premium tactile 3D rendering. Do not redesign the face or turn it into another animal. One character only, complete full body, centered with 6% transparent margins, consistent apparent scale, all limbs and tail completely inside the frame. Real alpha transparency. No background, floor, ground shadows, floating decorations, logos, words or scene furniture. Do not make an atlas or layout. Specific pose: Giving one clear gentle thumbs-up with a rounded otter paw, the other paw resting near the belly. Modest happy closed-mouth smile, bright eyes, proud of one correct answer. No confetti, trophies or props.",
+      "source": "otter-correct.png"
+    },
+    {
+      "pose": "retry",
+      "prompt": "Use case: stylized-concept. Asset type: one reusable transparent PNG mascot pose for a Korean economics learning mobile app. The two input images are the approved SAME otter identity and rendering style. Keep exactly the same warm brown short plush fur, ivory muzzle and belly, big glossy dark brown eyes, dark brown nose, little round ears, rounded paws and feet, long thick otter tail, head-to-body proportions, soft warm studio lighting and premium tactile 3D rendering. Do not redesign the face or turn it into another animal. One character only, complete full body, centered with 6% transparent margins, consistent apparent scale, all limbs and tail completely inside the frame. Real alpha transparency. No background, floor, ground shadows, floating decorations, logos, words or scene furniture. Do not make an atlas or layout. Specific pose: Gently scratching the side of the head with one paw, holding a small closed navy-blue book in the other. Thoughtful reassuring expression and tiny warm smile, as if considering another try. Alert open eyes, never sad, crying, exhausted or disappointed.",
+      "source": "otter-retry.png"
+    },
+    {
+      "pose": "review",
+      "prompt": "Use case: stylized-concept. Asset type: one reusable transparent PNG mascot pose for a Korean economics learning mobile app. The two input images are the approved SAME otter identity and rendering style. Keep exactly the same warm brown short plush fur, ivory muzzle and belly, big glossy dark brown eyes, dark brown nose, little round ears, rounded paws and feet, long thick otter tail, head-to-body proportions, soft warm studio lighting and premium tactile 3D rendering. Do not redesign the face or turn it into another animal. One character only, complete full body, centered with 6% transparent margins, consistent apparent scale, all limbs and tail completely inside the frame. Real alpha transparency. No background, floor, ground shadows, floating decorations, logos, words or scene furniture. Do not make an atlas or layout. Specific pose: Sitting comfortably, holding a fan of three study flashcards with cream faces and navy-blue backs, pointing at the front card with the other paw. Calm recalling-and-reviewing expression. The cards are blank, no letters or numbers.",
+      "source": "otter-review.png"
+    },
+    {
+      "pose": "complete",
+      "prompt": "Use case: stylized-concept. Asset type: one reusable transparent PNG mascot pose for a Korean economics learning mobile app. The two input images are the approved SAME otter identity and rendering style. Keep exactly the same warm brown short plush fur, ivory muzzle and belly, big glossy dark brown eyes, dark brown nose, little round ears, rounded paws and feet, long thick otter tail, head-to-body proportions, soft warm studio lighting and premium tactile 3D rendering. Do not redesign the face or turn it into another animal. One character only, complete full body, centered with 6% transparent margins, consistent apparent scale, all limbs and tail completely inside the frame. Real alpha transparency. No background, floor, ground shadows, floating decorations, logos, words or scene furniture. Do not make an atlas or layout. Specific pose: Standing with an open navy-blue book in one paw and the other paw raised in a small celebratory fist. Warm satisfied smile for completing a lesson. Simple orange scarf. No confetti, podium, floor or background.",
+      "source": "otter-complete.png"
+    },
+    {
+      "pose": "reward",
+      "prompt": "Use case: stylized-concept. Asset type: one reusable transparent PNG mascot pose for a Korean economics learning mobile app. The two input images are the approved SAME otter identity and rendering style. Keep exactly the same warm brown short plush fur, ivory muzzle and belly, big glossy dark brown eyes, dark brown nose, little round ears, rounded paws and feet, long thick otter tail, head-to-body proportions, soft warm studio lighting and premium tactile 3D rendering. Do not redesign the face or turn it into another animal. One character only, complete full body, centered with 6% transparent margins, consistent apparent scale, all limbs and tail completely inside the frame. Real alpha transparency. No background, floor, ground shadows, floating decorations, logos, words or scene furniture. Do not make an atlas or layout. Specific pose: Standing and happily holding one large rounded orange-gold star token against the chest with both paws. A gentle pleased smile, feet and tail fully visible. No coins, banknotes, currency signs or text.",
+      "source": "otter-reward.png"
+    },
+    {
+      "pose": "streak",
+      "prompt": "Use case: stylized-concept. Asset type: one reusable transparent PNG mascot pose for a Korean economics learning mobile app. The two input images are the approved SAME otter identity and rendering style. Keep exactly the same warm brown short plush fur, ivory muzzle and belly, big glossy dark brown eyes, dark brown nose, little round ears, rounded paws and feet, long thick otter tail, head-to-body proportions, soft warm studio lighting and premium tactile 3D rendering. Do not redesign the face or turn it into another animal. One character only, complete full body, centered with 6% transparent margins, consistent apparent scale, all limbs and tail completely inside the frame. Real alpha transparency. No background, floor, ground shadows, floating decorations, logos, words or scene furniture. Do not make an atlas or layout. Specific pose: Standing and hugging a small cream desk calendar with an orange header and three simple orange check marks. Proud encouraging smile, looking toward viewer. No dates, letters, numbers or loose flying pages.",
+      "source": "otter-streak.png"
+    },
+    {
+      "pose": "badge",
+      "prompt": "Use case: stylized-concept. Asset type: one reusable transparent PNG mascot pose for a Korean economics learning mobile app. The two input images are the approved SAME otter identity and rendering style. Keep exactly the same warm brown short plush fur, ivory muzzle and belly, big glossy dark brown eyes, dark brown nose, little round ears, rounded paws and feet, long thick otter tail, head-to-body proportions, soft warm studio lighting and premium tactile 3D rendering. Do not redesign the face or turn it into another animal. One character only, complete full body, centered with 6% transparent margins, consistent apparent scale, all limbs and tail completely inside the frame. Real alpha transparency. No background, floor, ground shadows, floating decorations, logos, words or scene furniture. Do not make an atlas or layout. Specific pose: Standing proudly and displaying a single round navy-and-orange medal with a simple gold star near the face in one paw, the other paw resting near the belly. Warm confident smile. No sash, crown or background.",
+      "source": "otter-badge.png"
+    }
+  ]
+}

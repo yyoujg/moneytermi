@@ -1,0 +1,54 @@
+{
+  "mode": "Built-in image generation",
+  "purpose": "Production course-node terrain assets applied to current, done, locked and review states. Local app only; not deployed.",
+  "references": [
+    "../../assets/og/og-image.png",
+    "../../../screenshots/og-all-screens-20261124/course.png",
+    "../og-3d/icon-book.png"
+  ],
+  "variants": [
+    {
+      "name": "learning",
+      "source": "source-book.png",
+      "preview": "node-book.webp",
+      "prompt": "Use case: stylized-concept. Create ONE reusable transparent 3D miniature asset for the Moneytermi course map, not a UI screenshot. Image 1 is the official OG style reference: match its soft tactile matte materials, gentle upper-left lighting, warm cream, navy #142E52 and orange #F9740E. Image 2 shows the actual course map: match the small pale sandy islands and river pebbles along its edges. Image 3 is the exact book object style reference. Subject: an irregular low warm-cream river stepping stone, like a tiny organic island, with a small open navy book resting naturally on its rear half. Cream pages and one vivid orange bookmark. The stone has an asymmetrical three-lobed outline and softly rounded natural edges, a broad shallow top and a low front edge. A short soft orange clay inlay along one part of the near edge identifies the active learning step. The book is large enough to read at a small 80px display size, about half the stone's width, and sits ON the stone with proper contact shadow. Mostly front-facing with only a gentle view of the top, consistent with the map's existing edge islands. Premium hand-sculpted soft 3D rendering with fine restrained tactile texture, not glossy plastic and not metallic. Centered compact composition, full silhouette occupying about 84 percent of a square canvas width, all edges inside. Genuine transparent alpha background, only a minimal soft bluish contact shadow under the stone. One miniature object only. No grass, no plants, no water patch, no characters, no face, no floating decorations, no writing, no letters, no numbers, no logo. No circular medal, no coin, no concentric rim, no perfect round disk, no beveled UI button, no rectangular tile. Do not reproduce any UI from the references."
+    },
+    {
+      "name": "locked",
+      "source": "source-locked.png",
+      "preview": "node-locked.webp",
+      "references": [
+        "source-book.png",
+        "../../assets/og/og-image.png"
+      ],
+      "prompt": "Use case: stylized-concept. Create ONE locked-course-map miniature to be a matching state variant of image 1. Image 1 is the exact new Moneytermi stepping-stone asset: preserve its stone silhouette, miniature proportions, low asymmetrical organic cream island, camera angle, surface texture and soft upper-left lighting. Replace the open book with one SMALL squat rounded padlock resting on the back half of the same stone. The lock is only about one third of the stone width, with a soft blue-gray ceramic body and rounded shackle; one simple tiny keyhole. Its height is less than the book in image 1. Remove the orange inlay along the front edge. Make the stone subtly cooler and paler ivory-blue to indicate a quiet locked state while keeping the same tactile soft material. Image 2 is the official OG rendering-style reference only. This must look like an actual little stone in the course landscape, not a UI button. Keep premium matte hand-sculpted 3D rendering and subtle soft bluish contact shadow. Genuine transparent alpha background, centered square canvas with the entire object inside, same framing and scale as image 1. No grass, no plants, no water patch, no face, no characters, no extra ornaments, no text or numbers, no logo, no metal sheen, no circular coin or medal, no beveled button and no rectangular UI tile."
+    },
+    {
+      "name": "done",
+      "source": "source-done.png",
+      "preview": "node-done.webp",
+      "references": [
+        "source-book.png",
+        "../../assets/og/og-image.png"
+      ],
+      "prompt": "Use case: stylized-concept. Asset type: production course-map miniature for Moneytermi. Image 1 is the exact approved learning node. Preserve its low asymmetrical cream river-stone island silhouette, framing, camera angle, fine restrained matte tactile material, soft upper-left lighting, gentle bluish contact shadow and compact proportions. Image 2 is the official OG identity and color reference. Match the warm cream and main orange #F9740E. Replace only the book object as specified below and remove the orange strip along the stone's front edge. The new symbol sits naturally on the back half of the same stone, with a realistic contact shadow; it must be thick, softly rounded and legible at 80 pixels. Keep the stone and symbol entirely inside a square canvas with the same small transparent margin as image 1. Actual transparent alpha background. No separate floor, no fuzzy white fringe, no grass, plants, water, characters, faces, floating confetti, writing, letters, numbers, logo, glossy metal, circular medal, coin, concentric rim or beveled UI button. One small island object only. Completed state: replace the book with ONE upright chunky warm-orange 3D checkmark. It stands on the stone as a small sculpted object, approximately the book's height and 40 percent of the island width. A simple clear check shape with a short left stroke and long rising right stroke, rounded tips. No enclosing disc, circle, badge or frame. The rest of the stone stays cream and unchanged."
+    },
+    {
+      "name": "review",
+      "source": "source-review.png",
+      "preview": "node-review.webp",
+      "references": [
+        "source-book.png",
+        "../../assets/og/og-image.png"
+      ],
+      "prompt": "Use case: stylized-concept. Asset type: production course-map miniature for Moneytermi. Image 1 is the exact approved learning node. Preserve its low asymmetrical cream river-stone island silhouette, framing, camera angle, fine restrained matte tactile material, soft upper-left lighting, gentle bluish contact shadow and compact proportions. Image 2 is the official OG identity and color reference. Match the warm cream and main orange #F9740E. Replace only the book object as specified below and remove the orange strip along the stone's front edge. The new symbol sits naturally on the back half of the same stone, with a realistic contact shadow; it must be thick, softly rounded and legible at 80 pixels. Keep the stone and symbol entirely inside a square canvas with the same small transparent margin as image 1. Actual transparent alpha background. No separate floor, no fuzzy white fringe, no grass, plants, water, characters, faces, floating confetti, writing, letters, numbers, logo, glossy metal, circular medal, coin, concentric rim or beveled UI button. One small island object only. Review state: replace the book with ONE chunky warm-orange 3D circular refresh-arrow sculpture, a single clockwise curved arrow with one clear arrowhead and a wide open center, standing upright on the stone. Approximately the book's height and 45 percent of the island width. Soft rounded clay edges; clearly readable as a review/refresh symbol at small size. It is an open curved-arrow shape, never a solid disc, medal, ring button or enclosing frame. The cream stone remains unchanged."
+    }
+  ],
+  "appliedDate": "2026-11-26",
+  "runtime": {
+    "current": "../../../public/path/node-current.svg",
+    "done": "../../../public/path/node-done.svg",
+    "locked": "../../../public/path/node-locked.svg",
+    "review": "../../../public/path/node-review.svg"
+  }
+}

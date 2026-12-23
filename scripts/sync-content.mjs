@@ -1,6 +1,7 @@
 // 학습 콘텐츠(words, course_words, courses)를 받아 앱 번들용 JSON으로 저장한다.
 // 앱이 실행마다 Supabase에서 받으면 egress가 커서 빌드 때 한 번만 받는다.
 import { writeFileSync } from 'node:fs';
+import { plainContent } from './plain-style.mjs';
 
 // 로컬은 .env, CI는 secrets 환경변수를 쓴다.
 try { process.loadEnvFile(); } catch { /* .env 없음 */ }
@@ -30,5 +31,5 @@ const [words, courseWords, courses] = await Promise.all([
 ]);
 if (!words.length || !courseWords.length || !courses.length) throw new Error('빈 콘텐츠 응답');
 
-writeFileSync(new URL('../src/content/content.json', import.meta.url), JSON.stringify({ words, courseWords, courses }));
+writeFileSync(new URL('../src/content/content.json', import.meta.url), JSON.stringify({ words: plainContent(words), courseWords, courses }));
 console.log(`content.json: words ${words.length}, course_words ${courseWords.length}, courses ${courses.length}`);

@@ -53,10 +53,10 @@ const play = (notes: Note[]) => {
 };
 // ── 효과음 파일 (public/sfx/<이름>.mp3) ───────────────────────
 // 파일이 있으면 그걸 틀고, 없으면(404·디코드 실패) 아래 합성음으로 돌아간다. 목록은 public/sfx/README.md.
-export type Sfx = 'tick' | 'node' | 'spend' | 'correct' | 'combo' | 'combo_max' | 'wrong' | 'learned' | 'lesson' | 'quiz' | 'perfect'
-  | 'tierup' | 'claim' | 'boost' | 'streak' | 'celebrate' | 'badge' | 'error';
-export const SFX_NAMES: Sfx[] = ['tick', 'node', 'spend', 'correct', 'combo', 'combo_max', 'wrong', 'learned', 'lesson', 'quiz', 'perfect',
-  'tierup', 'claim', 'boost', 'streak', 'celebrate', 'badge', 'error'];
+export type Sfx = 'tick' | 'node' | 'correct' | 'combo' | 'combo_max' | 'wrong' | 'learned' | 'lesson' | 'quiz' | 'perfect'
+  | 'tierup' | 'claim' | 'streak' | 'celebrate' | 'badge' | 'error';
+export const SFX_NAMES: Sfx[] = ['tick', 'node', 'correct', 'combo', 'combo_max', 'wrong', 'learned', 'lesson', 'quiz', 'perfect',
+  'tierup', 'claim', 'streak', 'celebrate', 'badge', 'error'];
 const buffers = new Map<Sfx, AudioBuffer | null>();   // null = 없음(합성음 사용)
 const loading = new Set<Sfx>();
 const lastPlayedAt = new Map<Sfx, number>();
@@ -112,13 +112,15 @@ const playFile = (name: Sfx): boolean => {
 type BgmState = {
   master: GainNode;
   timers: number[];
-  voices: Set<OscillatorNode>;
+  voices: Set<OscillatorNode | AudioBufferSourceNode>;
   interval: number;
 };
 let bgmState: BgmState | null = null;
 let bgmStarting = false;
 let bgmPhraseIndex = 0;
 let bgmVisibilityBound = false;
+let celebrationBgmActive = false;
+let celebrationMusic: Promise<AudioBuffer | null> | null = null;
 
 // 음이름 → Hz
 const N = { C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880, B5: 987.77, C6: 1046.5, E6: 1318.5, G6: 1568 };
@@ -176,7 +178,7 @@ const unbindBgmVisibility = () => {
 };
 
 export function startBgm() {
-  if (!bgmPrefs.enabled || bgmState || bgmStarting) return;
+  if (!bgmPrefs.enabled || bgmState || bgmStarting || document.visibilityState === 'hidden') return;
   const c = audio();
   if (!c) return;
   if (c.state === 'suspended') {
@@ -192,12 +194,27 @@ export function startBgm() {
   if (c.state !== 'running') return;
   try {
     const master = c.createGain();
-    master.gain.setValueAtTime(BGM_MASTER_GAIN, c.currentTime);
+    master.gain.setValueAtTime(celebrationBgmActive ? 0.2 : BGM_MASTER_GAIN, c.currentTime);
     master.connect(c.destination);
     const state: BgmState = { master, timers: [], voices: new Set(), interval: 0 };
     bgmState = state;
-    scheduleBgmPhrase(c, state);
-    state.interval = window.setInterval(() => scheduleBgmPhrase(c, state), BGM_LOOP_MS);
+    if (celebrationBgmActive) {
+      celebrationMusic ??= fetch(`${import.meta.env.BASE_URL}celebration/celebration-bgm.mp3`)
+        .then(async response => response.ok ? c.decodeAudioData(await response.arrayBuffer()) : null)
+        .catch(() => null);
+      void celebrationMusic.then(buffer => {
+        if (!buffer || bgmState !== state) return;
+        const source = c.createBufferSource();
+        source.buffer = buffer;
+        source.loop = true;
+        source.connect(master);
+        state.voices.add(source);
+        source.start();
+      }).catch(() => {});
+    } else {
+      scheduleBgmPhrase(c, state);
+      state.interval = window.setInterval(() => scheduleBgmPhrase(c, state), BGM_LOOP_MS);
+    }
     bindBgmVisibility();
     if (import.meta.env.DEV) (window as unknown as { __bgmStarted?: boolean }).__bgmStarted = true;
   } catch {
@@ -223,6 +240,17 @@ export function setBgmEnabled(enabled: boolean) {
   else stopBgm();
 }
 
+export function startCelebrationBgm() {
+  celebrationBgmActive = true;
+  stopBgm();
+  startBgm();
+  return () => {
+    celebrationBgmActive = false;
+    stopBgm();
+    startBgm();
+  };
+}
+
 export const __resetFeedbackForTest = () => {
   stopBgm();
   unbindBgmVisibility();
@@ -235,6 +263,8 @@ export const __resetFeedbackForTest = () => {
   bgmPrefs.enabled = true;
   bgmStarting = false;
   bgmPhraseIndex = 0;
+  celebrationBgmActive = false;
+  celebrationMusic = null;
 };
 
 // ── 이벤트별 조합 ──────────────────────────────────────────────────
@@ -249,12 +279,6 @@ export function feedbackTick() {
 export function feedbackNodeTap() {
   hapticSeq([['tap', 0], ['success', 90]]);
   if (!playFile('node')) play([{ f: N.E5, to: N.B5, dur: 0.1, type: 'triangle', vol: 0.09 }, { f: N.E6, at: 0.09, dur: 0.16, vol: 0.085 }, { f: N.G6, at: 0.13, dur: 0.09, vol: 0.03 }]);
-}
-
-// 포인트 소모 (레슨 시작 -10P): 낮게 쓱
-export function feedbackSpend() {
-  haptic('tap');
-  if (!playFile('spend')) play([{ f: 560, to: 330, dur: 0.12, type: 'triangle', vol: 0.085 }, { f: 660, at: 0.035, dur: 0.06, vol: 0.04 }]);
 }
 
 // 정답은 밝은 세 음, 콤보는 상단 옥타브와 햅틱이 추가된다.
@@ -304,12 +328,6 @@ export function feedbackTierUp() {
 export function feedbackClaim() {
   hapticSeq([['tap', 0], ['success', 130], ['confetti', 280]]);
   if (!playFile('claim')) play([{ f: N.B5, dur: 0.06, type: 'triangle', vol: 0.09 }, { f: N.E6, at: 0.09, dur: 0.07, type: 'triangle', vol: 0.09 }, { f: N.G6, at: 0.18, dur: 0.21, vol: 0.1 }]);
-}
-
-// 부스트 구매: 위로 쓸어 올라가는 파워업
-export function feedbackBoost() {
-  hapticSeq([['wiggle', 0], ['success', 250], ['confetti', 450]]);
-  if (!playFile('boost')) play([{ f: 320, to: 1200, dur: 0.34, type: 'triangle', vol: 0.1 }, { f: N.E6, at: 0.31, dur: 0.11, type: 'triangle', vol: 0.08 }, { f: N.G6, at: 0.41, dur: 0.22, vol: 0.09 }]);
 }
 
 // 연속 학습 축하 (평소): 차임

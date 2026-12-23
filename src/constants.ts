@@ -11,7 +11,7 @@ export const isDefaultNickname = (n?: string | null) => {
 };
 
 // 코스 난이도: 데이터 값(기초·중급·고급·심화)은 그대로 두고 화면에 보이는 이름만 바꾼다
-// TESAT: 교재 일차 순서로 묶은 코스(level='TESAT', 분야 = 'N일차 제목'). 용어는 일반 코스와 겹쳐 연결된다
+// TESAT: 교재 일차 순서로 묶은 코스(level='TESAT'). 앱에서는 빼고(buildCourseContent) 용어는 일반 주제 코스로만 배운다
 export const LEVEL_LABELS: Record<string, string> = { 기초: '입문', 중급: '기본', 고급: '응용', 심화: '전문', TESAT: 'TESAT' };
 export const levelLabel = (level: string) => LEVEL_LABELS[level] ?? level;
 
@@ -26,14 +26,12 @@ export type GrowthStage = {
 export const LEAGUE_PROMOTE_TOP = 3;
 export const LEAGUE_DEMOTE_BOTTOM = 3;
 export const LEAGUE_DEMOTE_MIN_PLAYERS = 7;
-// 포인트 경제 (migration_points_economy.sql). 레슨 시작 비용 / XP 마일스톤 보너스.
-export const LESSON_COST = 10;
-export const XP_BONUS_STEP = 50;
-export const XP_BONUS_POINTS = 50;
 export const ENERGY_MAX = 25;
 // 1시간에 1칸 회복이면 아무도 바닥나지 않아 충전 시트·광고가 열리지 않았다(2026-11 콘솔 energy_blocked 0건). 회복은 하루 한 번 풀충전(src/lib/energy.ts).
 export const ENERGY_ACTION_COST = 1;
 export const ENERGY_AD_REWARD = 5;
+// 연속으로 이만큼 맞히면 에너지 +1
+export const ENERGY_STREAK_TARGET = 3;
 export const ENERGY_REFILL_COST = 600;
 
 // 미션 보상 수령 시 서버가 함께 주는 XP (migration_xp.sql STEP 7 claim_mission_reward → add_xp 5)
@@ -58,5 +56,5 @@ export const getGrowthStage = (stageId: number): GrowthStage => GROWTH_STAGES.fi
 // 하루 복습 큐 상한 (홈 "오늘 복습할 단어 N개")
 export const DAILY_REVIEW_CAP = 10;
 
-// 프로필 아바타 값(서버 저장값). 현재 화면에서는 쓰지 않는다.
-export const AVATAR_OPTIONS = ['🍊','🐼','🥰','🦉'];
+// 첫 문제 화면을 이미 본 기기인지
+export const WELCOME_KEY = 'welcome_seen_v1';

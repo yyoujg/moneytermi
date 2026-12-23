@@ -48,6 +48,3 @@ export const buildBadges = (stats: BadgeStats): Badge[] =>
     const cur = stats[b.stat];
     return { ...b, earned: cur >= b.need, progress: Math.min(1, cur / b.need) };
   });
-
-export const earnedCount = (stats: BadgeStats): number =>
-  buildBadges(stats).filter(b => b.earned).length;

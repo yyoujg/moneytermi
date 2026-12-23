@@ -31,4 +31,18 @@ describe('buildCourseContent', () => {
     expect(content.courses[0]!.words.map(word => word.id)).toEqual([1, 3, 2]);
     expect(content.allWords.map(word => word.id)).toEqual([1, 2, 3]);
   });
+
+  it('TESAT 묶음 코스는 빼고 용어는 그대로 둔다', () => {
+    const content = buildCourseContent(
+      [wordRow(1, 1)],
+      [{ course_id: 'c1', word_id: 1, position: 1 }, { course_id: 'tesat_d01', word_id: 1, position: 1 }],
+      [
+        { id: 'c1', level: '기초', title: 'Course 1', description: '', category: 'Basics' },
+        { id: 'tesat_d01', level: 'TESAT', title: '1일차', description: '', category: '1일차 경제학의 기초' },
+      ],
+    );
+
+    expect(content.courses.map(course => course.id)).toEqual(['c1']);
+    expect(content.allWords.map(word => word.id)).toEqual([1]);
+  });
 });

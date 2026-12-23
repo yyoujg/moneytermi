@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { weekStart } from '../../lib/league';
 import { LeagueRankCelebration } from './LeagueRankCelebration';
-import { leagueRankSeenKey } from './leagueRankStorage';
+import { leagueRankSeenKey } from '../../lib/leagueRankStorage';
 
 const state = vi.hoisted(() => ({
   ctx: {} as Record<string, unknown>,
@@ -13,6 +13,8 @@ const state = vi.hoisted(() => ({
   setItem: vi.fn(),
   rpc: vi.fn(),
   feedbackCelebrate: vi.fn(),
+  startCelebrationBgm: vi.fn(),
+  restoreBgm: vi.fn(),
   logClick: vi.fn(),
 }));
 
@@ -28,7 +30,10 @@ vi.mock('../../lib/supabase', () => ({
   supabase: { rpc: (...args: unknown[]) => state.rpc(...args) },
   getGuestClient: () => ({ rpc: (...args: unknown[]) => state.rpc(...args) }),
 }));
-vi.mock('../../lib/feedback', () => ({ feedbackCelebrate: () => state.feedbackCelebrate() }));
+vi.mock('../../lib/feedback', () => ({
+  feedbackCelebrate: () => state.feedbackCelebrate(),
+  startCelebrationBgm: () => { state.startCelebrationBgm(); return state.restoreBgm; },
+}));
 vi.mock('../../lib/analytics', () => ({ logClick: (...args: unknown[]) => state.logClick(...args) }));
 
 Object.defineProperty(globalThis, 'IS_REACT_ACT_ENVIRONMENT', { value: true, configurable: true });
@@ -73,6 +78,8 @@ beforeEach(() => {
   });
   state.rpc.mockResolvedValue({ data: { rank: 5, total: 10, points: 40 }, error: null });
   state.feedbackCelebrate = vi.fn();
+  state.startCelebrationBgm.mockClear();
+  state.restoreBgm.mockClear();
   state.logClick = vi.fn();
   baseContext();
 });
@@ -86,23 +93,35 @@ describe('LeagueRankCelebration', () => {
     expect(state.feedbackCelebrate).not.toHaveBeenCalled();
   });
 
-  it('저장된 순위보다 올라가면 순위 상승 모달을 띄운다', async () => {
+  it('저장된 순위보다 올라가면 공통 전체 성과 화면을 띄우고 확인으로 닫는다', async () => {
     state.storage.set(key(), '5');
     state.rpc.mockResolvedValue({ data: { rank: 3, total: 10, points: 70 }, error: null });
     const { container } = await mount();
 
-    expect(container.querySelector('[role="dialog"]')?.textContent).toContain('또 올라왔네. 자리 좀 비켜봐.');
+    expect(container.querySelector('[role="dialog"]')?.textContent).toContain('순위 2계단 상승');
     expect(container.querySelector('[role="dialog"]')?.textContent).toContain('5위');
     expect(container.querySelector('[role="dialog"]')?.textContent).toContain('3위');
-    expect(container.querySelector('[role="dialog"]')?.textContent).toContain('70XP');
+    expect(container.querySelector('[role="dialog"]')?.textContent).toContain('70 XP');
+    expect(container.querySelector('.celebration-screen')).toHaveAttribute('data-result-theme', 'league');
+    expect(container.querySelector('[role="dialog"]')).toHaveAccessibleName('주간 순위 상승');
+    expect(container.querySelector('.league-rank-result')).toBeNull();
     expect(container.querySelector('img:not([data-icon])')).toBeNull();
+    expect(container.querySelector('[data-rank-up-icon]')).toHaveAttribute('src', '/league/icons/league-icon-07-investor.svg');
+    expect(container.querySelector('[data-otter]')).toBeNull();
     expect(container.querySelector('.profile-avatar')).toBeNull();
     expect(container.querySelector('[data-icon="TrendingUp"]')).not.toBeInTheDocument();
-    // 별도 X 버튼 없이 '좋아요'와 바깥 영역으로 닫는다.
+    // 공통 확인 버튼으로 닫고 성과 음악도 정리한다.
     expect(container.querySelector('button[aria-label="닫기"]')).toBeNull();
-    expect([...container.querySelectorAll('button')].some(button => button.textContent === '좋아')).toBe(true);
+    expect(container.querySelector('button[aria-label="이미지로 공유"]')).toBeNull();
+    expect(container.querySelector('.celebration-confirm')).toHaveTextContent('확인');
     expect(state.feedbackCelebrate).toHaveBeenCalledTimes(1);
     expect(state.logClick).toHaveBeenCalledWith('league_rank_up_modal_view', { from: 5, to: 3, total: 10, weekly_xp: 70 });
+    expect(state.startCelebrationBgm).toHaveBeenCalledOnce();
+    act(() => container.querySelector<HTMLButtonElement>('.celebration-confirm')!.click());
+    expect(container.querySelector('[role="dialog"]')).toBeNull();
+    expect(state.restoreBgm).toHaveBeenCalledOnce();
+    expect(state.storage.get(key())).toBe('3');
+    expect(state.logClick).toHaveBeenCalledWith('league_rank_up_modal_close', { to: 3, weekly_xp: 70 });
   });
 
   it('순위가 내려간 경우에는 새 순위만 저장하고 모달을 띄우지 않는다', async () => {

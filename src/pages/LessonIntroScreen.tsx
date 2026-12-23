@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import type { Word } from '../types';
 import { logClick } from '../lib/analytics';
-import { LoadingScreen } from '../components/LoadingScreen';
+import { LoadingScreen } from '../components/layout/LoadingScreen';
 
 // 처음 여는 레슨은 미리보기 화면 대신 수달 로딩을 잠깐 보여주고 바로 학습으로 넘어간다
 export const LESSON_INTRO_MS = 1400;
@@ -28,7 +28,7 @@ const LessonIntroScreen = () => {
   }, [navigate, next, state?.courseId, state?.nodeId, total]);
 
   if (!next) return null;
-  return <LoadingScreen delayMs={0} message={total > 0 ? `새 용어 ${total}개. 아는 척할 거리 들어간다.` : undefined} />;
+  return <LoadingScreen delayMs={0} message={total > 0 ? `새 용어 ${total}개 준비 중` : undefined} />;
 };
 
 export default LessonIntroScreen;

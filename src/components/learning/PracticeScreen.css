@@ -1,0 +1,32 @@
+.practice-screen { min-height: 0; overflow: hidden; }
+.practice-screen :is(.quiz-question-content) {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+  gap: var(--space-4);
+  overflow-y: auto;
+  padding: var(--space-6) var(--space-5) var(--space-5);
+  scrollbar-width: none;
+}
+.practice-screen .practice-question { display: flex; flex-shrink: 0; flex-direction: column; align-items: stretch; gap: var(--space-2); margin: 0; }
+.practice-screen .practice-question:not(.speech-bubble) { padding: var(--space-5); border-radius: var(--shape-card); }
+.practice-question-label { color: var(--color-ink-3); font-size: var(--font-size-label); font-weight: var(--font-weight-regular); line-height: var(--line-height-body); }
+.practice-screen .practice-question .quiz-prompt-main {
+  font-family: var(--font-family-sans) !important;
+  font-size: var(--font-size-title-2);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-title);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.practice-screen .quiz-selection-guide:empty { display: none; }
+.quiz-screen .quiz-options { flex-shrink: 0; }
+.practice-screen .quiz-answer-heading > h2 { font-size: var(--font-size-headline); line-height: var(--line-height-title); }
+.practice-screen .quiz-answer-content:empty { display: none; }
+.practice-screen .quiz-answer-explanation > p { font-size: var(--font-size-reading); }
+.practice-screen :is(.quiz-confirm-footer, .quiz-answer-feedback) { padding: var(--space-3) var(--space-5) max(var(--space-6), env(safe-area-inset-bottom)); }
+:is(.learning-completion-screen)[data-result-theme] :is(.learning-completion-footer) { padding: var(--space-3) var(--space-5) max(var(--space-6), env(safe-area-inset-bottom)); }
+.quiz-progress-count { margin-left: auto; color: var(--color-ink-3); font-size: var(--font-size-label); font-variant-numeric: tabular-nums; }
+.quiz-progress-count strong { color: var(--color-ink); font-weight: var(--font-weight-bold); }
+.quiz-screen.practice-screen .quiz-question-card.practice-question { padding: var(--space-2) var(--space-1) 0; border: 0 !important; background: transparent; }

@@ -1,0 +1,33 @@
+.course-home-filters .course-home-filter[aria-selected='true'] { color: var(--color-brand-text); }
+.course-catalog-search > .course-word-search { padding-left: calc(var(--space-4) + 18px + var(--space-2)); }
+/* 입력 글자는 16px 유지(그 밑이면 iOS가 누를 때 확대). 안내 글자만 탭과 같은 15로 */
+.course-catalog-search > .course-word-search::placeholder { font-size: var(--font-size-body); }
+/* 주제 고르기(/course/topics): 지금 배울 주제를 크게, 나머지는 분야별 타일로 */
+.topic-hero { position: relative; display: flex; width: 100%; min-height: 176px; flex-direction: column; justify-content: space-between; gap: var(--space-5); overflow: hidden; padding: var(--space-5); border: var(--card-border); border-radius: var(--shape-card); background: var(--color-surface) url('/course/course-learning-background-v1.webp') center / cover no-repeat; color: var(--color-ink); text-align: left; }
+.topic-hero-copy { display: block; width: calc(100% - 120px); }
+.topic-hero-eyebrow { display: block; color: var(--color-accent-foreground); font-size: var(--font-size-label); font-weight: var(--font-weight-semibold); line-height: var(--line-height-body); }
+.topic-hero-title { display: block; margin-top: var(--space-1); font-size: var(--font-size-title-2); font-weight: var(--font-weight-bold); line-height: var(--line-height-title); word-break: keep-all; }
+.topic-hero-course { display: block; margin-top: var(--space-1); color: var(--color-ink-2); font-size: var(--font-size-label); line-height: var(--line-height-body); word-break: keep-all; }
+.topic-hero-otter { position: absolute; top: var(--space-3); right: var(--space-2); width: 124px; height: 124px; object-fit: contain; }
+.topic-hero-progress { position: relative; display: flex; width: 100%; align-items: center; gap: var(--space-3); font-size: var(--font-size-label); font-weight: var(--font-weight-semibold); font-variant-numeric: tabular-nums; }
+.topic-bar { display: block; flex: 1; height: 6px; overflow: hidden; border-radius: var(--shape-full); background: var(--color-line); }
+.topic-hero .topic-bar { height: 8px; background: var(--color-card); }
+.topic-bar > span { display: block; height: 100%; border-radius: inherit; background: var(--color-progress); }
+
+.topic-group { margin-top: var(--space-7); }
+.topic-group > h3 { color: var(--color-ink); font-size: var(--font-size-headline); font-weight: var(--font-weight-bold); line-height: var(--line-height-title); }
+.topic-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); margin-top: var(--space-3); }
+.topic-tile { display: flex; min-height: 92px; flex-direction: column; justify-content: space-between; gap: var(--space-3); padding: var(--space-4); border: var(--card-border); border-radius: var(--shape-inset); background: var(--color-card); text-align: left; }
+/* 홀수로 끝나는 분야는 마지막 타일을 한 줄로 넓혀 빈칸을 남기지 않는다 */
+.topic-tile:last-child:nth-child(odd) { grid-column: 1 / -1; min-height: 0; }
+.topic-tile-title { color: var(--color-ink); font-size: var(--font-size-body); font-weight: var(--font-weight-semibold); line-height: var(--line-height-title); word-break: keep-all; }
+.topic-tile-meta { display: flex; width: 100%; align-items: center; gap: var(--space-2); color: var(--color-ink-3); font-size: var(--font-size-caption); font-variant-numeric: tabular-nums; }
+.topic-tile-meta > svg { flex-shrink: 0; }
+.topic-tile[data-complete] .topic-tile-meta { color: var(--color-ink); font-weight: var(--font-weight-semibold); }
+:is(.topic-hero, .topic-tile):not(:disabled):active { opacity: 0.7; }
+:is(.topic-hero, .topic-tile):focus-visible { outline: 2px solid var(--color-brand-line); outline-offset: 2px; }
+.topic-tile:disabled .topic-tile-title { color: var(--color-ink-3); }
+@media (max-width: 350px) {
+  .topic-hero-copy { width: calc(100% - 92px); }
+  .topic-hero-otter { width: 96px; height: 96px; }
+}

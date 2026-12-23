@@ -1,0 +1,13 @@
+.money-score-value { display: flex; align-items: baseline; gap: var(--space-2); color: var(--color-ink); font-variant-numeric: tabular-nums; }
+.money-score-value > strong { font-size: var(--font-size-display); font-weight: 700; line-height: var(--line-height-tight); }
+.money-score-value > span { font-size: var(--font-size-body); font-weight: 600; }
+.money-score-ability { margin-top: var(--space-1); color: var(--color-ink-2); font-size: var(--font-size-body); line-height: var(--line-height-body); word-break: keep-all; }
+.money-score-track { height: 6px; margin-top: var(--space-4); overflow: hidden; border-radius: var(--shape-full); background: var(--color-line); }
+.money-score-track > span { display: block; height: 100%; border-radius: inherit; background: var(--color-progress); }
+.money-score-next { margin-top: var(--space-2); color: var(--color-ink-3); font-size: var(--font-size-label); }
+.money-score-bands { margin: var(--space-4) 0 0; padding: 0; list-style: none; }
+.money-score-bands > li { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: var(--space-2); padding: var(--space-3) 0; border-bottom: 1px solid var(--color-line); color: var(--color-ink-2); font-size: var(--font-size-body); line-height: var(--line-height-body); }
+.money-score-range { font-variant-numeric: tabular-nums; }
+.money-score-bands strong { color: var(--color-ink); font-weight: 600; }
+.money-score-bands p { word-break: keep-all; }
+.money-score-bands > li[aria-current] :is(.money-score-range, strong) { color: var(--color-accent-foreground); font-weight: 700; }

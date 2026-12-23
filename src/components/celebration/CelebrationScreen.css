@@ -1,0 +1,23 @@
+.celebration-screen { position: fixed; inset: 0; z-index: 60; display: flex; align-items: flex-start; justify-content: center; overflow-x: hidden; overflow-y: auto; padding: var(--scene-top) var(--space-6) var(--scene-bottom); color: var(--color-ink); }
+.celebration-content { display: flex; width: 100%; max-width: 400px; min-height: calc(100dvh - var(--scene-top) - var(--scene-bottom)); flex-shrink: 0; flex-direction: column; align-items: stretch; text-align: center; }
+.celebration-content:focus { outline: none !important; }
+.celebration-content h2 { color: var(--color-ink); font-size: var(--font-size-result-title); font-weight: var(--font-weight-bold); line-height: var(--line-height-tight); letter-spacing: var(--letter-spacing-title); word-break: keep-all; overflow-wrap: anywhere; }
+.celebration-subtitle { margin-top: var(--space-3); color: var(--color-ink-2); font-size: var(--font-size-body); line-height: var(--line-height-body); }
+.celebration-art { position: relative; display: grid; place-items: center; align-self: center; flex-shrink: 0; }
+.celebration-art img { position: relative; object-fit: contain; }
+.celebration-record { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-2); font-variant-numeric: tabular-nums; }
+.celebration-rank { display: flex; align-items: center; justify-content: center; gap: var(--space-4); font-size: var(--font-size-title-2); font-weight: var(--font-weight-bold); font-variant-numeric: tabular-nums; }
+.celebration-week { justify-content: space-between; gap: 0; }
+.celebration-actions { display: flex; align-items: stretch; gap: var(--space-3); margin-top: auto; }
+button.celebration-confirm { flex: 1; min-width: 0; margin: 0; }
+.celebration-art > * { position: relative; }
+.celebration-art > picture { display: grid; place-items: center; }
+.celebration-art > [data-stat-icon] { height: auto; }
+@media (prefers-reduced-motion: no-preference) {
+  .celebration-art .badge-glyph,
+  .celebration-art [data-stat-icon='streak'] { animation: celebration-badge 2s ease-in-out infinite; }
+}
+@keyframes celebration-badge {
+  0%, 100% { transform: translateY(0) rotate(-3deg); }
+  50% { transform: translateY(-12px) rotate(3deg); }
+}

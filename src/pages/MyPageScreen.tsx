@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { STAT_COLOR } from '../components/StatIcons';
+import { STAT_COLOR } from '../components/ui/StatIcons';
 import { ChevronRight } from '../components/ui/OtterIcons';
 import { useAppContext } from '../context/AppContext';
 import { DEFAULT_NICKNAME, getGrowthStage } from '../constants';
-import { StageIcon } from '../components/StageGlyph';
+import { StageIcon } from '../components/league/StageGlyph';
 import { calcStreak } from '../lib/streak';
 import { buildBadges } from '../lib/badges';
 import { BadgeGlyph } from '../components/mypage/BadgeGlyph';
@@ -16,6 +16,7 @@ import { ProfileHeader } from '../components/mypage/ProfileHeader';
 import { ProfileAvatarSheet } from '../components/mypage/ProfileAvatarSheet';
 import { WeekStrip } from '../components/home/WeekStrip';
 import { Card } from '../components/ui/Card';
+import './MyPageScreen.css';
 
 const MENU_ITEMS = ['앱 사용법', '앱 설정'];
 
@@ -63,7 +64,10 @@ const MyPageScreen = () => {
           onEditNickname={() => setShowNicknameSheet(true)}
         />
 
-        <Card pad="lg" className="my-page-stats anim-fade-up" aria-labelledby="my-stats-title">
+      </div>
+
+      <div className="my-page-sections shrink-0 px-5">
+        <Card pad="lg" className="my-page-panel my-page-stats anim-fade-up" aria-labelledby="my-stats-title">
           <h3 id="my-stats-title" className="type-section-title mb-4">학습 기록</h3>
           <div className="my-page-stats-grid">
             {/* 통계 아이콘은 수달 3색 그림(public/icons/stat) */}
@@ -75,17 +79,13 @@ const MyPageScreen = () => {
               // 긴 값은 열 전체를 사용한다. 숫자를 줄이거나 반올림하지 않는다.
               <div key={it.label} className={`my-page-stat${it.value.length > 7 ? ' is-wide' : ''}`}>
                 {it.icon}
-                {/* 이름은 아이콘으로 알 수 있어 화면에서 숨기고 스크린리더용으로만 둔다 */}
-                <span className="my-page-stat-label sr-only">{it.label}</span>
+                <span className="my-page-stat-label">{it.label}</span>
                 <span className="my-page-stat-value" style={{ color: it.color }}><span data-stat-number>{it.value}</span><span className="my-page-stat-unit">{it.unit}</span></span>
               </div>
             ))}
           </div>
         </Card>
 
-      </div>
-
-      <div className="my-page-sections shrink-0 px-5">
         {/* 이번 주 학습 칸(홈에서 옮겨 왔다). 연속 일수는 위 통계에 있어 제목에서 반복하지 않는다 */}
         <section aria-labelledby="my-streak-title" className="my-page-panel my-streak">
           <h3 id="my-streak-title" className="type-section-title mb-4">이번 주 학습</h3>

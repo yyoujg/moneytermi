@@ -1,0 +1,33 @@
+-- 관련 단어 검토(2026-11-19): 글자만 비슷하거나 개념이 다른 연결을 빼고, 필요한 곳은 등록된 단어로 바꾼다. 지금 목록이 그대로일 때만 바꾼다.
+BEGIN;
+UPDATE public.words SET related_words = ARRAY['가상자산', '비트코인']::text[] WHERE id = 8 AND word = '가상자산공개(ICO)' AND related_words = ARRAY['가상자산', '비트코인', '빅데이터']::text[];
+UPDATE public.words SET related_words = '{}'::text[] WHERE id = 38 AND word = '고객확인절차(KYC)' AND related_words = ARRAY['비트코인']::text[];
+UPDATE public.words SET related_words = ARRAY['변동금리']::text[] WHERE id = 41 AND word = '고정금리' AND related_words = ARRAY['변동금리', '양도성예금증서(CD)']::text[];
+UPDATE public.words SET related_words = ARRAY['지니계수']::text[] WHERE id = 53 AND word = '공동부유' AND related_words = ARRAY['과점', '독점']::text[];
+UPDATE public.words SET related_words = ARRAY['재정수지', '관리재정수지']::text[] WHERE id = 63 AND word = '국가채무' AND related_words = ARRAY['기대인플레이션']::text[];
+UPDATE public.words SET related_words = ARRAY['선물거래']::text[] WHERE id = 93 AND word = '국채선물' AND related_words = ARRAY['시카고상업거래소(CME)']::text[];
+UPDATE public.words SET related_words = ARRAY['외환보유액', '국제통화기금(IMF)']::text[] WHERE id = 184 AND word = '동아시아 외환위기' AND related_words = ARRAY['경기순응성']::text[];
+UPDATE public.words SET related_words = ARRAY['최종수요', '동행종합지수']::text[] WHERE id = 307 AND word = '소매판매' AND related_words = ARRAY['최종수요', '중간수요']::text[];
+UPDATE public.words SET related_words = ARRAY['경기', '하드랜딩']::text[] WHERE id = 313 AND word = '소프트랜딩' AND related_words = ARRAY['경기', '최종수요', '중간수요', '하드랜딩']::text[];
+UPDATE public.words SET related_words = '{}'::text[] WHERE id = 358 AND word = '신흥시장국채권지수(EMBI+)' AND related_words = ARRAY['MSCI 지수', 'FTSE 지수']::text[];
+UPDATE public.words SET related_words = ARRAY['이구환신']::text[] WHERE id = 366 AND word = '쌍순환 전략' AND related_words = ARRAY['국민소득']::text[];
+UPDATE public.words SET related_words = ARRAY['지식재산생산물투자']::text[] WHERE id = 382 AND word = '연구개발(R&D)' AND related_words = ARRAY['국민소득']::text[];
+UPDATE public.words SET related_words = ARRAY['BIS 자기자본비율', '기본자본(Tier 1)']::text[] WHERE id = 417 AND word = '우발전환사채(코코본드)' AND related_words = ARRAY['자기자본비율']::text[];
+UPDATE public.words SET related_words = ARRAY['최저임금제', '자발적 실업']::text[] WHERE id = 441 AND word = '의중임금' AND related_words = ARRAY['통상임금']::text[];
+UPDATE public.words SET related_words = ARRAY['공공재']::text[] WHERE id = 480 AND word = '자유재' AND related_words = ARRAY['기펜재']::text[];
+UPDATE public.words SET related_words = ARRAY['도덕적 해이', '역선택']::text[] WHERE id = 509 AND word = '정보의 비대칭성' AND related_words = ARRAY['도덕적 해이', '정부실패']::text[];
+UPDATE public.words SET related_words = ARRAY['주가지수선물거래', 'MSCI 지수']::text[] WHERE id = 524 AND word = '주가지수' AND related_words = ARRAY['주가수익비율(PER)']::text[];
+UPDATE public.words SET related_words = ARRAY['전세보증금', '임대인', '임차인', '신용위험(신용리스크)', 'CDS프리미엄']::text[] WHERE id = 572 AND word = '채무불이행' AND related_words = ARRAY['전세보증금', '임대인', '임차인', '사기죄', '기망행위']::text[];
+UPDATE public.words SET related_words = ARRAY['최저임금제']::text[] WHERE id = 609 AND word = '통상임금' AND related_words = ARRAY['의중임금', '최저임금제']::text[];
+UPDATE public.words SET related_words = ARRAY['소비의 비가역성', '평균소비성향']::text[] WHERE id = 644 AND word = '한계소비성향' AND related_words = ARRAY['소비의 비가역성']::text[];
+UPDATE public.words SET related_words = ARRAY['녹색GDP']::text[] WHERE id = 664 AND word = '환경계정' AND related_words = ARRAY['녹색GDP', '환경권']::text[];
+UPDATE public.words SET related_words = ARRAY['탄소배출권']::text[] WHERE id = 665 AND word = '환경권' AND related_words = ARRAY['탄소배출권', '환경계정']::text[];
+UPDATE public.words SET related_words = ARRAY['경기', '소프트랜딩', '더블 딥']::text[] WHERE id = 736 AND word = '하드랜딩' AND related_words = ARRAY['경기', '최종수요', '중간수요', '소프트랜딩']::text[];
+UPDATE public.words SET related_words = ARRAY['블랙 스완']::text[] WHERE id = 900 AND word = '회색 코뿔소' AND related_words = ARRAY['블랙 스완', '가계신용통계']::text[];
+UPDATE public.words SET related_words = '{}'::text[] WHERE id = 990 AND word = '팹리스' AND related_words = ARRAY['이차전지']::text[];
+UPDATE public.words SET related_words = ARRAY['국내총생산(GDP)', '외환보유액']::text[] WHERE id = 1015 AND word = '유량과 저량' AND related_words = ARRAY['국내총생산(GDP)', '외환보유액', '수요의 법칙']::text[];
+UPDATE public.words SET related_words = ARRAY['법정지급준비금', '지급준비제도', '통화승수']::text[] WHERE id = 1135 AND word = '초과지급준비금' AND related_words = ARRAY['법정지급준비금', '지급준비제도', '통화승수', '예대금리차(예대마진)']::text[];
+UPDATE public.words SET related_words = ARRAY['비용인상 인플레이션', '스태그플레이션', '총공급']::text[] WHERE id = 1170 AND word = '소득정책' AND related_words = ARRAY['비용인상 인플레이션', '스태그플레이션', '총공급', '임금피크제']::text[];
+-- 확인: 28이 나와야 한다
+SELECT count(*) AS changed FROM public.words WHERE (id = 8 AND related_words = ARRAY['가상자산', '비트코인']::text[]) OR (id = 38 AND related_words = '{}'::text[]) OR (id = 41 AND related_words = ARRAY['변동금리']::text[]) OR (id = 53 AND related_words = ARRAY['지니계수']::text[]) OR (id = 63 AND related_words = ARRAY['재정수지', '관리재정수지']::text[]) OR (id = 93 AND related_words = ARRAY['선물거래']::text[]) OR (id = 184 AND related_words = ARRAY['외환보유액', '국제통화기금(IMF)']::text[]) OR (id = 307 AND related_words = ARRAY['최종수요', '동행종합지수']::text[]) OR (id = 313 AND related_words = ARRAY['경기', '하드랜딩']::text[]) OR (id = 358 AND related_words = '{}'::text[]) OR (id = 366 AND related_words = ARRAY['이구환신']::text[]) OR (id = 382 AND related_words = ARRAY['지식재산생산물투자']::text[]) OR (id = 417 AND related_words = ARRAY['BIS 자기자본비율', '기본자본(Tier 1)']::text[]) OR (id = 441 AND related_words = ARRAY['최저임금제', '자발적 실업']::text[]) OR (id = 480 AND related_words = ARRAY['공공재']::text[]) OR (id = 509 AND related_words = ARRAY['도덕적 해이', '역선택']::text[]) OR (id = 524 AND related_words = ARRAY['주가지수선물거래', 'MSCI 지수']::text[]) OR (id = 572 AND related_words = ARRAY['전세보증금', '임대인', '임차인', '신용위험(신용리스크)', 'CDS프리미엄']::text[]) OR (id = 609 AND related_words = ARRAY['최저임금제']::text[]) OR (id = 644 AND related_words = ARRAY['소비의 비가역성', '평균소비성향']::text[]) OR (id = 664 AND related_words = ARRAY['녹색GDP']::text[]) OR (id = 665 AND related_words = ARRAY['탄소배출권']::text[]) OR (id = 736 AND related_words = ARRAY['경기', '소프트랜딩', '더블 딥']::text[]) OR (id = 900 AND related_words = ARRAY['블랙 스완']::text[]) OR (id = 990 AND related_words = '{}'::text[]) OR (id = 1015 AND related_words = ARRAY['국내총생산(GDP)', '외환보유액']::text[]) OR (id = 1135 AND related_words = ARRAY['법정지급준비금', '지급준비제도', '통화승수']::text[]) OR (id = 1170 AND related_words = ARRAY['비용인상 인플레이션', '스태그플레이션', '총공급']::text[]);
+COMMIT;

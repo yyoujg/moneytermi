@@ -1,0 +1,36 @@
+.course-node-focus { animation: course-node-focus 3s ease-in-out infinite; }
+.anim-stamp    { animation: stamp var(--dur-slow) var(--ease-spring) both; animation-delay: var(--d, 0s); }
+.course-node-card:active:not(:disabled) {
+  transform: scale(0.99);
+}
+.course-node-current::before { content: none; }
+.course-topic-screen:not([role='status']) { background-image: url('/course/course-learning-background-v1.webp'); background-position: center; background-size: cover; background-repeat: no-repeat; }
+.course-topic-screen .course-topic-summary { padding: var(--space-3) var(--space-5) !important; border: 0; border-bottom: 1px solid var(--color-line); border-radius: 0; background: var(--color-canvas) !important; }
+.course-topic-screen .course-energy-bar { align-items: center; }
+.course-topic-screen .course-topic-summary.sticky { top: calc(var(--size-touch-min) + var(--space-2) * 2); }
+.course-step:not(:last-child)::before { content: ''; position: absolute; bottom: -12px; background: var(--color-line); }
+.course-step[data-step-state='done'] .course-step-marker { border-color: var(--color-neutral-strong); background: transparent; color: var(--color-neutral-strong); }
+.course-step[data-step-state='current'] .course-step-marker { border-color: var(--color-neutral-strong); color: var(--color-neutral-strong); }
+.course-step + .course-step { margin-top: var(--space-3); }
+.course-step:not(:last-child)::before { top: 46px; left: 19px; width: 3px; border-radius: 2px; }
+/* 징검다리: 화면 가운데 줄을 기준으로 좌우로 곡선을 그리며 오가게 놓는다. 엇갈린 돌은 선으로 잇지 않는다.
+   말풍선은 돌 바로 아래, 글자 길이만큼, 꼬리가 위로 돌을 가리킨다 */
+.course-steps .course-step::before { content: none !important; }
+.course-steps .course-step { --step-offset: 0px; display: flex; flex-direction: column; align-items: center; padding-left: 0; }
+/* 8칸 주기 사인 곡선(0 → 60 → 84 → 60 → 0 → -60 → -84 → -60px)으로 부드럽게 휜다 */
+.course-steps .course-step:nth-child(8n + 2), .course-steps .course-step:nth-child(8n + 4) { --step-offset: 60px; }
+.course-steps .course-step:nth-child(8n + 3) { --step-offset: 84px; }
+.course-steps .course-step:nth-child(8n + 6), .course-steps .course-step:nth-child(8n + 8) { --step-offset: -60px; }
+.course-steps .course-step:nth-child(8n + 7) { --step-offset: -84px; }
+.course-steps .course-step:nth-child(8n + 3) .course-step-buddy { --buddy-x: -100px; }
+.course-steps .course-step:nth-child(8n + 7) .course-step-buddy { --buddy-x: 100px; }
+.course-steps .course-step + .course-step { margin-top: var(--space-3); }
+.course-step[data-step-state='done']:not(:last-child)::before { background: var(--color-progress); }
+.course-steps .course-step .course-step-marker { position: relative; width: 72px; height: 72px; margin-top: var(--space-2); margin-left: calc(var(--step-offset) * 2); padding: 0; border: 0; background: transparent; }
+.course-step:has(> .course-step-bubble[data-open='true']) > .course-step-buddy { visibility: hidden; }
+.course-step-bubble:not([data-open='true']) { display: none; }
+button.course-step-marker { cursor: pointer; }
+.course-steps .course-step-marker[data-word-count] { margin-bottom: var(--space-8); }
+.course-node-action[data-completed] { background: var(--color-surface); color: var(--color-ink-2); }
+.course-node-current { border-color: var(--color-accent-line) !important; }
+.course-step[data-step-state='current'] .course-step-marker { outline-color: var(--color-progress); }

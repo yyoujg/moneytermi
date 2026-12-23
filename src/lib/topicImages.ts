@@ -1,23 +1,3 @@
-// 주제 그림(홈 주제 카드·단어 카드 뉴스). 17개 주제 모두 달리 장면 일러스트 public/topics/scenes
-const scene = (slug: string) => `/topics/scenes/topic-${slug}.svg`;
-export const TOPIC_IMAGES: Record<string, string> = {
-  '가계·소비·부동산': scene('household'), '경기·성장·국민소득': scene('growth'), '경제 기초 개념': scene('basics'), '고용·노동·분배': scene('labor'),
-  '국제기구·세계경제': scene('global'), '국제수지·무역·통상': scene('trade'), '금리·통화정책·중앙은행': scene('monetary'), '금융안정·건전성 규제': scene('stability'),
-  '기업·산업·회계': scene('corporate'), '물가·인플레이션': scene('inflation'), '외환·환율': scene('fx'), '은행·금융제도': scene('banking'),
-  '재정·조세·사회보장': scene('fiscal'), '주식·채권시장': scene('stocks-bonds'), '지급결제·화폐': scene('payments'), '파생상품·펀드·투자': scene('investment'),
-  '핀테크·디지털·신산업': scene('fintech'),
-  // TESAT 코스(분야 = 'N일차 제목')는 그날 내용에 가까운 주제 장면을 쓴다
-  '1일차 경제학의 기초와 합리적 선택': scene('basics'), '2일차 수요와 공급': scene('basics'), '3일차 탄력성과 총수입': scene('basics'),
-  '4일차 잉여, 가격통제, 조세와 생산비용': scene('fiscal'), '5일차 시장구조와 게임이론': scene('corporate'), '6일차 소득분배, 시장실패와 정보경제': scene('labor'),
-  '8일차 GDP와 국민소득': scene('growth'), '9일차 총수요와 총공급': scene('growth'), '10일차 환율': scene('fx'),
-  '11일차 화폐, 이자율과 경제정책': scene('monetary'), '12일차 물가, 실업, 경기와 국제경제': scene('inflation'),
-};
-
-// 용어가 속한 코스의 주제 이름. 못 찾으면 undefined
-export const topicOfWord = (wordId: number, courses: { category: string; words: { id: number }[] }[]) =>
-  courses.find(course => course.words.some(w => w.id === wordId))?.category;
-
-
 // 홈 코스 카드 이름: 코스에 든 용어로 지은 짧은 이름. 없으면 난이도로 대신한다
 export const COURSE_NAMES: Record<string, string> = {
   // 2026-12 코스 재편으로 생긴 코스
@@ -51,3 +31,6 @@ export const COURSE_NAMES: Record<string, string> = {
   l4_t14_1: '바젤 자본규제', l4_t14_2: '위험가중자산과 유동성', l4_t15_1: '거액·소액 결제망',
   l4_t15_2: '증권결제와 공동망', l4_t15_3: '청산과 결제시스템', l4_t17_1: '현금흐름 기업가치',
 };
+
+// 코스 표시 이름: 용어로 지은 이름(COURSE_NAMES), 없으면 원래 제목
+export const courseName = (course: { id: string; title: string }) => COURSE_NAMES[course.id] ?? course.title;

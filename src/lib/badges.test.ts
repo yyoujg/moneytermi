@@ -1,11 +1,11 @@
 import { describe, it, expect } from 'vitest';
-import { BADGES, buildBadges, earnedCount } from './badges';
+import { BADGES, buildBadges } from './badges';
 
 const S = (words = 0, streak = 0, xp = 0) => ({ words, streak, xp });
 
 describe('buildBadges', () => {
   it('아무것도 안 했으면 하나도 못 받는다', () => {
-    expect(earnedCount(S())).toBe(0);
+    expect(buildBadges(S()).some(b => b.earned)).toBe(false);
   });
 
   it('기준을 채우면 획득, 못 채우면 미획득', () => {

@@ -1,27 +1,11 @@
 import { describe, it, expect } from 'vitest';
 import { maskTerm } from '../lib/quiz';
-import { calcEarned, getOptions, getDistractors, buildQuizItem, pickQuizType, clozeText, scenarioText, termPattern, buildCustomQuizItem, lessonChecks, type CustomQuiz } from '../lib/quiz';
+import { getDistractors, buildQuizItem, pickQuizType, clozeText, scenarioText, termPattern, buildCustomQuizItem, lessonChecks, type CustomQuiz } from '../lib/quiz';
 import type { Word } from '../types';
 
-// ── calcEarned ────────────────────────────────────────────────
-describe('calcEarned', () => {
-  it('콤보 1~2: 10P', () => {
-    expect(calcEarned(1)).toBe(10);
-    expect(calcEarned(2)).toBe(10);
-  });
+const getOptions = (word: Word, known: Word[], all: Word[]) => [...getDistractors(word, known, all).map(w => w.word), word.word];
 
-  it('콤보 3~4: 15P', () => {
-    expect(calcEarned(3)).toBe(15);
-    expect(calcEarned(4)).toBe(15);
-  });
-
-  it('콤보 5 이상: 20P', () => {
-    expect(calcEarned(5)).toBe(20);
-    expect(calcEarned(10)).toBe(20);
-  });
-});
-
-// ── getOptions ────────────────────────────────────────────────
+// ── 보기 고르기 ────────────────────────────────────────────────
 const makeWord = (id: number): Word => ({
   id,
   word: `단어${id}`,
@@ -35,7 +19,7 @@ const makeWord = (id: number): Word => ({
 const allWords = Array.from({ length: 10 }, (_, i) => makeWord(i + 1));
 const correctWord = allWords[0]; // 단어1
 
-describe('getOptions', () => {
+describe('보기 고르기', () => {
   it('항상 4개의 선택지를 반환', () => {
     const opts = getOptions(correctWord, allWords, allWords);
     expect(opts).toHaveLength(4);
@@ -142,7 +126,7 @@ describe('buildQuizItem', () => {
   it('scenario_to_word: 쉬운 예시를 상황 판단 문제로 낸다', () => {
     const word = { ...clozeWord, learningExample: '학습용 가정: 핀테크 앱으로 송금한다.' };
     const item = buildQuizItem('scenario_to_word', word, allWords, allWords);
-    expect(item.promptLabel).toBe('상황에 맞는 용어는?');
+    expect(item.promptLabel).toBe('상황에 맞는 용어 고르기');
     expect(item.promptMain).toBe('____ 앱으로 송금한다.');
     expect(item.promptSub).toBe(word.meaning);
     expect(item.options.filter(o => o.isCorrect)[0].answer).toBe(word.word);

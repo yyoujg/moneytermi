@@ -1,40 +1,37 @@
 import { forwardRef } from 'react';
 import {
-  BookOpen as BookSvg, BookOpenText as BookTextSvg, Books as BooksSvg, ListChecks as ListChecksSvg,
-  ChartBar as ChartSvg, User as UserSvg, Trophy as TrophySvg, CalendarBlank as CalendarSvg,
-  Wallet as WalletSvg, Newspaper as NewspaperSvg, Gear as GearSvg, Bell as BellSvg, Moon as MoonSvg,
-  SpeakerHigh as SpeakerSvg, MusicNotes as MusicSvg, Vibrate as VibrateSvg, Lightbulb as BulbSvg,
-  Target as TargetSvg, Flame as FlameSvg, Television as TvSvg, SpeakerX as MuteSvg,
-  PencilSimple as PencilSvg, Lock as LockSvg, ArrowRight as ArrowRightSvg, ArrowDown as ArrowDownSvg,
-  CaretRight as CaretRightSvg, CaretLeft as CaretLeftSvg, CaretDown as CaretDownSvg,
-  CaretDoubleUp as CaretDoubleUpSvg, ArrowCounterClockwise as RotateSvg, ArrowSquareOut as ExternalSvg,
-  LinkSimple as LinkSvg, ShareNetwork as ShareSvg, Check as CheckSvg, X as CrossSvg, TrendUp as TrendSvg,
-  Sparkle as SparkleSvg, SealCheck as SealCheckSvg, Info as InfoSvg, WarningCircle as AlertSvg,
-  Question as HelpSvg, Coins as CoinsSvg, Lightning as LightningSvg,
-  type Icon as PhosphorIcon, type IconProps, type IconWeight,
-} from '@phosphor-icons/react';
+  BookOpen as BookSvg, BookOpenText as BookTextSvg, LibraryBig as BooksSvg, ListChecks as ListChecksSvg,
+  ChartColumn as ChartSvg, ChartNoAxesColumnIncreasing as ChartIncreasingSvg, UserRound as UserSvg, Trophy as TrophySvg, CalendarDays as CalendarSvg,
+  WalletCards as WalletSvg, Newspaper as NewspaperSvg, Settings as GearSvg, Bell as BellSvg, Moon as MoonSvg,
+  Volume2 as SpeakerSvg, Music2 as MusicSvg, Vibrate as VibrateSvg, Lightbulb as BulbSvg,
+  Target as TargetSvg, Flame as FlameSvg, Tv as TvSvg, VolumeX as MuteSvg,
+  Pencil as PencilSvg, Lock as LockSvg, LockKeyhole as LockKeyholeSvg, ArrowRight as ArrowRightSvg, ArrowDown as ArrowDownSvg,
+  ChevronRight as CaretRightSvg, ChevronLeft as CaretLeftSvg, ChevronDown as CaretDownSvg,
+  ChevronsUp as CaretDoubleUpSvg, RotateCcw as RotateSvg, ExternalLink as ExternalSvg,
+  Link2 as LinkSvg, Share2 as ShareSvg, Check as CheckSvg, X as CrossSvg, TrendingUp as TrendSvg,
+  Sparkles as SparkleSvg, BadgeCheck as SealCheckSvg, Info as InfoSvg, CircleAlert as AlertSvg,
+  CircleHelp as HelpSvg, Coins as CoinsSvg, Zap as LightningSvg, Search as SearchSvg, LoaderCircle as LoaderSvg,
+  type LucideIcon, type LucideProps,
+} from 'lucide-react';
 
-// 이전 선 아이콘 호출부가 넘기던 선 굵기 props는 받아서 버린다.
-export type LineIconProps = IconProps & { strokeWidth?: number | string; absoluteStrokeWidth?: boolean };
+export type LineIconProps = LucideProps;
 
-// 일반 아이콘은 현재 글자색을 따르는 보통 굵기 선형이다. 작은 조작 표시만 굵은 선을 쓴다.
-const createIcon = (Icon: PhosphorIcon, name: string, defaultSize = 24, weight: IconWeight = 'regular') => {
-  const Line = forwardRef<SVGSVGElement, LineIconProps>(({ strokeWidth, absoluteStrokeWidth, size = defaultSize, ...props }, ref) => {
-    void [strokeWidth, absoluteStrokeWidth];
-    return <Icon weight={weight} color="currentColor" aria-hidden="true" focusable="false" size={size} data-icon={name} {...props} ref={ref} />;
-  });
+// 일반 아이콘은 가는 선(1.75), 작은 조작 표시는 굵은 선(2.5)으로 위계를 나눈다. 호출부 strokeWidth가 이긴다.
+const createIcon = (Icon: LucideIcon, name: string, defaultSize = 24, defaultStroke = 1.75) => {
+  const Line = forwardRef<SVGSVGElement, LineIconProps>(({ size = defaultSize, strokeWidth = defaultStroke, ...props }, ref) =>
+    <Icon aria-hidden="true" focusable="false" size={size} strokeWidth={strokeWidth} data-icon={name} {...props} ref={ref} />);
   Line.displayName = name;
   return Line;
 };
 // 작은 조작 표시는 크기 토큰 20px에서 굵은 선으로 그린다.
-const createControl = (Icon: PhosphorIcon, name: string) => createIcon(Icon, name, 20, 'bold');
+const createControl = (Icon: LucideIcon, name: string) => createIcon(Icon, name, 20, 2.5);
 
 export const BookOpen = createIcon(BookSvg, 'BookOpen');
 export const BookOpenText = createIcon(BookTextSvg, 'BookOpenText');
 export const LibraryBig = createIcon(BooksSvg, 'LibraryBig');
 export const ListChecks = createIcon(ListChecksSvg, 'ListChecks');
 export const BarChart3 = createIcon(ChartSvg, 'BarChart3');
-export const ChartNoAxesColumnIncreasing = createIcon(ChartSvg, 'ChartNoAxesColumnIncreasing');
+export const ChartNoAxesColumnIncreasing = createIcon(ChartIncreasingSvg, 'ChartNoAxesColumnIncreasing');
 export const UserRound = createIcon(UserSvg, 'UserRound');
 export const Trophy = createIcon(TrophySvg, 'Trophy');
 export const CalendarDays = createIcon(CalendarSvg, 'CalendarDays');
@@ -56,7 +53,7 @@ export const Lightning = createIcon(LightningSvg, 'Lightning');
 
 export const Pencil = createControl(PencilSvg, 'Pencil');
 export const Lock = createControl(LockSvg, 'Lock');
-export const LockKeyhole = createControl(LockSvg, 'LockKeyhole');
+export const LockKeyhole = createControl(LockKeyholeSvg, 'LockKeyhole');
 export const ArrowRight = createControl(ArrowRightSvg, 'ArrowRight');
 export const ArrowDown = createControl(ArrowDownSvg, 'ArrowDown');
 export const ChevronRight = createControl(CaretRightSvg, 'ChevronRight');
@@ -68,6 +65,7 @@ export const ExternalLink = createControl(ExternalSvg, 'ExternalLink');
 export const Link2 = createControl(LinkSvg, 'Link2');
 export const Share2 = createControl(ShareSvg, 'Share2');
 export const Check = createControl(CheckSvg, 'Check');
+export const Search = createControl(SearchSvg, 'Search');
 export const X = createControl(CrossSvg, 'X');
 export const TrendingUp = createControl(TrendSvg, 'TrendingUp');
 export const Sparkles = createControl(SparkleSvg, 'Sparkles');
@@ -75,3 +73,4 @@ export const BadgeCheck = createControl(SealCheckSvg, 'BadgeCheck');
 export const Info = createControl(InfoSvg, 'Info');
 export const AlertCircle = createControl(AlertSvg, 'AlertCircle');
 export const CircleHelp = createControl(HelpSvg, 'CircleHelp');
+export const LoaderCircle = createControl(LoaderSvg, 'LoaderCircle');

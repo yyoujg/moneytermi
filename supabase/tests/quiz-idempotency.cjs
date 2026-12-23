@@ -26,7 +26,7 @@ const env = {
   PGOPTIONS: '-c statement_timeout=45000 -c lock_timeout=30000 -c log_statement=none -c log_min_error_statement=panic -c log_error_verbosity=terse',
 };
 const args = ['-X', '-w', '-v', 'ON_ERROR_STOP=1', '-v', 'VERBOSITY=terse', '-Atq'];
-const source = path.resolve(__dirname, '..');
+const source = path.resolve(__dirname, '..', 'migrations');
 const migrationPath = path.join(source, 'migration_quiz_answer_idempotency_v2.sql');
 const rollbackPath = path.join(source, 'rollback_quiz_answer_idempotency_v2.sql');
 const migration = fs.readFileSync(migrationPath, 'utf8');

@@ -15,7 +15,6 @@ const mocks = vi.hoisted(() => ({
   profileUpdate: vi.fn(),
   profileUpdateEq: vi.fn(),
   profileUpdateSelect: vi.fn(),
-  boost: vi.fn(),
   missionClaim: vi.fn(),
   feedback: vi.fn(),
   analytics: vi.fn(),
@@ -99,7 +98,6 @@ vi.mock('../lib/supabase', () => {
     rpc: (name: string, args?: unknown) => {
       mocks.rpc(name, args);
       if (name === 'checkin') return Promise.resolve({ data: null, error: null });
-      if (name === 'buy_boost') return Promise.resolve().then(() => mocks.boost());
       if (name === 'claim_mission_reward') return Promise.resolve().then(() => mocks.missionClaim(args));
       if (name !== 'submit_quiz_answer_once') throw new Error(`허용되지 않은 RPC: ${name}`);
       const promise = Promise.resolve().then(() => mocks.quiz(args));
@@ -178,9 +176,8 @@ beforeEach(() => {
   mocks.progress = [{ word_id: 1, status: 'known', ease: 2.5, interval_d: 3, reps: 2,
     due_date: addDays(new Date(), -1), last_grade: 2 }];
   mocks.signals.length = 0;
-  mocks.profileRead.mockReset().mockResolvedValue({ data: { points: 100, xp: 20, boost_until: null }, error: null });
+  mocks.profileRead.mockReset().mockResolvedValue({ data: { points: 100, xp: 20 }, error: null });
   mocks.profileUpdate.mockReset().mockResolvedValue({ data: [], error: null });
-  mocks.boost.mockReset().mockResolvedValue({ data: null, error: null });
   mocks.missionClaim.mockReset().mockResolvedValue({ data: null, error: null });
   mocks.upsert.mockReset().mockResolvedValue({ data: null, error: null });
   mocks.quiz.mockReset().mockResolvedValue({ data: valid(), error: null });
@@ -229,7 +226,7 @@ describe('AppProvider 출석 예약 수명', () => {
     expect(current.attendanceDates).toEqual([toDateStr()]);
     expect(mocks.rpc.mock.calls.filter(([name]) => name === 'checkin')).toHaveLength(1);
 
-    await act(async () => { current.setPoints(points => points + 1); });
+    await act(async () => { await current.submitQuizAnswer(1, '단어', 'mc', false, false); });
     expect(current.attendanceDates).toEqual([toDateStr()]);
     expect(mocks.rpc.mock.calls.filter(([name]) => name === 'checkin')).toHaveLength(1);
   });
@@ -452,14 +449,12 @@ describe('AppProvider 사용자 전환 중 늦은 응답', () => {
 
 
 // 저장 결과 계약 회귀: 실제 AppProvider를 유지하고 외부 DB 허용 목록만 확장한다.
-const boostData = () => ({ points: 40, boost_until: '2026-10-16T04:00:00Z' });
-const boostWallet = () => ({ points: current.points, xp: current.xp, boostUntil: current.boostUntil });
+const balance = () => ({ points: current.points, xp: current.xp });
 const rpcCalls = (name: string) => mocks.rpc.mock.calls.filter(([called]) => called === name);
 
 async function completeQuizMission() {
-  await act(async () => {
-    current.setMissions(prev => ({ ...prev, m3: { ...prev.m3, current: prev.m3.target } }));
-  });
+  mocks.quiz.mockResolvedValue({ data: valid({ points: 100, xp: 20, m3_current: current.missions.m3.target }), error: null });
+  await act(async () => { await current.submitQuizAnswer(1, '단어', 'mc', false, false); });
 }
 
 describe('AppProvider 이모지 저장 결과 계약', () => {
@@ -514,83 +509,6 @@ describe('AppProvider 이모지 저장 결과 계약', () => {
   });
 });
 
-describe('AppProvider 부스트 구매 결과 계약', () => {
-  it('진행 중 재요청은 pending이며 추가 호출·낙관적 갱신 없이 성공 지갑만 반영한다', async () => {
-    await mount();
-    const before = boostWallet();
-    const response = deferred<DbResponse>();
-    mocks.boost.mockReturnValueOnce(response.promise);
-    let pending!: ReturnType<Context['buyBoost']>;
-    const initialBuy = current.buyBoost;
-    await act(async () => { pending = initialBuy(); });
-    await act(async () => {
-      expect(await current.buyBoost()).toBe('pending');
-      expect(await initialBuy()).toBe('pending');
-    });
-    expect(rpcCalls('buy_boost')).toHaveLength(1);
-    expect(boostWallet()).toEqual(before);
-    expect(mocks.analytics).not.toHaveBeenCalledWith('boost_buy');
-    const data = boostData();
-    await act(async () => {
-      response.resolve({ data, error: null });
-      expect(await pending).toBe('ok');
-    });
-    expect(boostWallet()).toEqual({ points: data.points, xp: before.xp, boostUntil: Date.parse(data.boost_until) });
-    expect(mocks.analytics.mock.calls.filter(([name]) => name === 'boost_buy')).toHaveLength(1);
-  });
-
-  it.each([
-    ['명시 포인트 부족', 'insufficient points', 'points'],
-    ['이미 활성화됨', 'boost already active', 'active'],
-    ['일반 서버 오류', 'server unavailable', 'fail'],
-    ['통신 오류', 'Failed to fetch', 'fail'],
-    ['인증 오류', 'permission denied', 'fail'],
-    ['모호한 포인트 오류', 'points service unavailable', 'fail'],
-  ] as const)('%s는 %s 오류에서 %s를 반환하고 지갑을 보존한다', async (_label, message, expected) => {
-    await mount();
-    const before = boostWallet();
-    mocks.boost.mockResolvedValueOnce({ data: boostData(), error: { message } });
-    await act(async () => { expect(await current.buyBoost()).toBe(expected); });
-    expect(boostWallet()).toEqual(before);
-    expect(mocks.analytics).not.toHaveBeenCalledWith('boost_buy');
-    mocks.boost.mockResolvedValueOnce({ data: boostData(), error: null });
-    await act(async () => { expect(await current.buyBoost()).toBe('ok'); });
-    expect(rpcCalls('buy_boost')).toHaveLength(2);
-  });
-
-  it('요청이 throw되어도 fail이고 지갑을 보존하며 잠금 해제 후 재시도할 수 있다', async () => {
-    await mount();
-    const before = boostWallet();
-    mocks.boost.mockRejectedValueOnce(new Error('insufficient points: 연결 예외는 잔액 부족으로 확정하지 않음'));
-    await act(async () => { expect(await current.buyBoost()).toBe('fail'); });
-    expect(boostWallet()).toEqual(before);
-    mocks.boost.mockResolvedValueOnce({ data: boostData(), error: null });
-    await act(async () => { expect(await current.buyBoost()).toBe('ok'); });
-    expect(rpcCalls('buy_boost')).toHaveLength(2);
-  });
-
-  it.each([
-    ['null', null], ['빈 객체', {}], ['문자열', 'ok'],
-    ['포인트 누락', { boost_until: boostData().boost_until }],
-    ['문자열 포인트', { ...boostData(), points: '40' }],
-    ['음수 포인트', { ...boostData(), points: -1 }],
-    ['소수 포인트', { ...boostData(), points: 1.5 }],
-    ['비정상 포인트', { ...boostData(), points: NaN }],
-    ['안전 정수 초과', { ...boostData(), points: Number.MAX_SAFE_INTEGER + 1 }],
-    ['만료 시각 누락', { points: 40 }],
-    ['잘못된 만료 시각', { ...boostData(), boost_until: 'not-a-date' }],
-    ['숫자 만료 시각', { ...boostData(), boost_until: Date.now() }],
-  ])('%s 응답은 fail이고 지갑·부스트를 바꾸지 않는다', async (_label, data) => {
-    await mount();
-    const before = boostWallet();
-    mocks.boost.mockResolvedValueOnce({ data, error: null });
-    await act(async () => { expect(await current.buyBoost()).toBe('fail'); });
-    expect(boostWallet()).toEqual(before);
-    expect(mocks.analytics).not.toHaveBeenCalledWith('boost_buy');
-  });
-});
-
-
 describe('AppProvider 미션 보상 수령 결과 계약', () => {
   it('미달성·없는 미션은 null이며 수령 중 집합이 비어 있고 RPC를 보내지 않는다', async () => {
     await mount();
@@ -606,7 +524,7 @@ describe('AppProvider 미션 보상 수령 결과 계약', () => {
 
   it('자동 수령 중 수동·효과 재실행은 pending이며 추가 RPC와 중복 축하 없이 성공한다', async () => {
     await mount();
-    const before = boostWallet();
+    const before = balance();
     const response = deferred<DbResponse>();
     mocks.missionClaim.mockReturnValueOnce(response.promise);
     await completeQuizMission();
@@ -614,26 +532,26 @@ describe('AppProvider 미션 보상 수령 결과 계약', () => {
     const pendingIds = current.claimingMissionIds;
     const initialClaim = current.claimReward;
     expect(current.missions.m3.isRewarded).toBe(false);
-    expect(boostWallet()).toEqual(before);
+    expect(balance()).toEqual(before);
     expect(current.missionRewards).toEqual([]);
     expect(mocks.feedback).not.toHaveBeenCalled();
     await act(async () => {
       expect(await initialClaim('m3')).toBe('pending');
       expect(await current.claimReward('m3')).toBe('pending');
       // missions 의존 효과가 다시 실행되어도 동일 보상은 이미 진행 중이다.
-      current.setMissions(prev => ({ ...prev, m1: { ...prev.m1, current: 2 } }));
+      await current.submitQuizAnswer(1, '단어', 'mc', false, false);
     });
     expect(rpcCalls('claim_mission_reward')).toHaveLength(1);
     expect(mocks.missionClaim).toHaveBeenCalledExactlyOnceWith({ p_mission_id: 'm3', p_date: toDateStr() });
     expect(current.missionRewards).toEqual([]);
     expect(mocks.feedback).not.toHaveBeenCalled();
     await act(async () => { response.resolve({ data: { points: 130, xp: 37 }, error: null }); });
-    expect(boostWallet()).toEqual({ points: 130, xp: 37, boostUntil: before.boostUntil });
+    expect(balance()).toEqual({ points: 130, xp: 37 });
     expect(current.missions.m3.isRewarded).toBe(true);
     expect([...current.claimingMissionIds]).toEqual([]);
     expect(current.claimingMissionIds).not.toBe(pendingIds);
     expect([...pendingIds]).toEqual(['m3']);
-    expect(current.missionRewards).toEqual([{ xp: 17, missionTitle: '정답' }]);
+    expect(current.missionRewards).toEqual([{ xp: 17, title: current.missions.m3.title }]);
     expect(mocks.feedback).toHaveBeenCalledTimes(1);
     expect(mocks.analytics.mock.calls.filter(([name]) => name === 'mission_reward_claim')).toHaveLength(1);
     await act(async () => { expect(await current.claimReward('m3')).toBeNull(); });
@@ -644,7 +562,7 @@ describe('AppProvider 미션 보상 수령 결과 계약', () => {
 
   it.each(['DB 오류', '요청 거절', '응답 누락'] as const)('자동 수령 %s 뒤 잠금을 해제하고 수동 실패는 null, 수동 재시도는 성공한다', async failure => {
     await mount();
-    const before = boostWallet();
+    const before = balance();
     if (failure === '요청 거절') mocks.missionClaim.mockRejectedValue(new Error('연결 실패'));
     else mocks.missionClaim.mockResolvedValue({
       data: failure === 'DB 오류' ? { points: 999, xp: 999 } : null,
@@ -654,19 +572,19 @@ describe('AppProvider 미션 보상 수령 결과 계약', () => {
     expect(rpcCalls('claim_mission_reward')).toHaveLength(1);
     expect([...current.claimingMissionIds]).toEqual([]);
     expect(current.missions.m3.isRewarded).toBe(false);
-    expect(boostWallet()).toEqual(before);
+    expect(balance()).toEqual(before);
     expect(current.missionRewards).toEqual([]);
     expect(mocks.feedback).not.toHaveBeenCalled();
     await act(async () => { expect(await current.claimReward('m3')).toBeNull(); });
     expect(rpcCalls('claim_mission_reward')).toHaveLength(2);
     expect([...current.claimingMissionIds]).toEqual([]);
-    expect(boostWallet()).toEqual(before);
+    expect(balance()).toEqual(before);
     mocks.missionClaim.mockResolvedValueOnce({ data: { points: 130, xp: 37 }, error: null });
     await act(async () => { expect(await current.claimReward('m3')).toEqual({ xpGained: 17 }); });
     expect(rpcCalls('claim_mission_reward')).toHaveLength(3);
     expect([...current.claimingMissionIds]).toEqual([]);
     expect(current.missions.m3.isRewarded).toBe(true);
-    expect(boostWallet()).toEqual({ points: 130, xp: 37, boostUntil: before.boostUntil });
+    expect(balance()).toEqual({ points: 130, xp: 37 });
     // 수동 수령은 호출자가 축하를 담당하고 자동 축하 대기열을 중복 추가하지 않는다.
     expect(current.missionRewards).toEqual([]);
     expect(mocks.feedback).not.toHaveBeenCalled();
@@ -678,9 +596,8 @@ describe('AppProvider 미션 보상 수령 결과 계약', () => {
     ['동일 XP', { points: 130, xp: 20 }, 0, 20],
     ['XP 누락의 기존 기본 보상', { points: 130 }, MISSION_XP, 20 + MISSION_XP],
   ])('%s의 기존 지급 공식을 유지한다', async (_label, data, xpGained, finalXp) => {
-    mocks.profileRead.mockResolvedValue({ data: { points: 100, xp: 20, boost_until: boostData().boost_until }, error: null });
+    mocks.profileRead.mockResolvedValue({ data: { points: 100, xp: 20 }, error: null });
     await mount();
-    const beforeBoost = current.boostUntil;
     // 최초 자동 수령만 실패시켜 다음 호출의 반환값을 수동으로 검사한다.
     mocks.missionClaim.mockResolvedValueOnce({ data: null, error: { message: '아직 서버에 진행도 미반영' } });
     await completeQuizMission();
@@ -688,7 +605,6 @@ describe('AppProvider 미션 보상 수령 결과 계약', () => {
     await act(async () => { expect(await current.claimReward('m3')).toEqual({ xpGained }); });
     expect(current.xp).toBe(finalXp);
     expect(current.points).toBe(130);
-    expect(current.boostUntil).toBe(beforeBoost);
     expect(current.missions.m3.reward).toBe(30);
     expect(current.missions.m3.isRewarded).toBe(true);
     expect([...current.claimingMissionIds]).toEqual([]);

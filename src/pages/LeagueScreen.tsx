@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { BottomSheet, TextButton, Spacing } from '@toss/tds-mobile';
 import { GROWTH_STAGES, getGrowthStage } from '../constants';
 import { useAppContext } from '../context/AppContext';
@@ -6,11 +7,13 @@ import { useAuth } from '../hooks/useAuth';
 import { supabase, getGuestClient } from '../lib/supabase';
 import { Card } from '../components/ui/Card';
 import { ActionButton } from '../components/ui/ActionButton';
-import { LeagueRules } from '../components/LeagueRules';
-import { ProfileAvatar } from '../components/ProfileAvatar';
-import { StageIcon } from '../components/StageGlyph';
+import { LeagueRules } from '../components/league/LeagueRules';
+import { ProfileAvatar } from '../components/ui/ProfileAvatar';
+import { StageIcon } from '../components/league/StageGlyph';
 import { LeagueRankBadge } from '../components/league/LeagueRankBadge';
 import { timeLeftLabel } from '../lib/league';
+import { avatarId } from '../lib/profileAvatars';
+import './LeagueScreen.css';
 
 type Row = { rank: number; nickname: string; emoji: string; points: number; is_me: boolean };
 type MyRank = { rank: number | null; total: number; points: number };
@@ -22,7 +25,13 @@ const LeagueScreen = () => {
   const [mine, setMine] = useState<MyRank | null>(null);
   const [failed, setFailed] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
-  const [sheet, setSheet] = useState<'rules' | null>(null);
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [sheet, setSheet] = useState<'rules' | null>(() => location.state?.showLeagueRules ? 'rules' : null);
+  useEffect(() => {
+    if (!location.state?.showLeagueRules) return;
+    navigate('/league', { replace: true, state: null });
+  }, [location.state, navigate]);
   useEffect(() => {
     // current_profile_id()는 x-guest-token 헤더로 나를 찾는다. 기본 클라이언트면 내 순위가 null이다.
     const db = guestToken ? getGuestClient(guestToken) : supabase;
@@ -79,7 +88,7 @@ const LeagueScreen = () => {
 
         {failed && (
           <div className="flex flex-col items-center gap-3 py-6">
-            <p className="text-sm text-[var(--color-ink-3)] text-center">순위를 불러오지 못했어</p>
+            <p className="text-sm text-[var(--color-ink-3)] text-center">순위 불러오기 실패</p>
             <ActionButton tone="soft" onClick={() => { setFailed(false); setRows(null); setReloadKey(key => key + 1); }}>다시 시도</ActionButton>
           </div>
         )}
@@ -93,13 +102,15 @@ const LeagueScreen = () => {
         )}
 
         {!failed && rows?.length === 0 && (
-          <p className="py-6 text-sm text-[var(--color-ink-3)] text-center">이번 주 리그, 첫 주인공은 누구?<br />XP 쌓고 첫 순위에 이름 올려봐!</p>
+          <p className="py-6 text-sm text-[var(--color-ink-3)] text-center">이번 주 참여자 없음</p>
         )}
 
 
         {!failed && rows && rows.length > 0 && (
           <Card pad="none" className="league-ranking-list overflow-hidden">
-            {rows.map((r, i) => (
+            {rows.map((r, i) => {
+              const avatar = r.is_me ? myEmoji : r.emoji;
+              return (
               <div
                 key={`${r.rank}-${i}`}
                 className={`league-ranking-row anim-fade-up${r.is_me ? ' is-me' : ''}`}
@@ -107,13 +118,14 @@ const LeagueScreen = () => {
                 style={{ '--i': i } as React.CSSProperties}
               >
                 <LeagueRankBadge rank={r.rank} />
-                <ProfileAvatar name={r.is_me ? (user?.nickname ?? r.nickname) : r.nickname} size={56} avatar={r.is_me ? myEmoji : r.emoji} />
+                <ProfileAvatar name={r.is_me ? (user?.nickname ?? r.nickname) : r.nickname} size={56} avatar={avatarId(avatar) ? avatar : 'otter:happy'} />
                 <span className="league-rank-name">
                   {r.is_me ? (user?.nickname ?? r.nickname) : r.nickname}
                 </span>
                 <span className="league-rank-xp"><span>{r.points.toLocaleString()}</span><span className="league-rank-xp-unit">XP</span></span>
               </div>
-            ))}
+              );
+            })}
 
             {/* 10위 밖이면 내 순위를 맨 아래에 따로 붙인다 */}
             {mine?.rank != null && !rows.some(r => r.is_me) && (
@@ -121,7 +133,7 @@ const LeagueScreen = () => {
                 className="league-ranking-row is-me is-own-separate"
               >
                 <LeagueRankBadge rank={mine.rank} />
-                <ProfileAvatar name={user?.nickname ?? '나'} size={56} avatar={myEmoji} />
+                <ProfileAvatar name={user?.nickname ?? '나'} size={56} avatar={avatarId(myEmoji) ? myEmoji : 'otter:happy'} />
                 <span className="league-rank-name">{user?.nickname ?? '나'}</span>
                 <span className="league-rank-xp"><span>{mine.points.toLocaleString()}</span><span className="league-rank-xp-unit">XP</span></span>
               </div>
@@ -129,7 +141,7 @@ const LeagueScreen = () => {
           </Card>
         )}
         {!failed && rows && rows.length > 0 && mine && mine.rank == null && !rows.some(r => r.is_me) && (
-          <p className="py-4 text-sm text-[var(--color-ink-3)] text-center">이번 주 XP를 모으면 내 순위도 생겨!</p>
+          <p className="py-4 text-sm text-[var(--color-ink-3)] text-center">XP를 얻으면 순위 표시</p>
         )}
 
         <Spacing size={8} />

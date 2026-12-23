@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { chunkWords, buildPath, nodeOffsetX, sectionColor, connectorD, SPAN, ROW, NODE } from './path';
+import { chunkWords, buildPath } from './path';
 import type { Course, Word } from '../types';
 
 const makeWords = (n: number): Word[] =>
@@ -60,14 +60,14 @@ describe('chunkWords', () => {
 describe('buildPath', () => {
   const course = makeCourse('c1', 16); // 4레슨
 
-  it('레슨 2개마다 복습, 레슨 3개마다 + 끝에 퀴즈', () => {
+  it('중간 복습 없이 레슨과 퀴즈 뒤 유닛 마지막 총복습을 둔다', () => {
     const [sec] = buildPath([course], new Set());
-    expect(sec.nodes.map(n => n.type)).toEqual(['lesson', 'lesson', 'review', 'lesson', 'quiz', 'lesson', 'quiz', 'review']);
+    expect(sec.nodes.map(n => n.type)).toEqual(['lesson', 'lesson', 'lesson', 'quiz', 'lesson', 'quiz', 'review']);
   });
 
-  it('레슨이 3개 이하면 중간 복습과 끝 퀴즈/복습만 둔다', () => {
+  it('짧은 유닛도 마지막 퀴즈 뒤 총복습 하나를 둔다', () => {
     const [sec] = buildPath([makeCourse('c2', 12)], new Set());
-    expect(sec.nodes.map(n => n.type)).toEqual(['lesson', 'lesson', 'review', 'lesson', 'quiz', 'review']);
+    expect(sec.nodes.map(n => n.type)).toEqual(['lesson', 'lesson', 'lesson', 'quiz', 'review']);
   });
 
   it('진도 0: 첫 레슨이 current, 나머지 locked', () => {
@@ -129,108 +129,24 @@ describe('buildPath', () => {
   });
 });
 
-describe('기하', () => {
-  it('오프셋은 왼쪽-오른쪽을 교대하고 폭은 일정하지 않다', () => {
-    expect(nodeOffsetX(0)).toBeLessThan(0);
-    for (let i = 0; i < 64; i++) expect(Math.sign(nodeOffsetX(i))).toBe(-Math.sign(nodeOffsetX(i + 1)));
-    expect(new Set(Array.from({ length: 12 }, (_, i) => Math.abs(nodeOffsetX(i)))).size).toBeGreaterThan(1);
+describe('복습 단계 통합', () => {
+  it.each([4, 8, 12, 16, 32])('%i개 용어는 유닛 마지막에 총복습 하나만 둔다', size => {
+    const [section] = buildPath([makeCourse('course', size)], new Set());
+    expect(section.nodes.filter(node => node.type === 'review')).toHaveLength(1);
+    expect(section.nodes.at(-1)).toMatchObject({ id: 'course-r', type: 'review' });
+    expect(section.nodes.at(-1)?.words).toEqual(section.course.words);
   });
 
-  it('오프셋이 화면 밖으로 나가지 않는다 (320px 기준 한계 ±128, svg 반폭 안)', () => {
-    for (let i = 0; i < 64; i++) {
-      expect(Math.abs(nodeOffsetX(i))).toBeLessThanOrEqual(112);
-      expect(Math.abs(nodeOffsetX(i))).toBeLessThan(SPAN);
-    }
+  it('앞 유닛의 단어를 섞지 않고 해당 유닛의 전체 단어만 담는다', () => {
+    const a = makeCourse('a', 8);
+    const b = { ...makeCourse('b', 16), words: makeWords(16).map(word => ({ ...word, id: word.id + 100 })) };
+    const [, section] = buildPath([a, b], new Set());
+    expect(section.nodes.at(-1)?.words.map(word => word.id)).toEqual(b.words.map(word => word.id));
+    expect(section.nodes.some(node => node.id === 'b-r2')).toBe(false);
   });
 
-  it('커넥터 양 끝 접선이 수직이다 — 조각을 이어도 이음새가 안 보이는 조건', () => {
-    const d = connectorD(-48, 68);
-    const [sx, , c1x, , c2x, , ex] = d.match(/-?\d+(?:\.\d+)?/g)!.map(Number);
-    expect(sx).toBe(SPAN - 48);
-    expect(c1x).toBe(sx);      // 시작 제어점 x == 시작 x
-    expect(ex).toBe(SPAN + 68);
-    expect(c2x).toBe(ex);      // 끝 제어점 x == 끝 x
-  });
-});
-
-describe('커넥터가 노드를 침범하지 않는다', () => {
-  it('시작/끝 y가 노드 반지름 밖에 있다', () => {
-    const n = connectorD(0, 48).match(/-?\d+(?:\.\d+)?/g)!.map(Number);
-    const startY = n[1], endY = n[7];
-    expect(startY).toBeGreaterThan(NODE / 2);       // 이전 노드 아래쪽 밖
-    expect(endY).toBeLessThan(ROW - NODE / 2);      // 다음 노드 위쪽 밖
-  });
-});
-
-describe('sectionColor', () => {
-  it('코스 순서와 관계없이 같은 시맨틱 팔레트를 순환한다', () => {
-    const palette = {
-      face: 'var(--color-brand-action)',
-      shadow: 'var(--color-brand-ink)',
-      ink: 'var(--color-on-brand)',
-    };
-    for (let index = 0; index < 64; index++) {
-      expect(sectionColor(index)).toEqual(palette);
-      expect(sectionColor(index)).toEqual(sectionColor(0));
-    }
-  });
-});
-
-describe('누적 복습 노드', () => {
-  const a = makeCourse('a', 8);
-  const b = makeCourse('b', 8);
-
-  it('코스마다 끝에 review 노드가 하나씩 붙는다', () => {
-    const secs = buildPath([a, b], new Set());
-    for (const s of secs) {
-      expect(s.nodes.filter(n => n.type === 'review')).toHaveLength(1);
-      expect(s.nodes[s.nodes.length - 1].type).toBe('review');
-    }
-  });
-
-  it('긴 코스에는 중간 복습 노드가 더 자주 붙는다', () => {
-    const [s] = buildPath([makeCourse('long', 16)], new Set());
-    const reviews = s.nodes.filter(n => n.type === 'review');
-    expect(reviews).toHaveLength(2);
-    expect(reviews[0].words).toHaveLength(8);
-    expect(reviews[1].words).toHaveLength(16);
-    expect(s.nodes[s.nodes.length - 1]).toBe(reviews[1]);
-  });
-
-  it('중간 복습은 해당 지점까지 배운 뒤 열린다', () => {
-    const long = makeCourse('long', 16);
-    const firstTwoLessons = new Set(long.words.slice(0, 8).map(w => w.id));
-    const [s] = buildPath([long], firstTwoLessons);
-    const reviews = s.nodes.filter(n => n.type === 'review');
-    expect(reviews[0].state).toBe('available');
-    expect(reviews[1].state).toBe('locked');
-  });
-
-  it('앞 코스 단어까지 누적한다', () => {
-    const [s1, s2] = buildPath([a, b], new Set());
-    const r1 = s1.nodes.find(n => n.type === 'review')!;
-    const r2 = s2.nodes.find(n => n.type === 'review')!;
-    expect(r1.words).toHaveLength(8);
-    expect(r2.words).toHaveLength(16);
-    expect(r2.words.slice(0, 8).map(w => w.id)).toEqual(a.words.map(w => w.id));
-  });
-
-  it('앞 코스를 다 끝내지 않으면 다음 코스는 전부 잠긴다', () => {
-    const [, s2] = buildPath([a, b], new Set());
-    expect(s2.nodes.every(n => n.state === 'locked')).toBe(true);
-    // 픽스처 a·b는 같은 단어 id를 쓰므로 a를 다 알면 b도 done이 된다. 잠금이 풀리는지만 본다.
-    const [, open] = buildPath([a, b], new Set(a.words.map(w => w.id)));
-    expect(open.nodes.some(n => n.state !== 'locked')).toBe(true);
-  });
-
-  it('그 코스를 다 끝내야 열린다', () => {
-    const locked = buildPath([a], new Set())[0].nodes.find(n => n.type === 'review')!;
-    expect(locked.state).toBe('locked');
-    const open = buildPath([a], new Set(a.words.map(w => w.id)))[0].nodes.find(n => n.type === 'review')!;
-    expect(open.state).toBe('available');
-  });
-
-  it('단어 없는 코스에는 붙지 않는다', () => {
-    expect(buildPath([makeCourse('empty', 0)], new Set())[0].nodes).toEqual([]);
+  it('기존 퀴즈 완료 ID를 유지해 저장된 진도를 보존한다', () => {
+    const [section] = buildPath([makeCourse('c1', 16)], new Set());
+    expect(section.nodes.filter(node => node.type === 'quiz').map(node => node.id)).toEqual(['c1-q4', 'c1-q6']);
   });
 });

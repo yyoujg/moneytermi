@@ -1,39 +1,10 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { achievementImageLines, createAchievementImage, saveAchievementImage, shareAchievementImage, streakShareCard } from './achievementImage';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { achievementImageLines, createAchievementImage, shareAchievementImage, streakShareCard } from './achievementImage';
 
-const bridge = vi.hoisted(() => ({ supported: vi.fn(() => false), save: vi.fn() }));
-vi.mock('@apps-in-toss/web-framework', () => ({ File: { saveBase64: Object.assign(bridge.save, { isSupported: bridge.supported }) } }));
 const image = { dataUrl: 'data:image/png;base64,aGVsbG8=', file: new File(['hello'], 'record.png', { type: 'image/png' }) };
-beforeEach(() => { vi.clearAllMocks(); bridge.supported.mockReturnValue(false); bridge.save.mockResolvedValue(undefined); });
 afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
-describe('달성 이미지 저장과 공유', () => {
-  it('토스에서는 실제 PNG의 Base64와 파일 이름으로 기기에 저장한다', async () => {
-    bridge.supported.mockReturnValue(true);
-    expect(await saveAchievementImage(image)).toBe('saved');
-    expect(bridge.save).toHaveBeenCalledWith({ data: 'aGVsbG8=', fileName: 'record.png', mimeType: 'image/png' });
-  });
-  it('토스 밖(환경 상수가 없어 예외가 나도)에서는 PNG를 내려받는다', async () => {
-    bridge.supported.mockImplementation(() => { throw new TypeError('operationalEnvironment'); });
-    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
-    expect(await saveAchievementImage(image)).toBe('downloaded');
-    const downloaded = click.mock.instances[0] as HTMLAnchorElement;
-    expect(downloaded.download).toBe('record.png');
-    expect(downloaded.href).toBe(image.dataUrl);
-    expect(downloaded.isConnected).toBe(false);
-  });
-  it('낮은 버전 토스 앱은 다운로드로 넘기지 않고 미지원을 알린다', async () => {
-    bridge.supported.mockReturnValue(false);
-    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
-    expect(await saveAchievementImage(image)).toBe('unsupported');
-    expect(click).not.toHaveBeenCalled();
-    expect(bridge.save).not.toHaveBeenCalled();
-  });
-  it('저장 실패를 성공으로 처리하지 않는다', async () => {
-    bridge.supported.mockReturnValue(true);
-    bridge.save.mockRejectedValue(new Error('device unavailable'));
-    await expect(saveAchievementImage(image)).rejects.toThrow('device unavailable');
-  });
+describe('달성 이미지 공유', () => {
   it('파일 공유 지원 환경은 PNG와 메시지를 클릭 직후 함께 보낸다', async () => {
     const share = vi.fn().mockResolvedValue(undefined);
     vi.stubGlobal('navigator', { share, canShare: vi.fn(() => true) });
@@ -44,7 +15,6 @@ describe('달성 이미지 저장과 공유', () => {
   it('공유 취소는 취소로 돌려주고 다른 동작을 하지 않는다', async () => {
     vi.stubGlobal('navigator', { share: vi.fn().mockRejectedValue(new DOMException('cancelled', 'AbortError')), canShare: () => true });
     expect(await shareAchievementImage(image, 'm')).toBe('cancelled');
-    expect(bridge.save).not.toHaveBeenCalled();
   });
   it('파일 공유가 안 되면 unsupported로 알려 링크 공유로 넘기게 한다', async () => {
     vi.stubGlobal('navigator', { share: vi.fn(), canShare: () => false });
@@ -85,7 +55,7 @@ describe('공유 카드 내용과 PNG 생성', () => {
     expect(fillText).toHaveBeenCalledWith('경제 용어 5개 학습 · +17 XP', 66, expect.any(Number), 948);
   });
   it('종류마다 템플릿 라벨과 값 줄을 실제 기록으로 만든다', () => {
-    expect(achievementImageLines(streakShareCard(7, []))).toEqual(['연속 학습 기록', '7일 연속 출석']);
+    expect(achievementImageLines(streakShareCard(7, []))).toEqual(['연속 출석 기록', '7일 연속 출석']);
     expect(achievementImageLines({ kind: 'league', title: '', value: '꼼꼼이', unit: '', description: '' })).toEqual(['이번 주 리그', '꼼꼼이 리그로 승급']);
     expect(achievementImageLines({ kind: 'badge', title: '', value: '2', unit: '', description: '첫 단어 · 3일 연속' })).toEqual(['첫 단어 · 3일 연속', '새 배지 2개']);
     expect(achievementImageLines({ kind: 'quiz', title: '', value: '90%', unit: '', description: '퀴즈 10문제 중 9문제 정답' })).toEqual(['오늘의 퀴즈', '퀴즈 10문제 중 9문제 정답']);

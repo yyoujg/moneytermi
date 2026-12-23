@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useId } from 'react';
 import { X } from '../ui/OtterIcons';
 import { BottomSheet } from '@toss/tds-mobile';
 import { ActionButton } from '../ui/ActionButton';
+import './NicknameSheet.css';
 
 export const NicknameSheet = ({
   open,
@@ -24,14 +25,7 @@ export const NicknameSheet = ({
   const hintId = useId();
   const errorId = useId();
   const fieldId = useId();
-  const helpId = useId();
-  const introId = useId();
   const saveDisabled = loading || value.trim().length === 0 || (!required && value.trim() === currentNickname);
-  const help = value.trim().length === 0
-    ? '닉네임을 입력해줘.'
-    : !required && value.trim() === currentNickname
-      ? '새 닉네임을 입력하면 저장할 수 있어.'
-      : '최대 10자까지 입력할 수 있어.';
 
   // 시트는 항상 마운트돼 있고 open만 바뀐다. 열릴 때마다 값을 현재 닉네임으로 되돌리고 포커스를 준다.
   useEffect(() => {
@@ -51,7 +45,7 @@ export const NicknameSheet = ({
       if (result.error) setError(result.error);
       else onClose();
     } catch {
-      setError('닉네임 변경에 실패했어');
+      setError('닉네임 변경 실패. 다시 시도');
     } finally {
       setLoading(false);
     }
@@ -60,15 +54,12 @@ export const NicknameSheet = ({
   return (
     <BottomSheet
       open={open}
-      className="original-modal"
+      className="original-modal nickname-sheet-modal"
       onDimmerClick={required ? () => {} : onClose}
-      header={<span className="sheet-title">{required ? '뭐라고 불러줄까?' : '닉네임 변경'}</span>}
+      header={<span className="sheet-title">{required ? '닉네임 정하기' : '닉네임 변경'}</span>}
       hasTextField
     >
       <div className="nickname-sheet-body">
-        <p id={introId} className="nickname-sheet-intro">{required
-          ? '학습 기록과 리그에 쓸 이름이야. 나중에 마이페이지에서 바꿔도 돼.'
-          : '리그에서 눈에 띌 이름이야. 실력은 따로 보여주고.'}</p>
         <div className="nickname-editor">
           <div className="nickname-label-row">
             <label htmlFor={fieldId}>닉네임</label>
@@ -87,7 +78,7 @@ export const NicknameSheet = ({
               placeholder="닉네임 입력"
               aria-label="닉네임"
               aria-invalid={Boolean(error)}
-              aria-describedby={`${introId} ${hintId} ${error ? errorId : helpId}`}
+              aria-describedby={`${hintId}${error ? ` ${errorId}` : ''}`}
               className="nickname-input"
             />
             <span id={hintId} className="sr-only">최대 10자, 현재 {value.length}자 입력</span>
@@ -97,9 +88,7 @@ export const NicknameSheet = ({
               </button>
             )}
           </div>
-          {error
-            ? <p id={errorId} role="alert" className="nickname-help is-error">{error}</p>
-            : <p id={helpId} className="nickname-help">{help}</p>}
+          {error && <p id={errorId} role="alert" className="nickname-help is-error">{error}</p>}
         </div>
 
         <ActionButton
@@ -110,7 +99,7 @@ export const NicknameSheet = ({
           size="lg"
           className="nickname-save"
         >
-          {loading ? '확인 중...' : required ? '시작하기' : '저장하기'}
+          {loading ? '확인 중' : required ? '시작하기' : '저장하기'}
         </ActionButton>
       </div>
     </BottomSheet>

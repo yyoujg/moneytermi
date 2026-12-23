@@ -1,8 +1,8 @@
 import { BottomSheet } from '@toss/tds-mobile';
-import { ProfileAvatar } from '../ProfileAvatar';
+import { ProfileAvatar } from '../ui/ProfileAvatar';
 import { avatarBg, avatarId, avatarValue, PROFILE_AVATARS, PROFILE_BGS } from '../../lib/profileAvatars';
 
-// 프로필 고르기: 수달 5종 + 배경색. 누를 때마다 바로 저장하고, 시트는 바깥을 눌러 닫는다
+// 프로필 고르기: 수달 6종 + 배경색. 누를 때마다 바로 저장하고, 시트는 바깥을 눌러 닫는다
 export const ProfileAvatarSheet = ({ open, nickname, current, onClose, onSelect }: {
   open: boolean;
   nickname: string;
@@ -13,14 +13,14 @@ export const ProfileAvatarSheet = ({ open, nickname, current, onClose, onSelect 
   const currentId = avatarId(current) ?? PROFILE_AVATARS[0].id;
   const currentBg = avatarBg(current).id;
   return (
-    <BottomSheet open={open} onDimmerClick={onClose} header={<span className="sheet-title">프로필 그림</span>}>
+    <BottomSheet open={open} onDimmerClick={onClose} header={<span className="sheet-title">프로필</span>}>
       <div className="px-5 pb-6">
         <ul className="profile-avatar-options" aria-label="프로필 그림 선택">
           {PROFILE_AVATARS.map(a => (
             <li key={a.id}>
               <button type="button" className="profile-avatar-option" aria-pressed={avatarId(current) === a.id} onClick={() => onSelect(avatarValue(a.id, currentBg))}>
                 <ProfileAvatar name={nickname} size={56} avatar={avatarValue(a.id, currentBg)} />
-                <span>{a.label}</span>
+                <span className="sr-only">{a.label}</span>
               </button>
             </li>
           ))}

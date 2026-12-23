@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import pack from '../../supabase/content/meaning-quiz-revision-v1.json';
+import pack from '../../supabase/content/legacy/meaning-quiz-revision-v1.json';
 import { buildCustomQuizItem, buildQuizItem, type CustomQuiz } from './quiz';
 import type { Word } from '../types';
 

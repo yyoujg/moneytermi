@@ -1,0 +1,11 @@
+.achievement-share-row { display: flex; flex-shrink: 0; align-self: stretch; justify-content: center; gap: var(--space-2); }
+.achievement-share-trigger { display: inline-flex; flex: 0 0 var(--size-action); width: var(--size-action); min-height: var(--size-action); align-items: center; justify-content: center; padding: 0; border: 0; border-radius: var(--shape-button); background: var(--color-card); color: var(--color-ink); cursor: pointer; }
+.achievement-share-trigger:hover { background: var(--color-surface); }
+.achievement-share-trigger:active { opacity: .7; }
+.achievement-share-trigger:disabled { cursor: wait; opacity: .6; }
+.achievement-share-spinner { flex-shrink: 0; animation: achievement-share-spin 1s linear infinite; }
+@keyframes achievement-share-spin { to { transform: rotate(360deg); } }
+.learning-completion-footer .achievement-share-row + .learning-completion-action { max-width: none; padding-inline: var(--space-3); }
+@media (prefers-reduced-motion: reduce) {
+  .achievement-share-spinner { animation: none; }
+}

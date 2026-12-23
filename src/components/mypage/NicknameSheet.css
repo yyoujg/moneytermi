@@ -1,0 +1,9 @@
+/* 닉네임 입력의 초점 표시는 안쪽 input이 아니라 둥근 입력 영역 전체에 둔다. */
+.nickname-sheet-modal { max-width: 448px; }
+.nickname-field.has-error { --nickname-focus-ring: var(--color-danger-foreground); outline: 2px solid var(--nickname-focus-ring); outline-offset: -2px; }
+.nickname-field input.nickname-input { flex: 1 1 auto; min-width: 0; width: 100%; padding: 0; border: 0; background: transparent; color: var(--color-ink); font-size: var(--font-size-headline) !important; font-weight: var(--font-weight-semibold); line-height: 26px !important; }
+.nickname-field input.nickname-input:focus-visible { outline: none !important; }
+.nickname-input::placeholder { color: var(--color-ink-4); }
+.nickname-counter.is-full { color: var(--color-brand-text); font-weight: var(--font-weight-semibold); }
+.nickname-help.is-error { color: var(--color-danger-foreground); }
+@supports not selector(:has(*)) { .nickname-field:focus-within { outline: 2px solid var(--nickname-focus-ring); outline-offset: -2px; } }

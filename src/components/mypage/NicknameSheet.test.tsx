@@ -34,7 +34,7 @@ describe('둥근 영역에 초점을 표시하는 닉네임 입력', () => {
     expect(input).toHaveValue('예시 학습자');
     expect(container.querySelector('.nickname-counter')).toHaveTextContent('6 / 10');
     expect(save()).toBeDisabled();
-    expect(container.querySelector('.nickname-clear svg')).toHaveAttribute('fill', 'currentColor');
+    expect(container.querySelector('.nickname-clear svg')).toHaveAttribute('stroke', 'currentColor');
   });
   it('지우면 글자 수와 오류를 초기화하고 입력칸으로 초점을 돌린다', () => {
     const { container, input, save, onSave } = mount();
@@ -56,12 +56,12 @@ describe('둥근 영역에 초점을 표시하는 닉네임 입력', () => {
   });
   it('저장 오류는 입력과 연결하고 편집을 시작하면 초기화한다', async () => {
     const { container, input, change, save, onSave, onClose } = mount();
-    onSave.mockResolvedValueOnce({ error: '이미 사용 중인 닉네임이야' });
+    onSave.mockResolvedValueOnce({ error: '이미 사용 중인 닉네임' });
     change('다른 닉네임');
     await act(async () => save().click());
     expect(input).toHaveAttribute('aria-invalid', 'true');
     expect(container.querySelector('.nickname-field')).toHaveClass('has-error');
-    const error = [...container.querySelectorAll('p')].find(e => e.textContent === '이미 사용 중인 닉네임이야')!;
+    const error = [...container.querySelectorAll('p')].find(e => e.textContent === '이미 사용 중인 닉네임')!;
     expect(input.getAttribute('aria-describedby')).toContain(error.id);
     expect(error).toHaveAttribute('role', 'alert');
     expect(onClose).not.toHaveBeenCalled();
@@ -84,14 +84,14 @@ describe('둥근 영역에 초점을 표시하는 닉네임 입력', () => {
     expect(container.querySelector('.nickname-field .nickname-counter')).toBeNull();
     expect(container.querySelector('.nickname-label-row .nickname-counter')).toHaveTextContent('6 / 10');
   });
-  it('변경 전·수정 중·빈 값 안내를 구분하고 최대 길이를 표시한다', () => {
+  it('중복 안내 없이 최대 길이와 글자 수를 표시한다', () => {
     const { container, change } = mount();
-    expect(container.querySelector('.nickname-help')).toHaveTextContent('새 닉네임을 입력하면 저장할 수 있어.');
+    expect(container.querySelector('.nickname-help')).toBeNull();
     change('가나다라마바사아자차');
     expect(container.querySelector('.nickname-counter')).toHaveClass('is-full');
-    expect(container.querySelector('.nickname-help')).toHaveTextContent('최대 10자까지 입력할 수 있어.');
+    expect(container.querySelector('.nickname-counter')).toHaveTextContent('10 / 10');
     change('');
-    expect(container.querySelector('.nickname-help')).toHaveTextContent('닉네임을 입력해줘.');
+    expect(container.querySelector('.nickname-help')).toBeNull();
     expect(container.querySelector('.nickname-counter')).not.toHaveClass('is-full');
   });
   it('유효한 닉네임의 엔터 저장도 유지한다', async () => {
@@ -119,7 +119,7 @@ describe('닉네임 입력과 저장 상태의 일치', () => {
   it('입력 안내를 연결하고 공통 저장 버튼과 단일 입력 영역을 사용한다', () => {
     const { container, input, save } = mount();
     expect(input).toHaveAttribute('enterkeyhint', 'done');
-    expect(input.getAttribute('aria-describedby')).toContain(container.querySelector('.nickname-sheet-intro')?.id);
+    expect(input.getAttribute('aria-describedby')).toBe(container.querySelector('.nickname-field .sr-only')?.id);
     expect(save()).toHaveClass('action-button');
     expect(save()).toHaveAttribute('aria-busy', 'false');
     expect(container.querySelector('.nickname-field')).not.toHaveClass('app-card');

@@ -1,6 +1,6 @@
 """테셋 블로그(경제이론 02~68편) 기반 단어. id 1001부터. new_words.NEW 뒤에 붙는다.
 
-튜플 형식은 new_words.NEW와 같다. 예문(news_example)은 supabase/migration_news_examples_*.sql에 있다.
+튜플 형식은 new_words.NEW와 같다. 예문(news_example)은 supabase/migrations/migration_news_examples_*.sql에 있다.
 """
 
 

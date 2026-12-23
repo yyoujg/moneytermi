@@ -9,7 +9,7 @@ export const EnergyAdPrompt = ({ from }: { from: string }) => {
   const { energy, energyMax, openShop } = useAppContext();
   if (!isRewardedAdEnabled() || energy >= energyMax) return null;
   return (
-    <ActionButton tone="soft" fullWidth onClick={() => { logClick('energy_ad_prompt_click', { from, energy }); openShop('energy'); }}>
+    <ActionButton tone="soft" fullWidth onClick={() => { logClick('energy_ad_prompt_click', { from, energy }); openShop(); }}>
       광고 보고 에너지 +{ENERGY_AD_REWARD}
     </ActionButton>
   );

@@ -91,51 +91,42 @@ try {
     Math.random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
   });
   await press('Enter');
-  await page.locator('.step-explain-word').waitFor();
-  assert.equal(new URL(page.url()).pathname, '/step-learning');
-  const meaning = await page.locator('[data-step-section="meaning"] p').innerText();
-  const next = page.getByRole('button', { name: '이해됐어요', exact: true });
-  for (let i = 1; await next.isVisible(); i++) {
-    assert(i <= 10, '설명 단계가 바뀌지 않음');
-    await scan(`explain-${i}`, i === 1 ? '.step-explain-word' : undefined);
-    await tabTo(next);
+  // 코스 노드는 달리 채팅 학습 화면을 연다. 답장 버튼으로 확인 문제까지 진행한다.
+  await page.locator('.word-study-screen').waitFor();
+  assert.equal(new URL(page.url()).pathname, '/word-card');
+  const unit = name => page.locator(`[data-study-unit="${name}"]`);
+  const reply = page.locator('.study-chat-composer button, .study-chat-send').last();
+  for (let i = 1; !await unit('check').isVisible(); i++) {
+    assert(i <= 6, '학습 단계가 바뀌지 않음');
+    await scan(`study-${i}`);
+    await tabTo(reply);
     await press('Enter');
+    await page.waitForTimeout(500);
   }
-  await page.locator('[data-step-section="recap"]').waitFor();
-  await scan('recap', '[data-step-section="recap"] h2');
-  await tabTo(page.getByRole('button', { name: '이해 확인 문제 풀기' }));
-  await press('Enter');
-  const answers = page.locator('.step-check-options button');
-  await answers.first().waitFor();
-  await scan('quiz', '.step-check-question');
-  const choices = await page.locator('.step-check-option-label').allInnerTexts();
-  const correct = choices.indexOf(meaning);
-  assert(correct >= 0, '첫 단어의 뜻과 일치하는 보기가 없음');
-  await tabTo(answers.nth((correct + 1) % choices.length));
+  await scan('quiz');
+  const answers = unit('check').locator('button');
+  await tabTo(answers.first());
   await press('Space');
-  await page.locator('[data-step-feedback="wrong"]').waitFor();
-  await scan('wrong', '.step-check-feedback h2');
-  await tabTo(page.getByRole('button', { name: '한 번 더 풀기' }));
+  await scan('selected');
+  await tabTo(reply);
   await press('Enter');
-  await scan('retry', '.step-check-question');
-  await tabTo(answers.nth(correct));
-  await press('Enter');
-  await page.locator('[data-step-feedback="correct"]').waitFor();
-  await scan('correct', '.step-check-feedback h2');
+  await unit('feedback').waitFor();
+  await scan('feedback');
 
   await page.goto(base + 'course/topics');
-  await page.locator('.course-home-topic').first().waitFor();
+  await page.locator('[data-topic-index]').first().waitFor();
   await page.addScriptTag({ content: axe.source });
   await scan('topics', '#course-catalog-title');
-  await tabTo(page.getByRole('tab', { name: '전체' }));
-  await press('ArrowRight');
-  await page.getByRole('tab', { name: '입문', selected: true }).waitFor();
-  await scan('intro', '[role="tab"][aria-selected="true"]');
+  const tabs = page.getByRole('tab');
+  await tabTo(page.getByRole('tab', { selected: true }));
   await press('Home');
-  assert(await focused(page.getByRole('tab', { name: '전체', selected: true })));
+  assert(await focused(tabs.first()));
+  await press('ArrowRight');
+  assert(await focused(tabs.nth(1)));
+  await scan('level', '[role="tab"][aria-selected="true"]');
 
   console.log('검사 상태:', states.length, '위반 합계:', states.flatMap(s => s.violations).reduce((sum, r) => sum + r.nodes.length, 0));
-  const report = { chromium: browser.version(), axe: axe.version, states, focusErrors, tabsToMarker, choices };
+  const report = { chromium: browser.version(), axe: axe.version, states, focusErrors, tabsToMarker };
   if (output) await writeFile(join(output, 'report.json'), JSON.stringify(report, null, 2) + '\n');
   if (focusErrors.length) console.error('포커스 오류:', focusErrors);
   if (states.some(s => s.violations.length) || focusErrors.length) process.exitCode = 1;
