@@ -1,3 +1,33 @@
+## 2026-12-23 PR 준비 (PR #준비) - 대화형 학습, 주제 고르기와 축하 화면 개편, 머니 스코어
+
+상태: 머지 전. 전체 2,693개 테스트(Supabase 환경변수 없이), `npx tsc -b`, `src` eslint, 임시 폴더 vite 빌드 통과. 이 PR 때문에 새로 적용할 DB SQL 없음(새로 부르는 RPC와 테이블 없음). deploymentId는 머지 후 기입
+
+| 항목 | 내용 | 파일 |
+|---|---|---|
+| 학습 화면 | 단어 카드를 달리와 주고받는 대화로 변경. 뜻, 예시, 확인 문제, 해설을 차례로 보여 주고 더 알아보기는 버튼을 누르면 대화로 이어진다. 문제 말풍선을 보기보다 강조하고 달리 프로필 그림 교체 | `src/pages/WordCardScreen.tsx`, `src/components/learning/StudyChatMessage.tsx` |
+| 관련 용어 | 밑줄 용어나 관련 용어를 누르면 큰 창 대신 뜻만 짧게 표시 | `src/pages/WordCardScreen.tsx` |
+| 주제 고르기 | 난이도별로 나눠 지금 배우는 난이도를 먼저 연다. TESAT 일차 묶음은 목록에서 빼고 용어는 일반 주제에서 학습 | `src/pages/CourseCatalog.tsx`, `src/lib/courseContent.ts` |
+| 머니 스코어 | 난이도별로 익힌 용어 비율을 0~160점으로 표시. 배점은 초안 | `src/lib/moneyScore.ts`, `src/components/learning/MoneyScoreStat.tsx` |
+| 에너지 | 노드를 시작할 때 1을 쓰던 것을 노드 하나를 끝낼 때 1로 변경. 문제를 3개 연속으로 맞히면 1 적립 | `src/pages/WordCardScreen.tsx`, `src/pages/QuizScreen.tsx`, `src/context/useEnergy.ts` |
+| 복습 | 따로 있던 주관식 화면 대신 퀴즈 화면에서 복습할 단어를 풀이 | `src/pages/ReviewScreen.tsx` |
+| 축하, 알림 | 축하 화면 배치 통일, 매일 알림 안내를 별도 화면으로 분리 | `src/components/celebration/`, `src/pages/DailyAlarmPromptScreen.tsx` |
+| 프로필 | 프로필 그림 교체와 추가 | `public/profile/`, `src/components/mypage/ProfileAvatarSheet.tsx` |
+| 문구 | 화면 문구를 명사형으로 바꾸고 꼭 필요하지 않은 설명 삭제. 학습 본문은 번들을 만들 때 명사형으로 변환하며 DB 원문과 채점 값은 그대로 | `scripts/plain-style.mjs`, `scripts/sync-content.mjs` |
+| 삭제한 화면 | 이해 확인(`/lesson-check`), 스텝 학습(`/step-learning`), 상황 문제. PR #85의 튜터 단계도 앱에서 빠진다. 상황 문제 원본은 `supabase/content/`에 보존 | `src/App.tsx` |
+| 스플래시, 아이콘 | 스플래시를 글자 로고만 남기고 변경 | `src/components/layout/SplashScreen.tsx` |
+| 구조 | 컴포넌트를 용도별 폴더로 이동, AppContext를 훅으로 분리, CSS 정리, 출시노트를 `docs/releases/`로 이동 | `src/components/`, `src/context/` |
+
+미해결: 토스 앱 실기기 확인, 콘솔 검토 요청. 접근성 검사(`npm run test:a11y`)는 위반 9건이 남아 있다(주로 주황 바탕 흰 글자의 명암비, CI에는 없음). 콘솔의 앱 로고와 스크린샷은 따로 바꿔야 한다
+
+### 토스 콘솔 출시노트 (사용자 노출용)
+
+```
+- 달리와 대화하듯 용어를 배울 수 있게 학습 화면을 바꿨어요.
+- 난이도별로 주제를 고르기 쉽게 정리했어요.
+- 얼마나 익혔는지 점수로 보는 머니 스코어가 생겼어요.
+- 에너지는 학습 한 단계를 끝낼 때 쓰고, 문제를 3개 연속으로 맞히면 다시 채워져요.
+- 새 프로필 그림을 추가하고 축하 화면을 새로 꾸몄어요.
+```
 ## 2026-12-17 배포 (PR #85, #86) - 스텝 학습 설명을 한 문장씩 이해 확인하는 튜터 단계로
 
 상태: 2026-12-17 PR #85 머지(`ed975ca`), [자동 배포 49992107335](https://github.com/yyoujg/moneytermi/actions/runs/49992107335) 성공(15:31 KST 완료), deploymentId `01a282b2-2701-7653-88ff-efb5dd829a87`. PR #86(튜터 SQL 4개 단어) 머지(`210be1c`), 자동 배포는 SQL 적용 전에 빌드돼 튜터 내용이 빠짐(deploymentId `01a282be-368d-7db3-b14e-fd1fc0d6ddab`). 운영 DB에 `supabase/content/tutor-policy-effects/apply.sql` 적용 뒤 [재실행(시도 2)](https://github.com/yyoujg/moneytermi/actions/runs/49994040822/attempts/2) 성공(15:51 KST 완료), deploymentId `01a282c4-ade0-7f5a-8ae2-e3afbcff7494`. 머지 전: 전체 85개 파일·2,456개 테스트(Supabase 환경변수 없이), `npx tsc -b`, eslint(오류 0, 기존 경고 1) 통과. 브라우저와 실기기 화면 확인은 아직 하지 않음
