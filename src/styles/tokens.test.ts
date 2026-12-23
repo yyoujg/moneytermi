@@ -6,6 +6,7 @@ import { cwd } from 'node:process';
 
 const css = readFileSync(resolvePath(cwd(), 'src/styles/tokens.css'), 'utf8');
 const indexCss = readFileSync(resolvePath(cwd(), 'src/index.css'), 'utf8');
+const nicknameCss = readFileSync(resolvePath(cwd(), 'src/components/mypage/NicknameSheet.css'), 'utf8');
 const declarations = (selector: string) => {
   const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const body = css.match(new RegExp(`${escaped}\\s*\\{([^}]+)\\}`))?.[1] ?? '';
@@ -139,8 +140,9 @@ describe('색상 정의의 단일 원본', () => {
   it('학습 카드에는 브랜드색 테두리나 장식 강조선을 추가하지 않는다', () => {
     const current = indexCss.match(/\.course-node-current\s*\{([^}]+)\}/)?.[1] ?? '';
     const definition = indexCss.match(/\.word-study-definition\s*\{([^}]+)\}/)?.[1] ?? '';
-    expect(current).toContain('border-color: var(--color-line)');
-    expect(indexCss).toMatch(/\.course-node-current::before\s*\{\s*content:\s*none;\s*\}/);
+    expect(current).not.toContain('--color-brand');
+    expect(indexCss).toMatch(/\.course-node-current\) \{ border: var\(--card-border\) !important;/);
+    expect(readFileSync(resolvePath(cwd(), 'src/pages/CourseScreen.css'), 'utf8')).toMatch(/\.course-node-current::before\s*\{\s*content:\s*none;\s*\}/);
     expect(definition).toContain('border-top-color: var(--color-line)');
     expect(definition).not.toContain('--color-brand');
     expect(definition).not.toContain('3px');
@@ -279,15 +281,15 @@ describe('다른 그림과 통일한 원형 파스텔 순위 표시', () => {
 
 describe('닉네임 입력의 둥근 초점 표시', () => {
   it('기본 초점은 중성 회색이며 오류 상태는 기존 빨강을 유지한다', () => {
-    expect(indexCss).toContain('.nickname-field { --nickname-focus-ring: var(--color-ink-3);');
-    expect(indexCss).toContain('.nickname-field.has-error { --nickname-focus-ring: var(--color-danger-foreground);');
+    expect(indexCss + nicknameCss).toContain('.nickname-field { --nickname-focus-ring: var(--color-ink-3);');
+    expect(indexCss + nicknameCss).toContain('.nickname-field.has-error { --nickname-focus-ring: var(--color-danger-foreground);');
     for (const values of [light]) {
       expect(contrast(resolve('--color-ink-3', values), resolve('--color-surface', values))).toBeGreaterThanOrEqual(3);
     }
   });
   it('안쪽 사각 선을 없애되 바깥 영역의 초점선은 스크롤 영역 안에서 잘리지 않는다', () => {
-    expect(indexCss).toMatch(/\.nickname-field:has\(input:focus-visible\)\s*\{[^}]*outline: 2px solid var\(--nickname-focus-ring\);[^}]*outline-offset: -2px;/s);
-    expect(indexCss).toMatch(/\.nickname-field input\.nickname-input:focus-visible\s*\{[^}]*outline: none !important;/s);
+    expect(indexCss + nicknameCss).toMatch(/\.nickname-field:has\(input:focus-visible\)\s*\{[^}]*outline: 2px solid var\(--nickname-focus-ring\);[^}]*outline-offset: -2px;/s);
+    expect(indexCss + nicknameCss).toMatch(/\.nickname-field input\.nickname-input:focus-visible\s*\{[^}]*outline: none !important;/s);
   });
 });
 

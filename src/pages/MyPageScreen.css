@@ -1,0 +1,10 @@
+.my-page-hero::after {
+  content: none;
+}
+.my-page-stat.is-wide { flex-wrap: wrap; }
+.my-page-stat.is-wide .my-page-stat-value { flex-basis: 100%; }
+/* 프로필 편집은 그림 위에 겹치지 않고 이름 있는 두 행동으로 구분한다. */
+.my-page-panel.my-page-menu { overflow: hidden; }
+.my-page-sections .my-page-panel.my-page-menu { border-bottom: 0; }
+.my-page-sections .my-page-panel.my-page-menu { padding-inline: 0; }
+.my-page-sections .my-page-panel.my-page-menu { padding: var(--space-2) 0; }

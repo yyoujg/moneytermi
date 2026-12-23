@@ -5,6 +5,7 @@ import { ActionButton } from '../ui/ActionButton';
 import { keepShortUnitsTogether } from '../../lib/formatText';
 import { feedbackCorrect, feedbackWrong } from '../../lib/feedback';
 import { answerText, digitsOnly, feedbackText, isBlankCorrect, isNumberBlank, isNumericCorrect, sentenceParts, type Scenario } from '../../lib/scenario';
+import './ScenarioQuiz.css';
 
 type Phase = 'answer' | 'retry' | 'done';
 const ANSWER_LABEL = { choice: '답 고르기', blank: '빈칸 채우기', numeric: '숫자로 답하기' } as const;

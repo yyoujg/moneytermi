@@ -1,3 +1,11 @@
+button.word-term-button[aria-expanded='true'],
+button.word-term-button:active {
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+  opacity: 1 !important;
+}
+.word-term-panel::before { content: ''; position: absolute; top: -8px; left: clamp(14px, calc(var(--tail-left, 50%) - 8px), calc(100% - 28px)); width: 14px; height: 14px; border: solid var(--color-bubble-line); border-width: var(--card-bubble-border-width) 0 0 var(--card-bubble-border-width); border-radius: 3px 0 0; background: var(--color-card); transform: rotate(45deg); }
 .word-demand-explorer {
   display: grid;
   gap: var(--space-3);

@@ -13,6 +13,7 @@ import { StageIcon } from '../components/league/StageGlyph';
 import { LeagueRankBadge } from '../components/league/LeagueRankBadge';
 import { timeLeftLabel } from '../lib/league';
 import { avatarId } from '../lib/profileAvatars';
+import './LeagueScreen.css';
 
 type Row = { rank: number; nickname: string; emoji: string; points: number; is_me: boolean };
 type MyRank = { rank: number | null; total: number; points: number };

@@ -17,6 +17,7 @@ import { SpeechBubble } from '../components/ui/SpeechBubble';
 import { buildPath, type PathNode } from '../lib/path';
 import { m } from 'motion/react';
 import { CourseCatalog } from './CourseCatalog';
+import './CourseScreen.css';
 
 const SEEN_KEY = 'path_seen_done';   // 코스 화면에서 마지막으로 본 완료 노드들(도장 연출용)
 // 징검다리 옆에도 OG와 같은 입체 수달 포즈를 쓴다.

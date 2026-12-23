@@ -16,6 +16,7 @@ import { ProfileHeader } from '../components/mypage/ProfileHeader';
 import { ProfileAvatarSheet } from '../components/mypage/ProfileAvatarSheet';
 import { WeekStrip } from '../components/home/WeekStrip';
 import { Card } from '../components/ui/Card';
+import './MyPageScreen.css';
 
 const MENU_ITEMS = ['앱 사용법', '앱 설정'];
 

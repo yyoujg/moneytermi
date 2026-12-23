@@ -1,0 +1,15 @@
+.league-ranking-row + .league-ranking-row { border-top: 1px solid var(--color-surface); }
+.league-ranking-row.is-own-separate { border-top: 2px dashed var(--color-surface); }
+.league-ranking-row.is-me .league-rank-name { color: var(--color-brand-text); font-weight: var(--font-weight-bold); }
+/* 상위 세 명은 같은 카드 표면을 쓰고 작은 순위 표식과 글자 위계로 구분한다. */
+.league-ranking-row[data-podium] { min-height: 72px; }
+.league-ranking-row[data-podium] .league-rank-xp { font-size: var(--font-size-body); }
+.league-tier-road::-webkit-scrollbar { display: none; }
+.league-tier-step:not([data-state='current']) .league-tier-node { transform: scale(0.78); }
+.league-tier-step[data-state='done'] .league-tier-node { color: var(--color-ink-2); }
+.league-tier-step[data-state='current'] .league-tier-node { color: var(--color-accent-foreground); }
+.league-tier-step[data-state='current'] .league-tier-name { color: var(--color-ink); font-weight: var(--font-weight-bold); }
+.league-ranking-row.is-me .profile-avatar { background: var(--color-card) !important; }
+.league-screen .league-tier-road { background: transparent; }
+.league-screen .league-ranking-section { margin: var(--space-4) var(--space-5) 0; padding: var(--card-padding); border-radius: var(--shape-card); }
+.league-ranking-row.is-me { background: var(--color-accent-soft); }

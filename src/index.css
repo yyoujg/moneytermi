@@ -157,14 +157,11 @@ button.text-xl, input.text-xl, select.text-xl, textarea.text-xl { font-size: var
 .anim-fade { animation: fade var(--dur-fast) ease-out; }
 .anim-soft-nudge { animation: soft-nudge var(--dur-feedback) var(--ease-snap) both; }
 .anim-answer-wash { animation: answer-wash var(--dur-feedback) var(--ease-settle) both; }
-.course-node-focus { animation: course-node-focus 3s ease-in-out infinite; }
-.anim-stamp    { animation: stamp var(--dur-slow) var(--ease-spring) both; animation-delay: var(--d, 0s); }
 .quiz-prompt-main {
   text-wrap: balance;
   word-break: keep-all;
   overflow-wrap: normal;
 }
-/* 문제 말풍선: 왼쪽 아래 수달 쪽으로 꼬리. 수달 그림 양옆 여백만큼 당겨 붙인다 */
 /* 말풍선 꼬리: 큰 말풍선은 아래에서 72px(수달 머리 높이), 한 줄짜리 짧은 말풍선은 가운데로 내려 40px 둥근 모서리에 걸리지 않게 */
 .quiz-question-card { border: 0; background: var(--color-card); text-align: left; align-items: stretch; padding: var(--space-5); }
 .quiz-feedback-sheet,
@@ -173,21 +170,15 @@ button.text-xl, input.text-xl, select.text-xl, textarea.text-xl { font-size: var
 }
 .course-topic-summary {
   border: 0;
-  background: var(--color-card);
 }
 .course-node-card {
   position: relative;
   overflow: hidden;
   transition: transform var(--dur-tactile) ease-out, border-color var(--dur-fast) ease-out, background-color var(--dur-fast) ease-out;
 }
-.course-node-card:active:not(:disabled) {
-  transform: scale(0.99);
-}
 .course-node-current {
-  border-color: var(--color-line);
   background: var(--color-accent-soft);
 }
-.course-node-current::before { content: none; }
 /* 스플래시: 글자 로고 하나만 */
 .splash-screen {
   display: flex;
@@ -213,8 +204,6 @@ button.text-xl, input.text-xl, select.text-xl, textarea.text-xl { font-size: var
   .loading-dots i { animation: loading-fade 1.6s ease-in-out infinite; }
   @keyframes loading-fade { 50% { opacity: 1; } }
 }
-/* 마일스톤 축하 색종이: 위에서 흔들리며 떨어진다. --x(가로 위치 %), --d(지연), --r(회전 방향)은 인라인 */
-/* 터치는 표면색으로 구분하고 버튼의 위치와 크기는 유지한다. */
 /* TDS 리셋의 button:focus 포커스 링이 터치/클릭 뒤에도 남는다. 키보드 포커스(:focus-visible)만 링을 유지 */
 button:focus:not(:focus-visible) { outline: none !important; }
 @media (prefers-reduced-motion: reduce) {
@@ -263,11 +252,8 @@ button.bg-brand-500 {
 .app-soft-screen { background: var(--color-canvas); }
 /* 주제 화면(징검다리 노드)은 연회색 바탕 */
 .course-topic-screen { background: var(--color-canvas); }
-.course-topic-screen:not([role='status']) { background-image: url('/course/course-learning-background-v1.webp'); background-position: center; background-size: cover; background-repeat: no-repeat; }
-.course-topic-screen .course-topic-summary { padding: var(--space-3) var(--space-5) !important; border: 0; border-bottom: 1px solid var(--color-line); border-radius: 0; background: var(--color-canvas) !important; }
 /* 에너지 칩은 카드와 따로 화면 위 바탕색 줄에 고정한다. 코스 머리는 스크롤 중 그 줄 바로 아래에 고정된다 */
 .course-energy-bar { position: sticky; top: 0; z-index: 20; display: flex; justify-content: flex-end; padding: var(--space-2) var(--space-5); background: var(--color-canvas); }
-.course-topic-screen .course-energy-bar { align-items: center; }
 /* 다섯 값을 화면 폭에 고르게 펼친다(양 끝은 화면 여백에 맞춤) */
 .course-home-stats { display: grid; grid-template-columns: repeat(5, auto); justify-content: space-between; flex: 1; min-width: 0; min-height: var(--size-touch-min); align-items: center; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
 .course-home-stats li { display: flex; align-items: center; justify-content: center; gap: var(--space-1); white-space: nowrap; }
@@ -278,7 +264,6 @@ button.course-home-stat-button:active { opacity: 0.7; }
 .course-home-stat-button strong { color: var(--color-ink); font-size: var(--font-size-label); font-weight: var(--font-weight-semibold); font-variant-numeric: tabular-nums; }
 .course-home-stats strong { color: var(--color-ink); font-size: var(--font-size-label); font-weight: var(--font-weight-semibold); font-variant-numeric: tabular-nums; }
 .course-home-stats span { margin-left: calc(var(--space-1) * -1 + 1px); color: var(--color-ink-3); font-size: var(--font-size-label); font-weight: var(--font-weight-semibold); }
-.course-topic-screen .course-topic-summary.sticky { top: calc(var(--size-touch-min) + var(--space-2) * 2); }
 @media (max-width: 359px) {
   .course-home-stats { gap: var(--space-1); }
   .course-home-stats img { width: 16px; height: 16px; }
@@ -289,19 +274,12 @@ button.course-topic-list-button { display: flex; width: 100%; min-height: var(--
 button.course-topic-list-button:active { opacity: 0.7; }
 /* Topic switching stays secondary to starting a lesson. */
 .course-topic-list-hint { display: inline-flex; flex-shrink: 0; align-items: center; gap: var(--space-1); min-height: var(--size-touch-min); padding-inline: var(--space-3); border: var(--card-border); border-radius: var(--shape-chip); background: var(--color-card); color: var(--color-ink-2); font-size: var(--font-size-label); font-weight: var(--font-weight-semibold); line-height: 1; }
-.learning-completion-card { border-radius: var(--shape-card); background: var(--color-card); box-shadow: var(--shadow-card); }
+.learning-completion-card { border-radius: var(--shape-card); }
 .app-soft-header {
   background: var(--color-canvas);
   border-bottom: 1px solid var(--color-line);
 }
-
-.my-page-screen {
-  background: var(--color-canvas);
-}
-.my-page-hero { position: relative; flex-shrink: 0; padding-bottom: var(--space-4); background: var(--color-card); }
-.my-page-hero::after {
-  content: none;
-}
+.my-page-hero { position: relative; flex-shrink: 0; }
 .my-page-hero > * {
   position: relative;
   z-index: 1;
@@ -310,8 +288,6 @@ button.course-topic-list-button:active { opacity: 0.7; }
 .my-page-stats-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
 .my-page-stat { display: flex; min-width: 0; align-items: center; gap: var(--space-3); }
 .my-page-stat > svg, .my-page-stat > img { flex: 0 0 32px; width: 32px; height: 32px; object-fit: contain; }
-.my-page-stat.is-wide { flex-wrap: wrap; }
-.my-page-stat.is-wide .my-page-stat-value { flex-basis: 100%; }
 .my-page-stat-label { display: flex; flex: 1; min-width: 0; align-items: center; color: var(--color-ink-2); font-size: var(--font-size-body); word-break: keep-all; }
 .my-page-stat-value { display: flex; align-items: baseline; justify-content: flex-end; gap: var(--space-1); color: var(--color-ink); font-size: var(--font-size-headline); font-weight: var(--font-weight-semibold); line-height: var(--line-height-tight); font-variant-numeric: tabular-nums; }
 .my-page-stat-value [data-stat-number] { white-space: nowrap; overflow-wrap: normal; word-break: normal; }
@@ -379,7 +355,6 @@ button.action-button {
   min-height: var(--size-action);
   padding: var(--space-3) var(--space-5);
   border: 1px solid transparent;
-  border-radius: var(--radius-button) !important;
   background: var(--color-brand-action);
   color: var(--color-on-brand) !important;
   font-size: var(--font-size-action) !important;
@@ -390,7 +365,6 @@ button.action-button {
   word-break: keep-all;
   overflow-wrap: anywhere;
   cursor: pointer;
-  transition: background-color var(--dur-fast) ease-out, transform var(--dur-tactile) ease-out;
 }
 button.action-button[data-size='lg'] { min-height: var(--size-action-large); padding-block: var(--space-3); }
 button.action-button[data-tone='secondary'] {
@@ -409,22 +383,12 @@ button.action-button svg { flex-shrink: 0; }
 /* 배경 없는 글자·행 버튼의 공통 눌림 표시(상태 정의). */
 button.word-meaning-detail:not(:disabled):active { opacity: 0.6; }
 .word-study-definition { border-top-color: var(--color-line); }
-@media (prefers-reduced-motion: reduce) {
-  button.action-button { transition: none; }
-}
-
-/* 학습 홈: 한 개의 주요 학습과 간결한 도구, 넓은 주제 목록으로 정리한다. */
 /* 바텀시트 제목: 모든 시트가 같은 크기·여백을 쓴다. */
 .sheet-title { display: block; padding-inline: var(--space-5); color: var(--color-ink); font-size: var(--font-size-headline); font-weight: var(--font-weight-bold); line-height: var(--line-height-title); }
 /* 주제 상세: 홈과 달리 제목 옆 에너지 칩 + 단계 타임라인으로 구성한다. */
 .course-steps { position: relative; margin: 0 var(--space-5) var(--space-4); }
-.course-step { position: relative; display: grid; grid-template-columns: 28px minmax(0, 1fr); column-gap: var(--space-3); align-items: start; }
-.course-step:not(:last-child)::before { content: ''; position: absolute; top: 40px; bottom: -12px; left: 13px; width: 2px; background: var(--color-line); }
-.course-step[data-step-state='done']:not(:last-child)::before { background: var(--color-ink); }
+.course-step { position: relative; display: grid; column-gap: var(--space-3); align-items: start; }
 .course-step-marker { display: flex; width: 28px; height: 28px; margin-top: var(--space-3); align-items: center; justify-content: center; border: 2px solid var(--color-line); border-radius: var(--shape-full); background: transparent; color: var(--color-ink-3); font-size: var(--font-size-caption); font-weight: var(--font-weight-bold); font-variant-numeric: tabular-nums; }
-.course-step[data-step-state='done'] .course-step-marker { border-color: var(--color-neutral-strong); background: transparent; color: var(--color-neutral-strong); }
-.course-step[data-step-state='current'] .course-step-marker { border-color: var(--color-neutral-strong); color: var(--color-neutral-strong); }
-.course-step + .course-step { margin-top: var(--space-3); }
 .course-home-catalog { margin: 0 var(--space-5) var(--space-5); }
 .course-home-catalog-heading { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
 .course-home-catalog-heading h2 { color: var(--color-ink); font-size: var(--font-size-section-title); font-weight: var(--font-weight-bold); line-height: var(--line-height-body); }
@@ -434,14 +398,9 @@ button.word-meaning-detail:not(:disabled):active { opacity: 0.6; }
 button.course-home-filter { flex: none; min-width: 0; min-height: var(--size-touch-min); padding: 0; border: 0; border-radius: 0 !important; background: transparent; color: var(--color-tab-inactive); font-size: var(--font-size-headline) !important; font-weight: var(--font-weight-bold) !important; white-space: nowrap; }
 button.course-home-filter:focus-visible { outline-offset: -2px; }
 button.course-home-filter[aria-selected='true'] { color: var(--color-brand-text); }
-/* 주제 목록은 카드 대신 구분선으로 나눈다. 강조는 위 추천 학습 카드가 맡는다 */
-/* TDS ListRow는 disabled를 버튼에 넘기지 않아 data-locked로 흐리게 한다 */
-/* 주제 화면 머리: 눌러서 같은 난이도의 다른 주제로 이동 */
 
 /* 하단 탐색 메뉴는 같은 표면·중성 글자 위계를 사용한다. */
 .app-nav-tray { background: var(--color-card); }
-
-/* 화면별 보조 동작도 흰 글자 규칙에 포함한다. 본문 링크·보기·탐색 탭은 제외. */
 /* 꺼진 버튼은 채운 색 대신 옅은 바탕·회색 글자로 켜진 버튼과 확실히 구분한다 */
 button.action-button:disabled,
 button.bg-brand-500:disabled {
@@ -481,8 +440,6 @@ button.bg-brand-500 :where(span, p, svg) { color: inherit !important; }
   button.action-button,
   button.bg-brand-500 { transition: none; }
 }
-
-/* 본문 속 용어는 선택해도 같은 옅은 바탕을 유지하고 밑줄로 열린 상태를 구분한다. */
 /* 눌러서 뜻을 보는 용어는 박스 대신 점선 밑줄로 '눌러 볼 수 있음'을 알린다(어포던스). */
 button.word-term-button {
   background: transparent;
@@ -493,15 +450,7 @@ button.word-term-button {
   text-underline-offset: 3px;
   -webkit-tap-highlight-color: transparent;
 }
-button.word-term-button[aria-expanded='true'],
-button.word-term-button:active {
-  text-decoration: underline;
-  text-decoration-thickness: 1.5px;
-  text-underline-offset: 3px;
-  opacity: 1 !important;
-}
 .word-term-panel { position: absolute; z-index: 5; display: block; width: max-content; max-width: 100%; padding: var(--space-3) var(--space-4); border: var(--card-bubble-border-width) solid var(--color-bubble-line); border-radius: 18px; background: var(--color-card); color: var(--color-ink); white-space: normal; scroll-margin-block: var(--space-4); }
-.word-term-panel::before { content: ''; position: absolute; top: -8px; left: clamp(14px, calc(var(--tail-left, 50%) - 8px), calc(100% - 28px)); width: 14px; height: 14px; border: solid var(--color-bubble-line); border-width: var(--card-bubble-border-width) 0 0 var(--card-bubble-border-width); border-radius: 3px 0 0; background: var(--color-card); transform: rotate(45deg); }
 /* 등장 효과가 남긴 쌓임 순서 때문에 다음 말풍선이 뜻 말풍선을 덮지 않게 한다. */
 .study-chat-message:has(.word-term-panel) { position: relative; z-index: 5; }
 .word-term-panel-title { display: block; font-size: var(--font-size-body); font-weight: var(--font-weight-bold); word-break: keep-all; overflow-wrap: anywhere; }
@@ -570,7 +519,6 @@ button.word-term-button:active {
 
 /* 퀴즈 결과: 의미는 항목명으로 전달하고 장식 아이콘은 한 선 규격으로 정렬한다. */
 .quiz-result-icon { flex-shrink: 0; color: var(--color-ink-3); }
-
 
 /* 수달 그림과 흰 표면을 분리한다. 카드·버튼은 평평한 공통 그림자 토큰을 따른다. */
 :is(.app-card[data-card-tone='card'], .course-node-card, .quiz-question-card) {
@@ -641,63 +589,34 @@ button.mission-reward-status {
 .week-strip-day[data-state='future'] .week-strip-label { color: var(--color-ink-4); }
 .week-strip-today-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
 .week-strip-empty-mark { width: 7px; height: 2px; border-radius: 1px; background: currentColor; }
-
-/* 리그 순위표: 숫자 순위·기존 수달·이름·경험치를 일정한 열로 정렬한다. */
 /* 작은 글자 버튼도 손가락 크기(44px) 이상 눌리게 한다(피츠). */
 .league-header-action { display: inline-flex !important; min-height: var(--size-touch-min) !important; align-items: center; justify-content: center; min-width: var(--size-touch-min) !important; padding-inline: var(--space-2) !important; }
 .league-header-action, .league-header-action * { color: var(--color-ink-2) !important; font-weight: var(--font-weight-semibold) !important; }
 /* 순위 목록은 화면 폭을 꽉 채우고(좌우 여백 상쇄), 행 안 내용은 제목과 같은 20px 선에 맞춘다 */
 .league-ranking-list { margin-inline: calc(-1 * var(--space-5)); border-radius: 0 !important; }
 .league-ranking-row { display: grid; grid-template-columns: 28px 56px minmax(0, 1fr) auto; align-items: center; column-gap: var(--space-3); min-height: 60px; padding: var(--space-4) var(--space-5); }
-.league-ranking-row + .league-ranking-row { border-top: 1px solid var(--color-surface); }
-.league-ranking-row.is-me { background: var(--color-neutral-soft); }
-.league-ranking-row.is-own-separate { border-top: 2px dashed var(--color-surface); }
 .league-rank-badge { display: inline-flex; box-sizing: border-box; min-width: 28px; height: 28px; align-items: center; justify-content: center; padding: 0 var(--space-1); border-radius: var(--shape-inset); color: var(--color-ink-3); font-size: var(--font-size-body); font-weight: var(--font-weight-bold); line-height: 20px; font-variant-numeric: tabular-nums; }
 .league-rank-badge[data-podium] { position: relative; min-width: 28px; width: 28px; height: 28px; padding: 0; border: 0; background: transparent; }
 .league-rank-badge[data-podium] { color: var(--color-neutral-strong); font-weight: var(--font-weight-bold); }
 .league-rank-name { min-width: 0; overflow: hidden; color: var(--color-ink); font-size: var(--font-size-body); font-weight: var(--font-weight-semibold); line-height: 20px; text-overflow: ellipsis; white-space: nowrap; }
-.league-ranking-row.is-me .league-rank-name { color: var(--color-brand-text); font-weight: var(--font-weight-bold); }
 .league-rank-xp { display: inline-flex; align-items: baseline; justify-content: flex-end; gap: var(--space-1); color: var(--color-ink-2); font-size: var(--font-size-body); font-weight: var(--font-weight-semibold); line-height: 20px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .league-rank-xp-unit { color: var(--color-ink-3); font-size: var(--font-size-caption); font-weight: var(--font-weight-regular); }
-/* 상위 세 명은 같은 카드 표면을 쓰고 작은 순위 표식과 글자 위계로 구분한다. */
-.league-ranking-row[data-podium] { min-height: 72px; }
 /* 1~3위: 금·은·동 원형 배지로 강조(메달 색 토큰 전용 용도) */
 .league-rank-badge[data-podium] { border-radius: 50%; }
 .league-rank-badge[data-podium='1'] { background: var(--color-league-first-emphasis); color: var(--gold-800); }
 .league-rank-badge[data-podium='2'] { background: var(--color-league-second-emphasis); color: var(--silver-800); }
 .league-rank-badge[data-podium='3'] { background: var(--color-league-third-emphasis); color: var(--bronze-800); }
-.league-ranking-row[data-podium] .league-rank-xp { font-size: var(--font-size-body); }
-
-/* 닉네임 입력의 초점 표시는 안쪽 input이 아니라 둥근 입력 영역 전체에 둔다. */
-.nickname-sheet-modal { max-width: 448px; }
 .nickname-sheet-body { display: flex; width: 100%; min-width: 0; box-sizing: border-box; flex-direction: column; gap: var(--space-5); padding: 0 var(--space-5) var(--space-6); }
 .nickname-editor { display: flex; width: 100%; min-width: 0; flex-direction: column; gap: var(--space-2); }
 .nickname-label-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
 .nickname-label-row label { color: var(--color-ink-2); font-size: var(--font-size-label); font-weight: var(--font-weight-semibold); line-height: 20px; }
 .nickname-field { --nickname-focus-ring: var(--color-ink-3); display: flex; width: 100%; min-width: 0; box-sizing: border-box; min-height: 64px; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-3) var(--space-2) var(--space-5); border: 0; border-radius: var(--shape-inset); background: var(--color-neutral-soft); }
 .nickname-field:has(input:focus-visible) { outline: 2px solid var(--nickname-focus-ring); outline-offset: -2px; }
-.nickname-field.has-error { --nickname-focus-ring: var(--color-danger-foreground); outline: 2px solid var(--nickname-focus-ring); outline-offset: -2px; }
-.nickname-field input.nickname-input { flex: 1 1 auto; min-width: 0; width: 100%; padding: 0; border: 0; background: transparent; color: var(--color-ink); font-size: var(--font-size-headline) !important; font-weight: var(--font-weight-semibold); line-height: 26px !important; }
-.nickname-field input.nickname-input:focus-visible { outline: none !important; }
-.nickname-input::placeholder { color: var(--color-ink-4); }
 .nickname-counter { flex: 0 0 48px; color: var(--color-ink-3); font-size: var(--font-size-label); line-height: 20px; text-align: right; font-variant-numeric: tabular-nums; }
 .nickname-counter > span { color: var(--color-ink-3); font-weight: var(--font-weight-regular); }
-.nickname-counter.is-full { color: var(--color-brand-text); font-weight: var(--font-weight-semibold); }
 .nickname-help { min-height: 20px; color: var(--color-ink-3); font-size: var(--font-size-label); line-height: 20px; word-break: keep-all; overflow-wrap: anywhere; }
-.nickname-help.is-error { color: var(--color-danger-foreground); }
 button.nickname-clear { display: inline-flex; flex: 0 0 44px; width: 44px; height: 44px; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: 50%; background: transparent; }
 .nickname-clear > span { display: inline-flex; width: 24px; height: 24px; align-items: center; justify-content: center; color: var(--color-ink-3); }
-@supports not selector(:has(*)) { .nickname-field:focus-within { outline: 2px solid var(--nickname-focus-ring); outline-offset: -2px; } }
-
-/* 퀘스트: 인사, 출석, 미션은 제목과 여백으로 구분한다. */
-#home-mission-list { gap: var(--space-3); margin-top: var(--space-4); }
-
-/* 복습 완료: 원래 수달·결과·잔액은 유지하고 결과 기록과 행동을 분리한다. */
-
-/* 프로필 편집은 그림 위에 겹치지 않고 이름 있는 두 행동으로 구분한다. */
-.my-profile-card { margin-bottom: var(--space-4); padding: var(--space-5); border-radius: var(--shape-card); background: var(--color-card); box-shadow: var(--shadow-card); }
-.my-page-panel { margin-bottom: var(--space-4); padding: var(--space-4) var(--space-5); border-radius: var(--shape-card); background: var(--color-card); box-shadow: var(--shadow-card); }
-.my-page-panel.my-page-menu { padding: var(--space-2) 0; overflow: hidden; }
 .my-profile-identity { display: flex; align-items: center; gap: var(--space-4); }
 .my-profile-details { flex: 1; min-width: 0; }
 .my-profile-subtitle { display: flex; align-items: center; gap: var(--space-1); margin-top: calc(var(--space-1) * -1); color: var(--color-ink-2); font-size: var(--font-size-label); font-weight: var(--font-weight-semibold); }
@@ -792,10 +711,8 @@ button.word-meaning-detail:focus-visible { outline: 2px solid var(--color-ink-3)
 }
 
 /* 글자 표식: 리그 단계 번호, 배지 목표 숫자 */
-.stage-glyph, .badge-glyph { border: 0; background: transparent; }
+.stage-glyph, .badge-glyph { border: 0; }
 .stage-glyph { background: transparent; }
-/* 아직 못 간 등급은 투명도 대신 옅은 글자로 표시해 뒤 연결선이 비치지 않게 한다. */
-.badge-glyph { border: 1px solid var(--badge-line); background: transparent; color: var(--badge-ink); }
 
 /* 스크린샷의 수달 프로필과 주황색 학습 경로. */
 .my-page-stats.app-card { padding: var(--space-8) 0; }
@@ -814,7 +731,6 @@ button.word-meaning-detail:focus-visible { outline: 2px solid var(--color-ink-3)
 .profile-bg-option[aria-pressed='true'] { border: 3px solid var(--color-accent-line-strong); }
 button.my-profile-name-button { display: flex; align-items: center; gap: var(--space-2); min-height: 44px; text-align: left; }
 .my-profile-name-button > svg { color: var(--color-ink-3); }
-.league-screen > div:first-child { padding-bottom: var(--space-2); background: transparent; }
 .quiz-answer-feedback[data-correct='true'] .quiz-answer-heading > h2 { color: var(--accent-green-ink); }
 /* 말풍선이 수달 옆이라 폭이 좁아, 문제는 한 단계 작게(줄 수 줄이기) */
 .quiz-question-card .quiz-prompt-main { font-size: var(--font-size-title-3); line-height: var(--line-height-title); }
@@ -828,30 +744,10 @@ button.my-profile-name-button { display: flex; align-items: center; gap: var(--s
 .my-streak .week-strip-day[data-state='today'] .week-strip-circle { border-color: var(--color-progress); background: var(--color-card); color: var(--color-brand-text); }
 .my-streak .week-strip-day[data-state='future'] .week-strip-circle { border-color: transparent; background: var(--color-neutral-soft); }
 
-/* 홈 히어로: 보라 면 왼쪽에 캐릭터(약 30%), 오른쪽에 등급 진행과 말풍선, 아래 흰 버튼 */
-
-/* 홈: 가로로 넘겨 보는 주제 카드 */
-
 /* 주제 상세: 보라 챕터 카드와 원형 학습 단계 */
-.course-topic-summary { padding-inline: var(--space-5) !important; border-radius: var(--shape-card); background: var(--color-card) !important; }
 .course-step { grid-template-columns: 72px minmax(0, 1fr); }
-.course-step:not(:last-child)::before { top: 46px; left: 19px; width: 3px; border-radius: 2px; }
-/* 징검다리: 화면 가운데 줄을 기준으로 좌우로 곡선을 그리며 오가게 놓는다. 엇갈린 돌은 선으로 잇지 않는다.
-   말풍선은 돌 바로 아래, 글자 길이만큼, 꼬리가 위로 돌을 가리킨다 */
-.course-steps .course-step::before { content: none !important; }
-.course-steps .course-step { --step-offset: 0px; display: flex; flex-direction: column; align-items: center; padding-left: 0; }
-/* 8칸 주기 사인 곡선(0 → 60 → 84 → 60 → 0 → -60 → -84 → -60px)으로 부드럽게 휜다 */
-.course-steps .course-step:nth-child(8n + 2), .course-steps .course-step:nth-child(8n + 4) { --step-offset: 60px; }
-.course-steps .course-step:nth-child(8n + 3) { --step-offset: 84px; }
-.course-steps .course-step:nth-child(8n + 6), .course-steps .course-step:nth-child(8n + 8) { --step-offset: -60px; }
-.course-steps .course-step:nth-child(8n + 7) { --step-offset: -84px; }
 /* 입체 수달 포즈는 같은 정사각 프레임으로 바닥선을 맞춘다. */
 .course-step-buddy { position: absolute; top: -12px; left: calc(50% + var(--buddy-x, 0px)); z-index: 0; width: 150px; transform: translateX(-50%); pointer-events: none; }
-.course-steps .course-step:nth-child(8n + 3) .course-step-buddy { --buddy-x: -100px; }
-.course-steps .course-step:nth-child(8n + 7) .course-step-buddy { --buddy-x: 100px; }
-.course-steps .course-step + .course-step { margin-top: var(--space-3); }
-.course-step[data-step-state='done']:not(:last-child)::before { background: var(--color-progress); }
-.course-steps .course-step .course-step-marker { position: relative; width: 72px; height: 72px; margin-top: var(--space-2); margin-left: calc(var(--step-offset) * 2); padding: 0; border: 0; background: transparent; }
 .course-step-marker > [data-node-icon] { position: absolute; top: -9px; left: -12px; width: 96px; height: 96px; max-width: none; object-fit: contain; pointer-events: none; }
 /* 열린 안내는 자리를 차지하지 않고 돌 아래에 떠서 다음 노드 위에 겹친다. 넓이는 글자 길이를 따르고, 최소 넓이는 꼬리가 좌우로 휜 돌(최대 84px)까지 닿게 둔다. */
 .course-step-bubble.speech-bubble[data-tail] { position: absolute; top: 100%; left: 50%; padding: 0; z-index: 5; width: max-content; min-width: 240px; max-width: min(360px, calc(100% - 8px)); margin: 24px 0 0; transform: translateX(-50%); scroll-margin-top: 160px; scroll-margin-bottom: calc(var(--nav-height, 90px) + 16px); }
@@ -860,49 +756,33 @@ button.my-profile-name-button { display: flex; align-items: center; gap: var(--s
 .course-step-bubble.speech-bubble[data-tail='top']::before { left: clamp(24px, calc(50% + var(--step-offset, 0px) - 7px), calc(100% - 38px)); }
 /* Keep the entry panel on the shared card surface. */
 .course-step-bubble.speech-bubble.speech-bubble[data-tail] { border-color: var(--color-line); background: var(--color-card); box-shadow: var(--shadow-card) !important; }
-.course-step:has(> .course-step-bubble[data-open='true']) > .course-step-buddy { visibility: hidden; }
-.course-step-bubble:not([data-open='true']) { display: none; }
-button.course-step-marker { cursor: pointer; }
-.course-steps .course-step-marker[data-word-count] { margin-bottom: var(--space-8); }
 .course-word-dots { position: absolute; top: 84px; left: 0; display: flex; width: 72px; justify-content: center; gap: 5px; pointer-events: none; }
 .course-word-dots > i { width: 6px; height: 6px; border-radius: 50%; background: var(--gray-200); }
 .course-word-dots > i[data-done='true'] { background: var(--color-brand-action); }
 .course-word-count { position: absolute; top: 98px; left: 0; width: 100%; color: var(--color-ink-3); font-size: var(--font-size-caption); font-weight: var(--font-weight-semibold); line-height: 16px; text-align: center; }
 .course-step-bubble > .speech-bubble-content > button.course-node-card { flex-direction: column; align-items: stretch; padding: var(--box-pad-y) var(--box-pad-x) !important; gap: var(--space-4); }
 .course-node-action { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: var(--size-touch-min); padding: var(--space-2) var(--space-4); border-radius: var(--shape-button); background: var(--color-brand-action); color: var(--color-on-brand); font-size: var(--font-size-body); font-weight: var(--font-weight-semibold); }
-.course-node-action[data-completed] { background: var(--color-surface); color: var(--color-ink-2); }
 .course-node-action > svg { flex-shrink: 0; }
-.course-node-current { border-color: var(--color-accent-line) !important; }
 
 /* 학습 완료도 공통 바탕 위에 흰 결과 카드를 사용한다. */
 .learning-completion-screen { background: var(--color-canvas); }
 .learning-completion-screen .learning-completion-card { margin-top: 72px; padding-top: 44px; }
 .learning-completion-character { position: absolute; top: -96px; left: 50%; width: 128px; height: auto; transform: translateX(-50%); }
-/* 리그: 이번 주 내 순위 카드 */
-
-/* 리그: 등급 단계 로드맵 */
 /* 등급 길: 등급 아이콘을 가로로 넘겨 본다. 현재 등급은 처음에 가운데로 스크롤한다(LeagueScreen) */
-.league-tier-road { position: relative; display: flex; gap: var(--space-2); margin: 0; padding: var(--space-5) var(--space-2) var(--space-4); overflow-x: auto; border-radius: var(--shape-card); background: var(--color-card); box-shadow: var(--shadow-card); list-style: none; scroll-snap-type: x mandatory; scroll-padding-inline: var(--space-5); scrollbar-width: none; }
+.league-tier-road { position: relative; display: flex; gap: var(--space-2); overflow-x: auto; list-style: none; scroll-snap-type: x mandatory; scroll-padding-inline: var(--space-5); scrollbar-width: none; }
 .league-time-left { padding: 2px var(--space-2); border-radius: var(--shape-inset); background: var(--color-neutral-soft); color: var(--color-ink-2); font-size: var(--font-size-caption); font-weight: var(--font-weight-semibold); font-variant-numeric: tabular-nums; }
-.league-tier-road::-webkit-scrollbar { display: none; }
 .league-tier-step { position: relative; z-index: 1; display: flex; width: 88px; flex-shrink: 0; flex-direction: column; align-items: center; gap: var(--space-3); scroll-snap-align: center; }
 .league-tier-node { display: flex; width: 80px; height: 80px; align-items: center; justify-content: center; border-radius: 50%; }
 /* 현재 등급만 원래 크기, 나머지는 조금 작게(칸 폭은 그대로라 넘기는 위치가 흔들리지 않는다) */
 .league-tier-step { justify-content: center; }
-.league-tier-step:not([data-state='current']) .league-tier-node { transform: scale(0.78); }
-.league-tier-step[data-state='done'] .league-tier-node { color: var(--color-ink-2); }
-.league-tier-step[data-state='current'] .league-tier-node { color: var(--color-accent-foreground); }
 .league-tier-step[data-state='future'] .league-tier-node .stage-glyph { opacity: 1; filter: none; }
 .league-tier-name { color: var(--color-ink-3); font-size: var(--font-size-label); line-height: var(--line-height-body); white-space: nowrap; }
-.league-tier-step[data-state='current'] .league-tier-name { color: var(--color-ink); font-weight: var(--font-weight-bold); }
 
 /* 모노 카드: 그림자 없이 검정 1.5px 테두리로 나눈다 */
 :is(.app-card[data-card-tone='card'], .quiz-question-card:not(.speech-bubble), .course-node-current) { border: var(--card-border) !important; box-shadow: none !important; }
-/* 문제 말풍선은 카드 공통 테두리 대신 수달 갈색 테두리(위 규칙보다 뒤에 있어야 이긴다) */
-/* 홈 오늘 할 학습은 테두리 대신 옅은 보라 면으로 시선을 모은다 */
 
 /* 카드는 위 네 곳(오늘 할 학습, 문제, 지금 할 단계, 모달)에만 쓴다. 나머지는 여백·구분선으로 나눈 평면 섹션이다. */
-.league-tier-road { padding-inline: 0; border-radius: 0; background: transparent; box-shadow: none; }
+.league-tier-road { padding-inline: 0; border-radius: 0; box-shadow: none; }
 #home-mission-list { gap: 0; margin-top: var(--space-4); }
 /* 미션 행: 구분선 없이 여백으로만 나눈다 */
 .my-profile-card { margin-bottom: 0; padding: 0 0 var(--space-8); border-radius: 0; background: transparent; box-shadow: none; }
@@ -913,53 +793,32 @@ button.course-step-marker { cursor: pointer; }
 /* 스크롤 중 고정되는 코스 머리는 아래 단계 글자와 겹치지 않게 화면과 같은 바탕색을 둔다 */
 .course-topic-summary { padding-inline: 0 !important; border-radius: 0; background: var(--color-card) !important; border-bottom: 1px solid var(--color-line); }
 /* 획득 배지 = 세이지 틴트 원 + 진한 중립 채움 아이콘, 미획득 = 회색 원 + 흐린 선 아이콘 */
-.badge-glyph { display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; border: 0; background: var(--color-badge-earned-soft); color: var(--color-badge-earned); }
-.badge-glyph.is-locked { border: 0; background: var(--color-surface); color: var(--color-ink-3); opacity: 0.6; }
-
-/* 국내 앱 레이아웃: 회색 바탕 + 흰 섹션 블록(모서리 없음, 12px 간격). 카드 수를 늘리지 않고 영역만 나눈다. */
+.badge-glyph { align-items: center; justify-content: center; color: var(--color-badge-earned); }
+.badge-glyph.is-locked { color: var(--color-ink-3); }
 /* 홈 난이도 제목(입문·기본 …)은 코스 이름(15px)보다 확실히 크게 */
 .league-screen > div:first-child { padding-bottom: 0; }
 .league-tier-road { margin: 0 calc(var(--space-5) * -1); padding: var(--space-2) var(--space-5); background: var(--color-card); border-bottom: 0; }
 .league-ranking-section { padding-bottom: var(--space-5); background: var(--color-card); }
 /* 마이: 흰 바탕에서 여백만으로는 섹션이 안 나뉘어, 프로필·통계와 같은 1px 구분선으로 통일한다 */
 .my-page-hero { margin-bottom: 0; padding-bottom: 0; background: var(--color-card); }
-.my-page-sections .my-page-panel { margin: 0; padding: var(--space-8) 0; background: var(--color-card); }
-.my-page-sections .my-page-panel.my-page-menu { padding: var(--space-2) 0; border-bottom: 0; }
-/* 목록 행 아이콘은 옅은 보라 둥근 사각 틀에 넣는다 */
+.my-page-sections .my-page-panel { margin: 0; }
 /* 사용자 아바타: 그림 없이 첫 글자. 배경색은 ProfileAvatar가 토큰 중 하나로 정한다 */
 .profile-avatar { display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; color: var(--color-ink-2); font-weight: var(--font-weight-bold); line-height: 1; }
-.league-ranking-row.is-me .profile-avatar { background: var(--color-card) !important; }
-/* 복습이 주 버튼일 때 아래 '이어 배우기'와 간격 */
-/* 주제 둘러보기는 흰 바탕 + TDS ListRow. 예전 경로형 카드 배치를 끈다 */
-/* 주제 행(직접 그린 버튼): 왼쪽 이름·단계는 남는 폭 전체, 오른쪽 상태·자물쇠. 예전 경로형 카드의 세로 정렬·점선은 끈다 */
-/* 전체 탭 난이도 구분: 굵은 띠 + 섹션 제목 크기. 첫 난이도는 띠 없이 */
 /* 퀘스트·리그·마이도 공통 화면 바탕을 사용한다. */
 .quest-screen, .league-screen, .my-page-screen { background: var(--color-canvas); }
-.my-page-sections .my-page-panel.my-page-menu { padding-inline: 0; }
 .my-page-menu button > div { padding-inline: 0; }
-/* 홈 주제 카드: 작은 주제 썸네일 + 제목·단계를 한 줄로. 주버튼보다 가볍게 */
-/* 코스 카드: 그림 폭을 코스 이름 길이(한 줄 7~8자) 정도로 */
-/* 잠긴 코스: 글자 대신 흐린 그림 + 가운데 자물쇠 */
-/* 주제 제목(24 굵게 검정)과 구분: 코스는 초록 '코스 n/N' 라벨 + 17 semibold 제목 */
-/* 주제 난이도(제목 위 작은 글자)와 코스 진행 단계 수(막대 오른쪽) */
-/* 홈 코스 카드: 난이도 뱃지는 그림 왼쪽 위에 얹는다 */
-/* 주제 썸네일(홈 카드·뉴스). 사진이 없으면 회색 바탕 + 첫 글자 */
-/* 홈 화자 아바타 + 말풍선: 아바타 쪽 아래 모서리만 각지게 */
-/* 말풍선 꼬리: 세로 가운데 맞춘 72px 전신 달리의 입 높이(가운데에서 약 16px 위)를 가리킨다 */
 /* 배지는 일러스트 자체가 모양이라 원 바탕·흐림 처리를 두지 않는다(잠김본은 회색 파일) */
 .badge-glyph, .badge-glyph.is-locked { display: inline-flex; border: 0; border-radius: 0; background: transparent; opacity: 1; }
 .badge-glyph img { width: 100%; height: 100%; }
-/* 퀘스트: 지금·이번 주·이번 달 미션 사이에 구분선. 선 위아래 여백은 같게(24px) */
 /* 코스 카드: 주제 이름 + 코스 이름(20 굵게). 주제 고르기 난이도 제목은 주제 이름(15)보다 확실히 크게 */
 .course-topic-card-eyebrow { display: block; color: var(--color-ink-3); font-size: var(--font-size-caption); line-height: var(--line-height-body); word-break: keep-all; }
 .course-topic-card-title { margin-top: var(--space-1); color: var(--color-ink); font-size: var(--font-size-title-3); font-weight: var(--font-weight-bold); line-height: var(--line-height-title); word-break: keep-all; }
-/* 퀘스트 섹션 제목 아래 첫 미션까지 32px(행 위 여백 16 + 16). 주간·월간 목록도 지금 미션(#home-mission-list)과 같게 */
 /* 주제 고르기: 지금 배우는 주제 한 줄만 회베이지 둥근 면 + 진행 막대로 강조(화면 좌우 여백 20px 안쪽) */
 .course-catalog-hero { flex-shrink: 0; padding: var(--space-6) var(--space-5) var(--space-1); }
 .course-catalog-hero h1:focus { outline: none; }
 .course-catalog-controls { position: sticky; top: 0; z-index: 3; flex-shrink: 0; padding: var(--space-3) var(--space-5) var(--space-4); background: var(--color-canvas); }
 .course-catalog-screen .course-home-filters { gap: 0; padding: var(--space-1); border-radius: var(--shape-full); background: var(--color-surface); }
-.course-catalog-screen .course-home-filters button.course-home-filter { flex: 1 1 auto; min-width: var(--size-touch-min); padding-inline: var(--space-2); font-size: var(--font-size-body) !important; font-weight: var(--font-weight-semibold) !important; }
+.course-catalog-screen .course-home-filters button.course-home-filter { min-width: var(--size-touch-min); padding-inline: var(--space-2); font-size: var(--font-size-body) !important; font-weight: var(--font-weight-semibold) !important; }
 .course-catalog-screen .course-home-filters button.course-home-filter { flex: 1 1 0; min-height: var(--size-touch-min); border-radius: var(--shape-full) !important; color: var(--color-ink-3); transition: background var(--dur-fast) ease-out, color var(--dur-fast) ease-out; }
 .course-catalog-screen .course-home-filters button.course-home-filter[aria-selected='true'] { border-radius: var(--shape-full) !important; background: var(--color-card); color: var(--color-ink); }
 .course-catalog-screen .course-home-filter:focus-visible { outline: 2px solid var(--color-brand-line); outline-offset: 2px; }
@@ -977,25 +836,13 @@ button.my-page-menu-row:active { opacity: 0.7; }
 
 /* 상황 문제(ScenarioQuiz). 상황 카드 안: 라벨-상황 4px < 상황-질문 16px. 카드-답 영역은 보기 목록과 같은 24px */
 .scenario-setting { margin-top: var(--space-1); color: var(--color-ink-2); font-size: var(--font-size-reading); font-weight: var(--font-weight-regular); line-height: var(--line-height-reading); word-break: keep-all; overflow-wrap: anywhere; }
-.lesson-feedback-question.scenario-question { margin-top: var(--space-4); font-weight: var(--font-weight-bold); }
-.scenario-question:focus, .scenario-question:focus-visible { outline: none !important; }  /* 문제가 바뀔 때 화면 읽기 위치만 옮기는 포커스라 링을 숨긴다 */
-.scenario-answer { margin-top: var(--space-8); }  /* 상황 카드와 답 영역 사이: 카드 안 간격(16px)의 2배 */
-.scenario-answer > .lesson-feedback-label { margin-bottom: var(--space-3); }
-.scenario-answer .lesson-question-options { margin-top: 0; }
-.scenario-sentence { text-align: left; color: var(--color-ink-2); font-size: var(--font-size-reading); font-weight: var(--font-weight-regular); line-height: 2.25; word-break: keep-all; overflow-wrap: anywhere; }  /* 입력칸 위 여백(누르는 영역)만큼 줄간격 */
+.lesson-feedback-question.scenario-question { margin-top: var(--space-4); font-weight: var(--font-weight-bold); }  /* 문제가 바뀔 때 화면 읽기 위치만 옮기는 포커스라 링을 숨긴다 */
+.scenario-answer { margin-top: var(--space-8); }
+.scenario-sentence { text-align: left; color: var(--color-ink-2); font-size: var(--font-size-reading); font-weight: var(--font-weight-regular); line-height: 2.25; word-break: keep-all; overflow-wrap: anywhere; }
 /* 빈칸: 학습지 빈칸처럼 밑줄만 두고 글줄 높이에 맞춘다. 경계 수단은 밑줄 하나 */
-.scenario-input { display: inline-block; width: 4.5em; margin-inline: var(--space-1); padding: var(--space-3) 0 0; border: 0; border-bottom: 2px solid var(--color-line-strong); border-radius: 0; background: transparent; color: var(--color-ink); font-size: var(--font-size-reading); font-weight: var(--font-weight-semibold); line-height: var(--line-height-tight); text-align: center; vertical-align: baseline; outline: none; }  /* 밑줄을 글자 바로 아래에, 칸은 답 길이 정도로 */
-/* 안내 글자는 입력 글자보다 작다. ::placeholder 글자 크기만 줄이면 기준선이 같아 아래로 처지므로, 비어 있을 때 칸 글자 크기를 줄이고
-   칸 높이를 고정해 입력칸이 한 줄 글자를 세로 가운데에 두게 한다(입력해도 높이 그대로) */
-.scenario-input { height: calc(var(--space-3) + var(--font-size-reading) * 1.25 + 2px); }
-.scenario-input:placeholder-shown { font-size: var(--font-size-label); }
-.scenario-input::placeholder { color: var(--color-placeholder); font-weight: var(--font-weight-light); text-align: center; }
-.scenario-input:focus, .scenario-input:focus-visible { border-bottom-color: var(--color-ink); outline: none !important; }  /* 포커스는 밑줄을 진하게(바깥 링 없음) */
-.scenario-input:disabled { border-bottom-color: var(--color-line); opacity: 1; }
+.scenario-input { display: inline-block; width: 4.5em; margin-inline: var(--space-1); padding: var(--space-3) 0 0; border: 0; border-bottom: 2px solid var(--color-line-strong); border-radius: 0; background: transparent; color: var(--color-ink); font-size: var(--font-size-reading); font-weight: var(--font-weight-semibold); line-height: var(--line-height-tight); text-align: center; vertical-align: baseline; outline: none; }
 .scenario-number { display: flex; align-items: baseline; justify-content: flex-start; gap: var(--space-2); color: var(--color-ink-2); font-size: var(--font-size-reading); font-weight: var(--font-weight-regular); }
-.scenario-number .scenario-input { width: 6em; margin-inline: 0; font-size: var(--font-size-title-3); text-align: center; }
-.scenario-number .scenario-input { height: calc(var(--space-3) + var(--font-size-title-3) * 1.25 + 2px); }
-.scenario-number .scenario-input:placeholder-shown { font-size: var(--font-size-body); }  /* 입력 글자(20px)보다 작게 */
+.scenario-number .scenario-input { height: calc(var(--space-3) + var(--font-size-title-3) * 1.25 + 2px); }  /* 입력 글자(20px)보다 작게 */
 .lesson-feedback-reason[data-scenario-feedback] > p { font-size: var(--font-size-reading); }
 .scenario-hint { margin-top: var(--space-4); text-align: left; color: var(--color-ink-2); font-size: var(--font-size-body); font-weight: var(--font-weight-semibold); line-height: var(--line-height-relaxed); word-break: keep-all; }
 /* 상황 문제(ScenarioQuiz) 보기 채점 표시: 정답 초록, 고른 오답 코랄. 경계는 테두리 하나만 쓴다 */
@@ -1015,22 +862,16 @@ button.choice-button:not(:disabled) { cursor: pointer; transition: transform var
 button.choice-button:not(:disabled):active { transform: translateY(2px); background: var(--color-surface); }
 button.choice-button:disabled { opacity: 1; cursor: default; }
 button.choice-button:focus-visible { outline: 2px solid var(--color-brand-line); outline-offset: -2px; }
-.course-step[data-step-state='current'] .course-step-marker { outline-color: var(--color-progress); }
-.course-home-filters .course-home-filter[aria-selected='true'] { color: var(--color-brand-text); }
 .app-nav-tray.app-nav-tray { border-radius: var(--shape-full); padding: var(--space-2); }
 .app-nav-tray button { border-radius: var(--shape-full); }
 .app-nav-tray button[aria-current='page'] { background: var(--color-accent-soft); }
 .league-screen.league-screen, .my-page-screen.my-page-screen { background: var(--color-canvas); }
 .league-screen > div:first-child { margin: var(--space-5) var(--space-5) 0; padding: 0; border-radius: 0; background: transparent; }
-.league-screen .league-tier-road { background: transparent; }
-.league-screen .league-ranking-section { margin: var(--space-4) var(--space-5) 0; padding: var(--card-padding); border-radius: var(--shape-card); }
-.league-ranking-row.is-me { background: var(--color-accent-soft); }
 .my-page-screen .my-page-hero { margin: var(--space-5) var(--space-5) 0; padding: 0; padding-bottom: 0; border-radius: 0; background: transparent; }
 .my-page-hero > .my-profile-card { padding-bottom: 0; }
 .my-page-screen .my-page-sections { padding-top: var(--space-4); }
 .my-page-sections .my-page-panel { margin-bottom: 0; padding: var(--space-6) 0; border-radius: 0; background: transparent; border: 0; }
 .my-page-sections .my-page-panel + .my-page-panel { border-top: 1px solid var(--color-line); }
-.my-page-sections .my-page-panel.my-page-menu { padding: var(--space-2) 0; }
 
 [data-result-theme] {
   --color-canvas: var(--blue-100);
@@ -1072,13 +913,9 @@ button.choice-button:focus-visible { outline: 2px solid var(--color-brand-line);
 .course-word-result-body { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: var(--space-1); }
 .course-word-result-title { color: var(--color-ink); font-weight: 700; }
 .course-word-result-meaning { overflow: hidden; color: var(--color-ink-2); font-size: 14px; text-overflow: ellipsis; white-space: nowrap; }
-/* 주제 고르기: 오른쪽 꺾쇠를 진행 고리로 감싸 숫자를 읽지 않아도 얼마나 했는지 보이게 한다(--p: 단계 완료 %) */
 /* 진행 고리는 한 단계라도 끝낸 주제에만 그린다. */
 .course-catalog-search { position: relative; display: block; }
 .course-catalog-search > svg { position: absolute; top: calc(var(--size-action) / 2); left: var(--space-4); transform: translateY(-50%); color: var(--color-ink-3); pointer-events: none; }
-.course-catalog-search > .course-word-search { padding-left: calc(var(--space-4) + 18px + var(--space-2)); }
 /* 주제 고르기 글자 위계: 화면 제목 28 > 주제 이름 17 > 난이도 탭 15 > 코스·단계 13 > 배지 12 */
 .course-catalog-hero h1 { font-size: var(--font-size-title-1); letter-spacing: var(--letter-spacing-title); }
 .course-catalog-screen .course-home-filters button.course-home-filter:not([aria-selected='true']) { color: var(--color-ink-3); }
-/* 입력 글자는 16px 유지(그 밑이면 iOS가 누를 때 확대). 안내 글자만 탭과 같은 15로 */
-.course-catalog-search > .course-word-search::placeholder { font-size: var(--font-size-body); }
