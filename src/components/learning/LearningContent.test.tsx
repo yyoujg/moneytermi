@@ -16,7 +16,7 @@ const mount = async (element: React.ReactNode) => {
   cleanup = () => { act(() => root.unmount()); container.remove(); };
   return container;
 };
-const word: Word = { id: 1, word: '기회비용', meaning: '선택하면서 포기한 것 중 가장 큰 가치', detailedMeaning: '자세한 설명', learningExample: '학습용 가정: 영화 대신 일하면 10,000 원을 벌 수 있어.', newsExample: '', hint: '', difficulty: 1 };
+const word: Word = { id: 1, word: '기회비용', meaning: '선택하면서 포기한 것 중 가장 큰 가치', detailedMeaning: '자세한 설명', learningExample: '학습용 가정: 영화 대신 일하면 10,000 원을 벌 수 있어.', newsExample: '', difficulty: 1 };
 
 describe('뜻과 생활 예시', () => {
   it('학습 말풍선은 뜻을 말투로 보여주고 중복 제목은 제거한다', async () => {

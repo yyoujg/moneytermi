@@ -17,7 +17,7 @@ vi.mock('../context/AppContext', () => ({ useAppContext: () => energyCtx }));
 Object.defineProperty(globalThis, 'IS_REACT_ACT_ENVIRONMENT', { value: true, configurable: true });
 
 const word = (id: number, visuals?: Word['visuals']): Word => ({
-  id, word: `용어${id}`, meaning: '뜻', detailedMeaning: '', newsExample: '', hint: '', difficulty: 1, visuals,
+  id, word: `용어${id}`, meaning: '뜻', detailedMeaning: '', newsExample: '', difficulty: 1, visuals,
 });
 
 const check = { type: 'quiz' as const, lessonCheck: true as const, q: '이 상황에서 어떤 변화가 생길까?', options: ['오른다', '내린다', '같다', '모른다'], answer: 0, explanation: '수요가 늘었으므로 가격이 올라.' };

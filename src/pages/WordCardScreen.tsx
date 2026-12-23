@@ -229,7 +229,7 @@ const WordCardScreen = () => {
     ...(primary ? [{ id: 'concept', label: '한눈에 이해', reply: '핵심을 더 설명해 줘' }] : []),
     ...(hasCheck ? [{ id: 'check', label: '확인 문제', reply: '문제를 풀어볼게' }, { id: 'feedback', label: '해설', reply: '답변 보내기' }] : []),
   ];
-  const visualPart = (visual: WordVisual) => ({ title: visual.type === 'quiz' ? '' : visual.title, content: <WordVisuals visuals={[visual]} terms={visualTerms} emphasisWord={word.word} showTitle={false} /> });
+  const visualPart = (visual: WordVisual) => ({ title: visual.type === 'quiz' || visual.type === 'tutor' ? '' : visual.title, content: <WordVisuals visuals={[visual]} terms={visualTerms} emphasisWord={word.word} showTitle={false} /> });
   const explanations = textVisuals.length ? textVisuals.map(visualPart) : detail.trim() ? [{
     title: '자세히 보기', content: <div className="word-resource-explanation">{toParagraphs(detail).filter(Boolean).map((paragraph, index) => <p key={index} className="type-reading"><StudyText text={paragraph} word={word.word} /></p>)}</div>,
   }] : [];
@@ -312,7 +312,7 @@ const WordCardScreen = () => {
 
   return (
     <>
-    <div className="word-study-screen app-soft-screen flex flex-col h-full overflow-hidden">
+    <main className="word-study-screen app-soft-screen flex flex-col h-full overflow-hidden">
       <header className="study-chat-header">
         <h1>{word.word}</h1>
         <div className="sr-only" role="progressbar" aria-label={`${word.word} 페이지 진행률`} aria-valuemin={0} aria-valuemax={pages.length} aria-valuenow={pageIndex + 1} aria-valuetext={`${pageIndex + 1}/${pages.length} ${page.label}`}>
@@ -388,7 +388,7 @@ const WordCardScreen = () => {
         </div>
       </div>
       </div>
-    </div>
+    </main>
 
     </>
   );

@@ -12,7 +12,7 @@ export const MoneyScoreStat = () => {
 
   return (
     <>
-      <button type="button" className="course-home-stat-button" aria-label={`머니 스코어 ${score}점, 설명 보기`} onClick={() => setOpen(true)}>
+      <button type="button" className="course-home-stat-button" aria-label={`머니 스코어 ${score}, 설명 보기`} onClick={() => setOpen(true)}>
         <img src="/icons/stat/icon-score.svg" alt="" aria-hidden="true" width={20} height={20} data-stat-icon="score" />
         <strong aria-hidden="true">{score}</strong>
       </button>

@@ -370,7 +370,7 @@ const LinkedText = ({ text, terms, emphasisWord }: { text: string; terms?: Terms
   );
 };
 
-const VisualCard = ({ v, className = '', terms, emphasisWord, showTitle }: { v: Exclude<WordVisual, { type: 'ecos' | 'quiz' }>; className?: string; terms?: Terms; emphasisWord?: string; showTitle: boolean }) => (
+const VisualCard = ({ v, className = '', terms, emphasisWord, showTitle }: { v: Exclude<WordVisual, { type: 'ecos' | 'quiz' | 'tutor' }>; className?: string; terms?: Terms; emphasisWord?: string; showTitle: boolean }) => (
   <Card pad="none" className={`word-visual-section pt-4 pb-5 flex flex-col gap-3 ${className}`}>
     {v.type === 'text' ? (
       <>
@@ -397,7 +397,7 @@ const CARD_TYPES: string[] = ['line', 'table', 'ecos', 'flow', 'text'];
 
 export const WordVisuals = memo(({ visuals, terms, emphasisWord, showTitle = true }: { visuals: WordVisual[]; terms?: Terms; emphasisWord?: string; showTitle?: boolean }) => {
   // 그릴 수 있는 유형만 카드로 그린다. quiz와 문제용 blank·numeric(2026-12 새 용어)은 제외
-  const list = visuals.filter((v): v is Exclude<WordVisual, { type: 'quiz' }> => CARD_TYPES.includes(v.type));
+  const list = visuals.filter((v): v is Exclude<WordVisual, { type: 'quiz' | 'tutor' }> => CARD_TYPES.includes(v.type));
   const demandIndex = list.findIndex(v => v.type === 'table' && v.title === '햄버거 수요는 어떻게 움직일까');
   const comparisonIndex = list.findIndex(v => v.type === 'table' && v.title === '보완재와 대체재');
   if (demandIndex >= 0 && comparisonIndex > demandIndex) {

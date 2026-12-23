@@ -1,6 +1,45 @@
-## 2026-12-01 PR 준비 · 검토 필요 (PR #77) - 앱 화면 문구 반말 통일
+## 2026-12-17 배포 (PR #85, #86) - 스텝 학습 설명을 한 문장씩 이해 확인하는 튜터 단계로
 
-상태: 머지 전. 전체 79개 파일·2,403개 테스트(Supabase 환경변수 없이), `npx tsc -b`, eslint(오류 0, 기존 경고 1) 통과. deploymentId는 머지 후 기입.
+상태: 2026-12-17 PR #85 머지(`ed975ca`), [자동 배포 49992107335](https://github.com/yyoujg/moneytermi/actions/runs/49992107335) 성공(15:31 KST 완료), deploymentId `01a282b2-2701-7653-88ff-efb5dd829a87`. PR #86(튜터 SQL 4개 단어) 머지(`210be1c`), 자동 배포는 SQL 적용 전에 빌드돼 튜터 내용이 빠짐(deploymentId `01a282be-368d-7db3-b14e-fd1fc0d6ddab`). 운영 DB에 `supabase/content/tutor-policy-effects/apply.sql` 적용 뒤 [재실행(시도 2)](https://github.com/yyoujg/moneytermi/actions/runs/49994040822/attempts/2) 성공(15:51 KST 완료), deploymentId `01a282c4-ade0-7f5a-8ae2-e3afbcff7494`. 머지 전: 전체 85개 파일·2,456개 테스트(Supabase 환경변수 없이), `npx tsc -b`, eslint(오류 0, 기존 경고 1) 통과. 브라우저와 실기기 화면 확인은 아직 하지 않음
+
+| 항목 | 내용 | 파일 |
+|---|---|---|
+| 스텝 학습 | 설명 단계를 한 번에 한 문장씩 보여 주고 이해됐어요 / 모르겠어요로 확인. 모르겠어요는 쉬운 설명이나 숫자 예시를 보여 주고, 마지막 정리에서 화살표 한 줄 요약과 막혔던 단계를 다시 보여 준다. 용어 풀이 칩, 비교 표, 확인 질문 지원 | `src/pages/StepLearningScreen.tsx`, `src/pages/StepLearningScreen.css` |
+| 데이터 | `words.visuals`에 `type: tutor` 항목 추가(스키마 변경 없음). 없는 단어는 `detailed_meaning`을 문장별로 나누고 `learning_example`을 쉬운 설명으로 쓴다 | `src/types.ts`, `src/lib/tutorSteps.ts` |
+| 학습 자료 | 단어 카드와 자료 탭은 `tutor` 항목을 그리지 않음(타입 가드만 추가, 동작 동일) | `src/components/WordVisuals.tsx`, `src/lib/wordLesson.ts` |
+| 샘플 SQL | 자유변동환율제도(722), 고정환율제도(45) 튜터 단계(해요체). **이 PR과 별개로** SQL 편집기에서 손으로 적용 후 재배포해야 앱에 반영. 적용 전에는 문장 자동 분할로 동작 | `supabase/content/tutor-steps-sample/` |
+
+주의: 새 버튼 문구(이해됐어요, 모르겠어요 등)는 해요체이고, 운영 화면 문구와 콘텐츠 본문은 아직 반말이라 말투가 섞인다. `chore/remove-banmal-copy`가 머지되면 맞춰진다. 그 브랜치와 `StepLearningScreen.tsx`가 충돌한다
+
+미해결: 토스 앱 실기기 확인, 콘솔 검토 요청. 샘플 SQL은 적용하지 않고 `supabase/content/tutor-policy-effects/`(통화정책, 재정정책, 자유변동환율제도, 고정환율제도 4개 단어)로 대체됨
+
+### 토스 콘솔 출시노트 (사용자 노출용)
+
+```
+- 용어 설명을 한 문장씩 이해했는지 확인하며 배울 수 있게 바꿨어요.
+```
+## 2026-12-17 배포 (PR #83) - 초성 힌트 삭제, 총정리 제목 이모지 삭제
+
+상태: 2026-12-16 PR #83 머지(`91f6696`). 첫 자동 배포는 `ait deploy` 대기시간 초과로 실패, [재실행(시도 2)](https://github.com/yyoujg/moneytermi/actions/runs/49814193473/attempts/2) 성공(2026-12-17 10:28 KST 완료), deploymentId `01a2819c-7b58-7e21-8bcf-71685628e7a0`. DB `words.hint` 열 삭제 적용 확인(REST 조회 시 열 없음)
+
+| 항목 | 내용 | 파일 |
+|---|---|---|
+| 복습 화면 | `초성 힌트` 버튼과 초성 표시 삭제. 힌트 사용 여부는 항상 `false`로 저장 | `src/pages/ReviewScreen.tsx` |
+| 어드민 | 단어 편집의 `초성 힌트` 입력과 필수 검사 삭제 | `src/components/admin/WordAdminPanel.tsx`, `src/lib/admin.ts` |
+| 데이터 | `Word.hint` 필드와 콘텐츠 번들의 초성 값 삭제 | `src/types.ts`, `src/lib/courseContent.ts`, `src/content/content.json` |
+| 스텝 학습 | 총정리 제목에서 이모지 삭제 | `src/pages/StepLearningScreen.tsx` |
+| DB | `words.hint` 열 삭제 SQL. 값은 `words_hint_backup_20261216`(RLS 켬)에 백업. **이 PR 배포 뒤** SQL 편집기에서 손으로 적용 | `supabase/content/drop-word-hint-20261216/` |
+
+미해결: `verify.sql` 행 수 확인, 토스 앱 실기기 복습 화면 확인, 콘솔 검토 요청
+
+### 토스 콘솔 출시노트 (사용자 노출용)
+
+```
+- 복습 화면의 초성 힌트를 없앴어요.
+```
+## 2026-12-02 머지·배포 · 검토 필요 (PR #77) - 앱 화면 문구 반말 통일
+
+상태: 2026-12-02 PR #77 머지(`33b5d70`), [자동 배포 46820814515](https://github.com/yyoujg/moneytermi/actions/runs/46820814515) 성공(14:56 KST 시작). deploymentId `01a23556-05ba-7a97-85d2-4543f51f2ed7`(PR #78 내용 포함). 실기기 `intoss-private://moneytermi?_deploymentId=01a23556-05ba-7a97-85d2-4543f51f2ed7&host=appsInTossHost`. 콘솔 번들 20261202-188, 12-02 검토 요청(검토 중). 머지 전: 전체 79개 파일·2,403개 테스트(Supabase 환경변수 없이), `npx tsc -b`, eslint(오류 0, 기존 경고 1) 통과.
 
 배경: 학습 콘텐츠(운영 DB `words` 등)는 2026-11-18 반말로 바꿨고(`supabase/content/casual-tone-20261118`), 11-19 이후 번들은 빌드 때 DB를 가져와 이미 반말이다. 앱 화면 문구는 해요체로 남아 라이브에서 말투가 섞여 있었다. PR #69는 main과 12개 파일이 충돌하고 `src/content/content.json`이 깨져 있어(204,768번째 글자부터 바이너리) main 기준으로 다시 적용했다.
 
@@ -18,9 +57,9 @@
 ```
 - 앱 안내 문구를 친구처럼 편한 말투로 바꿨어요.
 ```
-## 2026-12-01 PR 준비 · 검토 필요 (PR #78) - TESAT 교재 반영(새 용어 305개·코스 재편·상황 문제)
+## 2026-12-02 배포 · PR #77 번들로 대체 (PR #78) - TESAT 교재 반영(새 용어 305개·코스 재편·상황 문제)
 
-상태: 머지 전. **운영 DB 적용 완료(2026-12-01, SQL Editor로 `sql/00`~`04` 실행, `verify.sql` 기대값 전부 일치: words 1538·새 용어 305·코스 114·TESAT 11·연결 1,860·누락 0·순서 중복 0).** 백업 테이블 `*_backup_20261201`. 운영 DB에서 다시 받은 `content.json`(용어 1,538·연결 1,860·코스 114)으로 전체 79개 파일·2,401개 테스트(Supabase 환경변수 없이), `npx tsc -b`, eslint(커밋 대상 오류 0, 기존 경고 1) 통과. deploymentId는 머지 후 기입.
+상태: 2026-12-02 PR #78 머지(`f6e238d`), [자동 배포 46795757266](https://github.com/yyoujg/moneytermi/actions/runs/46795757266) 성공(11:31 시작 · 11:35 완료 KST). deploymentId `01a2349a-959b-71bb-8808-185977d3a6d3`. 콘솔 번들 20261202-187(검토 요청 안 함, 188로 대체). 머지 전 기록: **운영 DB 적용 완료(2026-12-01, SQL Editor로 `sql/00`~`04` 실행, `verify.sql` 기대값 전부 일치: words 1538·새 용어 305·코스 114·TESAT 11·연결 1,860·누락 0·순서 중복 0).** 백업 테이블 `*_backup_20261201`. 운영 DB에서 다시 받은 `content.json`(용어 1,538·연결 1,860·코스 114)으로 전체 79개 파일·2,401개 테스트(Supabase 환경변수 없이), `npx tsc -b`, eslint(커밋 대상 오류 0, 기존 경고 1) 통과. 
 
 | 항목 | 내용 | 파일 |
 |---|---|---|
@@ -337,8 +376,8 @@
 
 | 번들 | 콘솔 출시일시 (KST) | 기능 도달일(D0 기준) | 주요 기능 |
 |------|--------------------|--------------------|-----------|
-| 콘솔 확인 후 기입 (deploymentId 머지 후 기입) | 검토 필요 (PR #77) | — (출시 후 기입) | 앱 화면 문구 반말 통일, 콘텐츠 번들 운영 DB와 동기화. **검토 요청은 이 번들로** |
-| 콘솔 확인 후 기입 (deploymentId 머지 후 기입) | 검토 필요 (PR #78) | — (출시 후 기입) | TESAT 코스 11개, 새 용어 305개, 코스 재편, 상황 문제. **검토 요청은 이 번들로** |
+| 20261202-188 (deploymentId `01a23556`) | 생성 2026-12-02 14:56 · **검토 중**(12-02 검토 요청, AI 스크린샷 채우기 끔) (PR #77 머지 `33b5d70`, PR #78 내용 포함) | — (출시 후 기입) | 앱 화면 문구 반말 통일, 콘텐츠 번들 운영 DB와 동기화. **검토 요청은 이 번들로** |
+| 20261202-187 (deploymentId `01a2349a`) | 생성 2026-12-02 11:35 · PR #77 번들로 대체 (PR #78 머지 `f6e238d`) | — (출시 후 기입) | TESAT 코스 11개, 새 용어 305개, 코스 재편, 상황 문제. |
 | 20261201-186 (deploymentId `01a22f12`) | 생성 2026-12-01 09:48 · 검토 요청 안 함(앱 코드가 185와 같음) (PR #75, main `f277ef3`) | — | 앱 코드 변경 없음(문서·SQL 파일만). 빌드 시 운영 DB 콘텐츠 재동기화 |
 | 20261127-185 (deploymentId `01a21ae8`) | 2026-11-27 12:10 출시 (PR #74) | 2026-11-27 | 학습 완료 화면 광고 보고 에너지 +5, 에너지 매일 자정 풀충전 |
 | 20261119-184 (deploymentId `01a1f2b1`) | 2026-11-21 10:21 출시 (PR #73) | 2026-11-21 | 콘텐츠 검토 반영(단어 뜻·예시·힌트·관련 단어), 앱 코드 변경 없음 |

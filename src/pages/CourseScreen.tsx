@@ -291,7 +291,10 @@ const CourseScreen = () => {
     const target = requested ?? (activeTopic ? focusRef.current : null);
     if (!target) return;
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    const t = setTimeout(() => (document.querySelector<HTMLElement>('[data-step-bubble][data-open="true"]') ?? target).scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' }), reduce ? 0 : 80);
+    const t = setTimeout(() => {
+      if (target === focusRef.current && document.activeElement === document.body) target.focus({ preventScroll: true });
+      (document.querySelector<HTMLElement>('[data-step-bubble][data-open="true"]') ?? target).scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' });
+    }, reduce ? 0 : 80);
     return () => clearTimeout(t);
   }, [hydrated, stampCheckReady, newlyDoneCount, activeTopic, focusId, focus?.courseId, requestedTopic, requestedCourse]);
 
@@ -360,10 +363,10 @@ const CourseScreen = () => {
     </div>
   );
 
-  // 글자 한 줄 대신 실제 화면 모양을 먼저 보여줘 기다림을 짧게 느끼게 한다(도허티 임계)
-  if (contentStatus === 'loading') return (
+  // /course는 학습 기록으로 주제를 정할 때까지 빈 홈을 거치지 않고 뼈대를 유지한다.
+  if (contentStatus === 'loading' || isHome) return (
     // 뼈대는 지금 주제 화면 모양(에너지 칩, 주제·코스 카드, 지그재그 노드)을 그대로 따른다
-    <div className="course-screen course-topic-screen flex h-full flex-col overflow-hidden" role="status" aria-live="polite">
+    <div key="course-loading" className="course-screen course-topic-screen flex h-full flex-col overflow-hidden" role="status" aria-live="polite">
       <span className="sr-only">학습 내용을 준비 중이야. 곧 내 차례지.</span>
       <div aria-hidden="true" className="flex justify-end px-5 py-2">
         <div className="h-11 w-24 rounded-full bg-[var(--color-card)] animate-pulse" />
@@ -383,7 +386,7 @@ const CourseScreen = () => {
   );
 
   return (
-    <div onScroll={activeTopic ? syncTopicCard : undefined} className={`course-screen ${isCatalog ? 'course-catalog-screen bg-[var(--color-canvas)]' : activeTopic ? 'course-topic-screen' : 'app-soft-screen'} flex flex-col h-full pb-nav overflow-y-auto [&::-webkit-scrollbar]:hidden`}>
+    <main onScroll={activeTopic ? syncTopicCard : undefined} className={`course-screen ${isCatalog ? 'course-catalog-screen bg-[var(--color-canvas)]' : activeTopic ? 'course-topic-screen' : 'app-soft-screen'} flex flex-col h-full pb-nav overflow-y-auto [&::-webkit-scrollbar]:hidden`}>
       {/* 에너지 칩은 주제 카드와 따로 화면 위에 고정한다 */}
       {activeTopic && <div className="course-energy-bar">
         {/* 마이의 학습 기록 중 리그를 뺀 세 가지와 머니 스코어, 에너지를 같은 모양으로 한 줄에 고르게 둔다. 스코어는 설명을, 에너지는 충전 방법을 연다 */}
@@ -466,14 +469,15 @@ const CourseScreen = () => {
           {visibleTopics.filter(topic => topic.index === focusTopic?.index).map(topic => {
             const steps = topicSteps(topic);
             const part = topic.parts.find(item => item.section.nodes.some(node => !isDone(node))) ?? topic.parts[0]!;
-            return <button key={topic.index} type="button" data-topic-index={topic.index} data-current aria-current="step" aria-label={`${levelLabel(topic.level)} ${topic.category} 주제 열기`} aria-describedby={`topic-summary-${topic.index}`} className="topic-hero" onClick={() => navigate(`/course?topic=${topic.index}`)}>
+            return <button key={topic.index} type="button" data-topic-index={topic.index} data-current aria-current="step" className="topic-hero" onClick={() => navigate(`/course?topic=${topic.index}`)}>
               <img className="topic-hero-otter" src="/otter/poses/otter-lesson.svg" alt="" aria-hidden="true" />
+              <span className="sr-only">{levelLabel(topic.level)} </span>
               <span className="topic-hero-copy">
-                <span className="topic-hero-eyebrow">{steps.done > 0 ? '이어 배우기' : '여기부터 시작'}</span>
-                <span className="topic-hero-title">{breakAtDots(topic.category)}</span>
-                <span className="topic-hero-course">{courseName(part.section.course)}</span>
+                <span className="topic-hero-eyebrow">{steps.done > 0 ? '이어 배우기' : '여기부터 시작'} </span>
+                <span className="topic-hero-title">{breakAtDots(topic.category)} </span>
+                <span className="topic-hero-course">{courseName(part.section.course)} </span>
               </span>
-              <span id={`topic-summary-${topic.index}`} className="topic-hero-progress">
+              <span className="topic-hero-progress">
                 <span className="topic-bar" aria-hidden="true"><span style={{ width: `${steps.done / steps.total * 100}%` }} /></span>
                 <span>{steps.done}/{steps.total}<span className="sr-only">단계 완료</span></span>
               </span>
@@ -488,9 +492,10 @@ const CourseScreen = () => {
                 {items.map(topic => {
                   const steps = topicSteps(topic);
                   const done = topicStepsDone(topic);
-                  return <button key={topic.index} type="button" disabled={topic.locked} data-topic-index={topic.index} data-complete={done || undefined} aria-label={`${levelLabel(topic.level)} ${topic.category} 주제 열기`} aria-describedby={`topic-summary-${topic.index}`} className="topic-tile" onClick={() => navigate(`/course?topic=${topic.index}`)}>
-                    <span className="topic-tile-title">{breakAtDots(topic.category)}</span>
-                    <span id={`topic-summary-${topic.index}`} className="topic-tile-meta">
+                  return <button key={topic.index} type="button" disabled={topic.locked} data-topic-index={topic.index} data-complete={done || undefined} className="topic-tile" onClick={() => navigate(`/course?topic=${topic.index}`)}>
+                    <span className="sr-only">{levelLabel(topic.level)} </span>
+                    <span className="topic-tile-title">{breakAtDots(topic.category)} </span>
+                    <span className="topic-tile-meta">
                       {topic.locked ? <><LockKeyhole size={14} aria-hidden="true" />잠김</>
                         : done ? <><Check size={16} aria-hidden="true" />완료</>
                         : steps.done > 0 ? <><span className="topic-bar" aria-hidden="true"><span style={{ width: `${steps.done / steps.total * 100}%` }} /></span><span>{steps.done}/{steps.total}<span className="sr-only">단계 완료</span></span></>
@@ -509,12 +514,12 @@ const CourseScreen = () => {
         return (
           <div ref={topicCardRef} className="course-topic-summary sticky top-0 z-10 mb-4 shrink-0 overflow-hidden">
             {/* 코스 카드 전체가 주제 고르기 버튼. 아이콘만 두면 앱 메뉴로 읽혀 '다른 주제'를 글자로 적는다. 진행은 아래 단계 노드로 보인다 */}
-            <button key={card.id} type="button" className="course-topic-list-button anim-fade" aria-label={`${courseName(card)}, 다른 주제 고르기`} onClick={() => navigate('/course/topics')}>
+            <button key={card.id} type="button" className="course-topic-list-button anim-fade" onClick={() => navigate('/course/topics')}>
               <span className="min-w-0 flex-1">
-                <span className="course-topic-card-eyebrow">{levelLabel(activeTopic.level)} · {activeTopic.category}</span>
-                <span className="course-topic-card-title block">{courseName(card)}</span>
+                <span className="course-topic-card-eyebrow">{levelLabel(activeTopic.level)} · {activeTopic.category} </span>
+                <span className="course-topic-card-title block">{courseName(card)} </span>
               </span>
-              <span className="course-topic-list-hint" aria-hidden="true">다른 주제<ChevronRight size={16} /></span>
+              <span className="course-topic-list-hint">다른 주제<span className="sr-only"> 고르기</span><ChevronRight size={16} aria-hidden="true" /></span>
             </button>
           </div>
         );
@@ -523,7 +528,7 @@ const CourseScreen = () => {
       {activeTopic && activeTopic.parts.map(({ section: sec, si }, partIndex) => {
         return (
         <section key={sec.course.id} data-section-index={si} data-course-section={sec.course.id} className={`scroll-mt-4 ${partIndex > 0 ? 'pt-8' : ''}`}>
-          <h3 className="sr-only">{courseName(sec.course)}</h3>
+          <h2 className="sr-only">{courseName(sec.course)}</h2>
 
           <div className="course-steps">
           {sec.nodes.map((node, k) => {
@@ -547,8 +552,9 @@ const CourseScreen = () => {
                 {k % 4 === 2 && <img className="course-step-buddy" src={STEP_BUDDIES[(partIndex * 3 + Math.floor(k / 4)) % STEP_BUDDIES.length]} alt="" aria-hidden="true" data-step-buddy />}
                 {/* 잠긴 단계는 눌러도 말풍선을 열지 않는다(자물쇠 돌만으로 잠김을 알 수 있다) */}
                 <m.button whileTap={{ scale: 0.9, transition: { type: 'spring', stiffness: 600, damping: 15 } }} ref={isFocus ? focusRef : undefined} type="button" className="course-step-marker" data-step-kind={isReview ? 'review' : 'step'} aria-expanded={locked ? undefined : bubbleId === node.id} aria-disabled={locked || undefined}
-                  data-word-count={node.type === 'lesson' ? node.words.length : undefined} aria-describedby={node.type === 'lesson' ? `${node.id}-word-progress` : undefined}
-                  aria-label={locked ? `${copy.kind} ${copy.title} 잠김` : `${copy.kind} ${copy.title} ${nodeStatus}, ${bubbleId === node.id ? '닫기' : '보기'}`} onClick={() => { if (!locked) setBubbleId(bubbleId === node.id ? null : node.id); }}>
+                  data-word-count={node.type === 'lesson' ? node.words.length : undefined} tabIndex={locked ? -1 : 0}
+                  onClick={() => { if (!locked) setBubbleId(bubbleId === node.id ? null : node.id); }}>
+                  <span className="sr-only">{copy.kind} {copy.title} {nodeStatus}{!locked && (bubbleId === node.id ? ', 닫기' : ', 보기')} </span>
                   {node.type === 'lesson' && <>
                     <span className="course-word-dots" aria-hidden="true">
                       {node.words.map(word => <i key={word.id} data-word-id={word.id} data-done={knownIds.has(word.id)} />)}
@@ -584,7 +590,7 @@ const CourseScreen = () => {
         </section>
         );
       })}
-    </div>
+    </main>
   );
 };
 

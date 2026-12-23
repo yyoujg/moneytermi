@@ -45,8 +45,8 @@ vi.mock('../context/AppContext', () => ({
     myEmoji: '',
     claimReward: state.claimReward,
     missions: { m1: { id: 'm1', title: '테스트 미션', current: 1, target: 1, reward: 37, isRewarded: false, sortOrder: 1 } },
-    allWords: [1, 2].map(id => ({ id, word: `용어${id}`, meaning: `뜻${id}`, detailedMeaning: '', newsExample: '', hint: '', difficulty: 1 })),
-    knownWords: (state.noKnownWords ? [] : [1, 2]).map(id => ({ id, word: `용어${id}`, meaning: `뜻${id}`, detailedMeaning: '', newsExample: '', hint: '', difficulty: 1 })),
+    allWords: [1, 2].map(id => ({ id, word: `용어${id}`, meaning: `뜻${id}`, detailedMeaning: '', newsExample: '', difficulty: 1 })),
+    knownWords: (state.noKnownWords ? [] : [1, 2]).map(id => ({ id, word: `용어${id}`, meaning: `뜻${id}`, detailedMeaning: '', newsExample: '', difficulty: 1 })),
     courses: [],
     submitQuizAnswer: state.submitQuizAnswer,
     recordReview: state.recordReview,
@@ -87,7 +87,6 @@ function word(id: number): Word {
     meaning: `뜻${id}`,
     detailedMeaning: '',
     newsExample: '',
-    hint: '',
     difficulty: 1,
   };
 }

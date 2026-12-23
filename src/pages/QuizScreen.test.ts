@@ -12,7 +12,6 @@ const makeWord = (id: number): Word => ({
   meaning: `뜻${id}`,
   detailedMeaning: '',
   newsExample: '',
-  hint: '',
   difficulty: 1,
   relatedWords: [],
 });
@@ -63,7 +62,7 @@ describe('보기 고르기', () => {
 // ── 퀴즈 유형 (코드 C) ─────────────────────────────────────────
 const clozeWord: Word = {
   id: 99, word: '핀테크', meaning: '금융과 기술의 결합', detailedMeaning: '상세',
-  newsExample: '핀테크 기업이 은행을 위협한다.', hint: '', difficulty: 1, relatedWords: [],
+  newsExample: '핀테크 기업이 은행을 위협한다.', difficulty: 1, relatedWords: [],
 };
 
 describe('clozeText', () => {

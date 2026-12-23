@@ -444,9 +444,10 @@ button.word-meaning-detail:not(:disabled):active { opacity: 0.6; }
 .course-home-catalog-heading { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
 .course-home-catalog-heading h2 { color: var(--color-ink); font-size: var(--font-size-section-title); font-weight: var(--font-weight-bold); line-height: var(--line-height-body); }
 .course-home-catalog-heading > span { flex-shrink: 0; color: var(--color-ink-3); font-size: var(--font-size-label); }
-/* 난이도 탭: 밑줄·구분선 없이 글자만(17px 굵게). 크기 위계: 화면 제목 24 > 난이도 제목 20 > 탭 17 > 주제 이름 15 */
+/* 난이도 탭: 선택한 글자에만 밑줄(17px 굵게). 크기 위계: 화면 제목 24 > 난이도 제목 20 > 탭 17 > 주제 이름 15 */
 .course-home-filters { display: flex; width: 100%; gap: var(--space-5); overflow-x: auto; scrollbar-width: none; }  /* 탭 6개(TESAT 추가): 좁은 화면에서 넘치면 가로로 밀어 본다 */
 button.course-home-filter { flex: none; min-width: 0; min-height: var(--size-touch-min); padding: 0; border: 0; border-radius: 0 !important; background: transparent; color: var(--color-tab-inactive); font-size: var(--font-size-headline) !important; font-weight: var(--font-weight-bold) !important; white-space: nowrap; }
+button.course-home-filter:focus-visible { outline-offset: -2px; }
 button.course-home-filter[aria-selected='true'] { color: var(--color-brand-text); }
 /* 주제 목록은 카드 대신 구분선으로 나눈다. 강조는 위 추천 학습 카드가 맡는다 */
 /* TDS ListRow는 disabled를 버튼에 넘기지 않아 data-locked로 흐리게 한다 */
@@ -940,7 +941,6 @@ button.course-step-marker { cursor: pointer; }
 .my-page-sections .my-page-panel { margin: 0; padding: var(--space-8) 0; background: var(--color-card); }
 .my-page-sections .my-page-panel.my-page-menu { padding: var(--space-2) 0; border-bottom: 0; }
 /* 목록 행 아이콘은 옅은 보라 둥근 사각 틀에 넣는다 */
-/* 복습 보조 행동(초성 힌트·건너뛰기)은 외곽선 버튼: 채운 버튼은 정답 확인 하나 */
 /* 사용자 아바타: 그림 없이 첫 글자. 배경색은 ProfileAvatar가 토큰 중 하나로 정한다 */
 .profile-avatar { display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; color: var(--color-ink-2); font-weight: var(--font-weight-bold); line-height: 1; }
 .league-ranking-row.is-me .profile-avatar { background: var(--color-card) !important; }

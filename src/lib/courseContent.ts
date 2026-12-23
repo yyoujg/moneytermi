@@ -7,7 +7,6 @@ type WordRow = {
   detailed_meaning: string;
   news_example: string;
   learning_example?: string | null;
-  hint: string;
   difficulty: number;
   related_words?: string[] | null;
   visuals?: unknown;
@@ -35,7 +34,6 @@ const toWord = (row: WordRow): Word => ({
   detailedMeaning: row.detailed_meaning,
   newsExample: row.news_example,
   learningExample: row.learning_example ?? undefined,
-  hint: row.hint,
   difficulty: row.difficulty as Word['difficulty'],
   relatedWords: row.related_words ?? [],
   visuals: (row.visuals as Word['visuals']) ?? undefined,

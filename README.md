@@ -13,7 +13,7 @@
 
 ## 핵심 기능
 
-- **카드 학습 + 퀴즈 + 간격반복 복습**: `WordCardScreen`(뜻/상세설명/뉴스 예시/연관 단어 슬라이드), `QuizScreen`(4지선다, 콤보 보너스), `ReviewScreen`(주관식 + 초성 힌트, SM-2 기반 출제)이 하나의 학습 사이클로 이어진다.
+- **카드 학습 + 퀴즈 + 간격반복 복습**: `WordCardScreen`(뜻/상세설명/뉴스 예시/연관 단어 슬라이드), `QuizScreen`(4지선다, 콤보 보너스), `ReviewScreen`(주관식, SM-2 기반 출제)이 하나의 학습 사이클로 이어진다.
 - **리그**: 같은 티어끼리 겨루는 주간 XP 랭킹(월요일 00:00 KST 초기화, `leaderboard_top`/`my_league_rank`는 내 티어 참가자만 센다). 티어는 서버 `profiles.league_stage`(1~10)다. 매주 지난주 티어별 순위로 각 티어 상위 3명은 한 단계 승급, 그 티어 참여자가 7명 이상이면 하위 3명은 한 단계 강등되며 모두 1단계에서 시작한다(`settle_league`, `supabase/content/league-per-stage/`, 이전 전체 한 판 규칙은 `league-weekly-promotion/`). 앱은 로드 때 `settle_league`를 부르고, 서버가 한 주에 한 번만 정산한다. XP는 학습 행동(새 단어 1 · 퀴즈 정답 2 · 출석 3 · 미션 수령 5)으로만 쌓인다. 화면에 보이는 재화는 XP와 에너지 둘뿐이다(코인·XP 부스트 화면은 제거, 서버 함수는 남아 있음).
 - **데일리 미션 + 출석**: 앱 진입 시 자동 출석 체크(`checkIn`), 퀴즈 정답 3회 미션(m3) 등을 채우면 `claimReward`로 보상(`MISSION_XP`)을 수령한다.
 
@@ -75,7 +75,9 @@ npm run dev
 |--------|-----------|------|
 | `VITE_SUPABASE_URL` | 필수 | 없으면 `src/lib/supabase.ts`에서 즉시 예외 발생 |
 | `VITE_SUPABASE_ANON_KEY` | 필수 | 위와 동일 |
-| `VITE_SENTRY_DSN` | 선택 | `src/main.tsx`에서 `PROD` 빌드일 때만 Sentry 활성화 |
+| `VITE_SENTRY_DSN` | 선택 | 프로덕션 빌드에서만 오류 전송. [수집 범위](docs/monitoring.md) |
+| `VITE_RUM_ENABLED` | 선택 | `true`일 때만 관리자 외 최초 문서의 핵심 웹 성능 지표 수집 |
+| `VITE_SENTRY_RELEASE` | 선택 | 빌드한 커밋의 전체 40자리 식별자 |
 | `VITE_REWARDED_AD_GROUP_ID` | 선택 | 리워드 광고 그룹 ID(`src/lib/ads.ts`). 없으면 광고 기능 숨김 |
 | `VITE_PROMOTION_CODE` | 선택 | 토스 프로모션 코드(`src/lib/promotion.ts`). 없으면 첫 학습 보상 숨김 |
 | `VITE_SHARE_REWARD_MODULE_ID` | 미사용 | 공유 리워드 연동 제거(a762db6) 후 코드에서 참조하지 않음 |

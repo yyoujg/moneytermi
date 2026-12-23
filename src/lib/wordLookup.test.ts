@@ -8,7 +8,6 @@ const makeWord = (id: number, word: string, relatedWords?: string[]): Word => ({
   meaning: `${word} 뜻`,
   detailedMeaning: `${word} 자세한 뜻`,
   newsExample: '',
-  hint: '',
   difficulty: 1,
   relatedWords,
 });

@@ -59,7 +59,6 @@ const word = (id: number): Word => ({
   meaning: '',
   detailedMeaning: '',
   newsExample: '',
-  hint: '',
   difficulty: 1,
 });
 
@@ -128,7 +127,7 @@ const mount = async (entry = '/course?topic=0') => {
   });
   cleanup = () => { act(() => root.unmount()); container.remove(); };
   const clickButtonContaining = async (text: string) => {
-    const button = [...container.querySelectorAll('button')].find(el => el.textContent?.includes(text));
+    const button = [...container.querySelectorAll('button:not(.course-step-marker)')].find(el => el.textContent?.includes(text));
     expect(button, `버튼: ${text}`).toBeDefined();
     await act(async () => {
       button!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
@@ -179,7 +178,7 @@ describe('코스 카드의 주제 목록 버튼', () => {
     baseContext({ courses: [course({ id: 'c1', category: '경제' }), course({ id: 'c2', category: '가계', startId: 5 })] });
     const { container } = await mount('/course?topic=0');
     const button = container.querySelector<HTMLButtonElement>('.course-topic-list-button')!;
-    expect(button).toHaveAttribute('aria-label', expect.stringContaining('다른 주제 고르기'));
+    expect(button).toHaveAccessibleName(/다른 주제\s*고르기$/);
     await act(async () => button.click());
     expect(container.textContent).toContain('주제 고르기');
     expect(container.querySelector('[data-course-section]')).toBeNull();
@@ -252,7 +251,7 @@ describe('CourseScreen energy gates', () => {
     const ids = (state.ctx.courses as { words: { id: number }[] }[])[0].words.map(item => item.id);
     state.ctx.knownIds = new Set(ids);
     const { container } = await mount('/course?topic=0');
-    const button = container.querySelector<HTMLButtonElement>('[aria-label="머니 스코어 30점, 설명 보기"]')!;
+    const button = container.querySelector<HTMLButtonElement>('[aria-label="머니 스코어 30, 설명 보기"]')!;
     expect(button).toHaveTextContent(/^30$/);
     await act(async () => button.click());
     const sheet = container.querySelector('[role="dialog"]')!;
@@ -302,7 +301,7 @@ describe('CourseScreen energy gates', () => {
     expect(container.querySelectorAll('[data-topic-index]')).toHaveLength(2);
     expect(container.querySelector('.course-topic-index')).toBeNull();
     for (const button of container.querySelectorAll('[data-topic-index]')) {
-      expect(button).toHaveAttribute('aria-label', expect.stringMatching(/^(입문|기본) .+ 주제 열기$/));
+      expect(button).toHaveAccessibleName(/^(입문|기본)\s*.+단계/);
     }
     // 지금 배울 주제에만 수달을 두고, 나머지 타일은 이름과 단계 수만 둔다
     expect(container.querySelectorAll('.topic-hero img')).toHaveLength(1);
@@ -337,11 +336,11 @@ describe('CourseScreen energy gates', () => {
     expect(intermediate).toHaveAttribute('aria-selected', 'true');
     expect(container.querySelector('[role="tabpanel"]')).toHaveAttribute('aria-labelledby', intermediate!.id);
     expect(container.querySelectorAll('[data-topic-index]')).toHaveLength(1);
-    expect(container.querySelector('[data-topic-index]')).toHaveAttribute('aria-label', '기본 금융 주제 열기');
+    expect(container.querySelector('[data-topic-index]')).toHaveAccessibleName(/^기본\s*.*금융/);
     await act(async () => filters.find(button => button.textContent?.trim() === '입문')!.click());
     expect(container.querySelectorAll('[data-topic-index]')).toHaveLength(1);
     await act(async () => intermediate!.click());
-    const topic = [...container.querySelectorAll<HTMLButtonElement>('[data-topic-index]')].find(button => button.getAttribute('aria-label') === '기본 금융 주제 열기');
+    const topic = [...container.querySelectorAll<HTMLButtonElement>('[data-topic-index]')].find(button => button.textContent?.includes('금융'));
     await act(async () => topic!.click());
     expect(container.textContent).toContain('용어5 외 3개');
     expect(container.textContent).not.toContain('용어1 외 3개');
@@ -387,8 +386,16 @@ describe('CourseScreen energy gates', () => {
 
     const scrollIntoView = vi.mocked(HTMLElement.prototype.scrollIntoView);
     // 말풍선은 닫혀 있으니 지금 할 단계의 돌로 스크롤한다
-    const target = scrollIntoView.mock.contexts.find(el => (el as HTMLElement).getAttribute('aria-label')?.includes('용어5 외 3개'));
-    expect(target).toBeDefined();
+    const target = scrollIntoView.mock.contexts.find(el => (el as HTMLElement).textContent?.includes('용어5 외 3개'));
+    expect(target).toHaveAccessibleName(/용어5 외 3개/);
+    expect(target).toHaveFocus();
+  });
+
+  it.each(['/course', '/course?resume=1'])('%s는 학습 기록을 복원하는 동안 빈 홈 대신 로딩 화면을 유지한다', async entry => {
+    baseContext({ hydrated: false });
+    const { container } = await mount(entry);
+    expect(container.querySelector('[role="status"]')).toHaveTextContent('학습 내용을 준비 중이야');
+    expect(container.querySelector('.course-home-header')).toBeNull();
   });
 
   it('레슨 콘텐츠 로드 실패 화면에서 다시 시도를 호출한다', async () => {
@@ -415,7 +422,7 @@ describe('CourseScreen energy gates', () => {
 
   it('연속 탭은 이동을 한 번만 실행하고 시작할 때 에너지를 쓰지 않는다', async () => {
     const { container } = await mount();
-    const button = [...container.querySelectorAll('button')].find(el => el.textContent?.includes('용어1'))!;
+    const button = [...container.querySelectorAll('button.course-node-card')].find(el => el.textContent?.includes('용어1'))!;
 
     await act(async () => {
       button.dispatchEvent(new MouseEvent('click', { bubbles: true }));
@@ -523,6 +530,7 @@ describe('학습 주제의 역할 아이콘', () => {
     expect(lessons[0].querySelector('.course-word-count')).toHaveTextContent('2/4단어 완료');
     expect(lessons[1].querySelectorAll('.course-word-dots i')).toHaveLength(3);
     expect(lessons[1].querySelector('.course-word-count')).toHaveTextContent('0/3단어 완료');
+    expect(lessons[0].querySelector('.course-step-marker')).toHaveAccessibleName(/2\/4단어 완료/);
     expect(lessons[1].querySelector('.course-step-marker')).toHaveAttribute('aria-disabled', 'true');
     expect(container.querySelectorAll('.course-step[data-step-kind="quiz"] .course-word-dots')).toHaveLength(0);
     expect(container.querySelectorAll('.course-step[data-step-kind="review"] .course-word-dots')).toHaveLength(0);
