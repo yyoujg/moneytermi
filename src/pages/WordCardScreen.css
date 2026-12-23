@@ -1,5 +1,6 @@
-/* 학습 화면의 글자는 용어 이름 20px, 읽는 글과 버튼 16px, 보조 글 13px 세 가지만 쓴다. */
+/* 학습 화면의 글자는 용어 이름 20px, 말풍선과 보기 14px, 보조 글 13px 세 가지만 쓴다. */
 .word-study-screen {
+  --font-size-reading: var(--font-size-chat);
   --font-size-body: var(--font-size-reading);
   --font-size-item-title: var(--font-size-reading);
   --font-size-section-title: var(--font-size-reading);
