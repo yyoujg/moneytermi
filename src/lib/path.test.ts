@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { chunkWords, buildPath, nodeOffsetX, sectionColor, connectorD, SPAN, ROW, NODE } from './path';
+import { chunkWords, buildPath } from './path';
 import type { Course, Word } from '../types';
 
 const makeWords = (n: number): Word[] =>
@@ -126,53 +126,6 @@ describe('buildPath', () => {
     const sections = buildPath([a, b, c], new Set());
     expect(sections.map(section => section.nodes[0].state)).toEqual(['current', 'current', 'locked']);
     expect(sections[1].nodes.at(-1)?.words).toHaveLength(4);
-  });
-});
-
-describe('기하', () => {
-  it('오프셋은 왼쪽-오른쪽을 교대하고 폭은 일정하지 않다', () => {
-    expect(nodeOffsetX(0)).toBeLessThan(0);
-    for (let i = 0; i < 64; i++) expect(Math.sign(nodeOffsetX(i))).toBe(-Math.sign(nodeOffsetX(i + 1)));
-    expect(new Set(Array.from({ length: 12 }, (_, i) => Math.abs(nodeOffsetX(i)))).size).toBeGreaterThan(1);
-  });
-
-  it('오프셋이 화면 밖으로 나가지 않는다 (320px 기준 한계 ±128, svg 반폭 안)', () => {
-    for (let i = 0; i < 64; i++) {
-      expect(Math.abs(nodeOffsetX(i))).toBeLessThanOrEqual(112);
-      expect(Math.abs(nodeOffsetX(i))).toBeLessThan(SPAN);
-    }
-  });
-
-  it('커넥터 양 끝 접선이 수직이다 — 조각을 이어도 이음새가 안 보이는 조건', () => {
-    const d = connectorD(-48, 68);
-    const [sx, , c1x, , c2x, , ex] = d.match(/-?\d+(?:\.\d+)?/g)!.map(Number);
-    expect(sx).toBe(SPAN - 48);
-    expect(c1x).toBe(sx);      // 시작 제어점 x == 시작 x
-    expect(ex).toBe(SPAN + 68);
-    expect(c2x).toBe(ex);      // 끝 제어점 x == 끝 x
-  });
-});
-
-describe('커넥터가 노드를 침범하지 않는다', () => {
-  it('시작/끝 y가 노드 반지름 밖에 있다', () => {
-    const n = connectorD(0, 48).match(/-?\d+(?:\.\d+)?/g)!.map(Number);
-    const startY = n[1], endY = n[7];
-    expect(startY).toBeGreaterThan(NODE / 2);       // 이전 노드 아래쪽 밖
-    expect(endY).toBeLessThan(ROW - NODE / 2);      // 다음 노드 위쪽 밖
-  });
-});
-
-describe('sectionColor', () => {
-  it('코스 순서와 관계없이 같은 시맨틱 팔레트를 순환한다', () => {
-    const palette = {
-      face: 'var(--color-brand-action)',
-      shadow: 'var(--color-brand-ink)',
-      ink: 'var(--color-on-brand)',
-    };
-    for (let index = 0; index < 64; index++) {
-      expect(sectionColor(index)).toEqual(palette);
-      expect(sectionColor(index)).toEqual(sectionColor(0));
-    }
   });
 });
 

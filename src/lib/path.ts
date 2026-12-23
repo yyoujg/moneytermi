@@ -22,38 +22,6 @@ export type PathSection = {
 const LESSONS_PER_QUIZ = 3;
 const LESSONS_PER_REVIEW = 2;
 
-// ── 패스 기하 ────────────────────────────────────────────────────
-// 노드 1개가 차지하는 세로 높이와 커넥터 svg 반폭.
-export const ROW = 160;
-export const SPAN = 120;
-export const NODE = 64;
-const GAP = 6; // 노드 테두리와 점선 사이 여백
-
-// 왼쪽-오른쪽 교대 지그재그. 폭을 조금씩 달리해 기계적으로 보이지 않게 한다.
-// 320px 화면 기준 노드가 밖으로 안 나가는 한계는 ±128px(반폭 160 - 반지름 32). 최대 112면 16px 여유.
-const OFFSETS = [-112, 80, -64, 112, -88, 96];
-export const nodeOffsetX = (i: number) => OFFSETS[i % OFFSETS.length];
-
-const SECTION_COLORS = [
-  { face: 'var(--color-brand-action)', shadow: 'var(--color-brand-ink)', ink: 'var(--color-on-brand)' },
-];
-export const sectionColor = (index: number) => SECTION_COLORS[index % SECTION_COLORS.length];
-
-// 양 끝 접선이 수직인 큐빅. 노드마다 조각을 그려도 이음새가 보이지 않는다.
-// (배너 높이가 한글 줄바꿈에 따라 변해서 섹션 전체를 한 장의 svg로 그릴 수 없다)
-// 시작/끝을 노드 반지름 + 여백만큼 잘라내 점선이 노드 위로 지나가지 않게 한다.
-// 제어점 x를 끝점 x와 같게 두는 한 접선은 수직으로 유지된다.
-// 제어점을 반대편 끝 높이까지 밀어 S자가 크게 굽이치게 한다(BEND 1 = 제어점이 서로 교차).
-const BEND = 1;
-export const connectorD = (fromX: number, toX: number): string => {
-  const x1 = SPAN + fromX;
-  const x2 = SPAN + toX;
-  const y1 = NODE / 2 + GAP;
-  const y2 = ROW - NODE / 2 - GAP;
-  const pull = (y2 - y1) * BEND;
-  return `M ${x1} ${y1} C ${x1} ${y1 + pull}, ${x2} ${y2 - pull}, ${x2} ${y2}`;
-};
-
 // 균등 분배. n=6 -> 3,3 / n=7 -> 4,3 / n=10 -> 4,3,3 / n=23 -> 4,4,4,4,4,3
 export const chunkWords = (words: Word[], target = 4): Word[][] => {
   const n = words.length;

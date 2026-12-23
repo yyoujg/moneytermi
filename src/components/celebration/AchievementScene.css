@@ -1,0 +1,43 @@
+.achievement-scene { isolation: isolate; --scene-top: clamp(var(--space-8), 14dvh - 48px, 72px); --scene-bottom: 48px; --scene-gap: var(--space-5); --scene-art: 280px; --result-accent: var(--color-ink); }
+.achievement-scene:is([data-result-theme='quest'], [data-result-theme='lesson']) { --result-accent: var(--accent-green-ink); }
+.achievement-scene[data-result-theme='streak'] { --result-accent: var(--orange-700); }
+.achievement-scene[data-result-theme='league'] { --result-accent: var(--orange-300); }
+/* 모든 축하 화면 공통 배치: 가운데 정렬, 같은 글 시작 위치, 같은 그림 칸, 흰 알약 기록 */
+.achievement-scene[data-result-theme] .learning-completion-content { padding-top: var(--scene-top); }
+.achievement-scene[data-result-theme] .learning-completion-card { gap: var(--scene-gap); }
+.achievement-scene[data-result-theme] .learning-completion-footer { padding: 0 var(--space-6) var(--scene-bottom); }
+.achievement-scene strong { font-weight: 700; }
+.achievement-scene :is(.learning-completion-heading, .celebration-subtitle) strong { color: var(--color-ink); }
+.achievement-scene h2 strong { color: var(--result-accent) !important; }
+.lesson-complete-words { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.lesson-complete-words > li,
+.achievement-scene :is(.celebration-record, .quiz-result-xp) { max-width: 100%; padding: var(--space-2) var(--space-3); border-radius: var(--shape-chip); background: var(--color-card); color: var(--color-ink); font-size: var(--font-size-body); font-weight: 600; line-height: var(--line-height-body); overflow-wrap: anywhere; }
+.achievement-scene :is(.celebration-record, .quiz-result-xp) { align-self: center; padding-inline: var(--space-4); font-size: var(--font-size-title-2); font-weight: 700; }
+.learning-completion-screen.achievement-scene { position: relative; }
+.achievement-scene::before,
+.achievement-scene::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: var(--color-card); mask: url('/celebration/clouds.svg') 0 60% / 720px 180px repeat-x; opacity: 0.72; }
+.achievement-scene::after { background: var(--result-shape); mask-size: 560px 140px; mask-position: 160px 74%; opacity: 0.8; }
+.achievement-scene .celebration-art { width: min(var(--scene-art), 100%); height: auto; aspect-ratio: 8 / 9; margin-top: calc(var(--scene-gap) + clamp(var(--space-4), 7dvh, 56px)); margin-bottom: var(--scene-gap); }
+.achievement-scene .celebration-art > picture,
+.achievement-scene .celebration-art > picture > img { width: 100%; height: 100%; }
+.achievement-scene .celebration-art > picture > .stage-glyph { width: 100% !important; height: 100% !important; }
+.achievement-scene .learning-completion-character { display: grid; place-items: center; }
+.learning-completion-character > img { width: 100%; height: 100%; object-fit: contain; }
+.achievement-scene[data-result-theme] .learning-completion-character { width: min(var(--scene-art), 100%); height: auto; aspect-ratio: 8 / 9; margin-top: clamp(var(--space-4), 7dvh, 56px); }
+@media (prefers-reduced-motion: no-preference) {
+  .achievement-scene::before { animation: achievement-cloud-near 12s linear infinite; }
+  .achievement-scene::after { animation: achievement-cloud-far 18s linear infinite; }
+  .achievement-scene .celebration-art > picture,
+  .achievement-scene .learning-completion-character { animation: achievement-float 4s ease-in-out infinite; }
+}
+@keyframes achievement-cloud-near { to { mask-position: 720px 60%; } }
+@keyframes achievement-cloud-far { to { mask-position: -400px 74%; } }
+@keyframes achievement-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-16px); } }
+@media (max-height: 620px) {
+  .achievement-scene { --scene-gap: var(--space-3); --scene-art: 140px; }
+  .achievement-scene .celebration-art { margin-top: calc(var(--scene-gap) + var(--space-2)); }
+  .achievement-scene .celebration-art > :is(img, .badge-glyph) { width: 100% !important; height: 100% !important; }
+  .achievement-scene[data-result-theme] .learning-completion-character { margin-top: var(--space-2); }
+}
+/* 배지 이름은 숫자 기록과 달리 글이라 제목보다 작게 둔다 */
+.achievement-scene .celebration-record.celebration-badge-name { font-size: var(--font-size-headline); }

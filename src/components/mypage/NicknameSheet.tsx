@@ -24,7 +24,6 @@ export const NicknameSheet = ({
   const hintId = useId();
   const errorId = useId();
   const fieldId = useId();
-  const introId = useId();
   const saveDisabled = loading || value.trim().length === 0 || (!required && value.trim() === currentNickname);
 
   // 시트는 항상 마운트돼 있고 open만 바뀐다. 열릴 때마다 값을 현재 닉네임으로 되돌리고 포커스를 준다.
@@ -45,7 +44,7 @@ export const NicknameSheet = ({
       if (result.error) setError(result.error);
       else onClose();
     } catch {
-      setError('닉네임을 변경하지 못했어요. 다시 시도해 주세요.');
+      setError('닉네임을 변경하지 못했어. 다시 시도해 줘.');
     } finally {
       setLoading(false);
     }
@@ -56,11 +55,10 @@ export const NicknameSheet = ({
       open={open}
       className="original-modal nickname-sheet-modal"
       onDimmerClick={required ? () => {} : onClose}
-      header={<span className="sheet-title">{required ? '닉네임을 정해 주세요' : '닉네임 변경'}</span>}
+      header={<span className="sheet-title">{required ? '닉네임을 정해 줘' : '닉네임 변경'}</span>}
       hasTextField
     >
       <div className="nickname-sheet-body">
-        <p id={introId} className="nickname-sheet-intro">리그와 학습 기록에 표시되는 이름이에요.</p>
         <div className="nickname-editor">
           <div className="nickname-label-row">
             <label htmlFor={fieldId}>닉네임</label>
@@ -79,7 +77,7 @@ export const NicknameSheet = ({
               placeholder="닉네임 입력"
               aria-label="닉네임"
               aria-invalid={Boolean(error)}
-              aria-describedby={`${introId} ${hintId}${error ? ` ${errorId}` : ''}`}
+              aria-describedby={`${hintId}${error ? ` ${errorId}` : ''}`}
               className="nickname-input"
             />
             <span id={hintId} className="sr-only">최대 10자, 현재 {value.length}자 입력</span>

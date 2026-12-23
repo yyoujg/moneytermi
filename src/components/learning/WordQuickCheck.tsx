@@ -18,11 +18,15 @@ export const WordQuickCheck = ({ question, meaning, selected, revealed, feedback
   }, [feedbackOnly]);
   const answer = question.options.find(option => option.isCorrect)!;
   const correct = selected !== null && question.options[selected].isCorrect;
+  const explanation = question.explanation ?? meaning;
+  // 오답 아래에 '정답' 칸을 또 두면 채점이 엇갈려 보인다. 해설에 답이 이미 있으면 해설만 보여준다
+  const plain = (text: string) => text.replace(/[\s.]/g, '');
+  const needsAnswer = !correct && !plain(explanation).includes(plain(answer.label));
   if (feedbackOnly) return <section className="word-feedback-scene" aria-label="정답과 해설">
         <div ref={feedbackRef} tabIndex={-1} className="word-check-feedback word-check-feedback-page">
           <p className="word-check-status" data-result={correct ? 'correct' : 'wrong'}>{correct ? '정답' : '오답'}</p>
-          {!correct && <p className="type-reading"><strong className="type-emphasis">정답</strong> · {answer.label}</p>}
-          <p className="type-reading">{keepShortUnitsTogether(question.explanation ?? meaning)}</p>
+          {needsAnswer && <p className="type-reading">맞는 답은 <strong className="type-emphasis">{keepShortUnitsTogether(answer.label)}</strong></p>}
+          <p className="type-reading">{keepShortUnitsTogether(explanation)}</p>
         </div>
     </section>;
   return <section className="word-quick-check" aria-label="단어 확인 문제">
@@ -40,9 +44,7 @@ export const WordQuickCheck = ({ question, meaning, selected, revealed, feedback
         state={revealed ? option.isCorrect ? 'correct' : selected === index ? 'wrong' : 'muted' : selected === index ? 'selected' : 'default'}
         onClick={() => onSelect(index)}
       >
-        <span className="word-check-number" aria-hidden="true">{index + 1}</span>
-        <span className="word-check-option-label">{keepShortUnitsTogether(option.label)}</span>
-        {(selected === index || (revealed && option.isCorrect)) && <span className="word-check-result-label">{revealed ? option.isCorrect ? '정답' : '내 선택' : '선택'}</span>}
+        {keepShortUnitsTogether(option.label)}
       </ChoiceButton>)}
     </div>
 

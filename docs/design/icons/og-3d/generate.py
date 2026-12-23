@@ -51,7 +51,7 @@ with TemporaryDirectory(prefix='moneytermi-icons-3d-') as cache:
         for inactive in (False, True):
             write(f'public/icons/nav/{name}{"-inactive" if inactive else ""}.svg', name, image(source), 'muted' if inactive else None)
 
-    for name, source in {'terms': 'book', 'streak': 'flame', 'xp': 'star', 'energy': 'energy', 'energy-ad': 'video', 'edit': 'edit'}.items():
+    for name, source in {'terms': 'book', 'streak': 'flame', 'xp': 'star', 'score': 'chart', 'energy': 'energy', 'energy-ad': 'video', 'edit': 'edit'}.items():
         write(f'public/icons/stat/icon-{name}.svg', name, image(source))
 
     point = image('coin') + image('star', 28, 27, 40)

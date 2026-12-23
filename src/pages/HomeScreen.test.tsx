@@ -18,7 +18,7 @@ vi.mock('react-router-dom', () => ({ useNavigate: () => mocks.navigate }));
 vi.mock('../lib/supabase', () => ({ supabase: { rpc: async () => ({ data: { points: mocks.weeklyXp } }) } }));
 vi.mock('../lib/feedback', () => ({ feedbackClaim: vi.fn(), feedbackError: vi.fn(), startCelebrationBgm: vi.fn(() => vi.fn()) }));
 vi.mock('../lib/analytics', () => ({ logClick: vi.fn() }));
-vi.mock('../components/AlertModal', () => ({ showModal: vi.fn() }));
+vi.mock('../components/ui/AlertModal', () => ({ showModal: vi.fn() }));
 
 Object.defineProperty(globalThis, 'IS_REACT_ACT_ENVIRONMENT', { value: true, configurable: true });
 let cleanup = () => {};

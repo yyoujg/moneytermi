@@ -7,9 +7,9 @@ import { useAuth } from '../hooks/useAuth';
 import { supabase, getGuestClient } from '../lib/supabase';
 import { Card } from '../components/ui/Card';
 import { ActionButton } from '../components/ui/ActionButton';
-import { LeagueRules } from '../components/LeagueRules';
-import { ProfileAvatar } from '../components/ProfileAvatar';
-import { StageIcon } from '../components/StageGlyph';
+import { LeagueRules } from '../components/league/LeagueRules';
+import { ProfileAvatar } from '../components/ui/ProfileAvatar';
+import { StageIcon } from '../components/league/StageGlyph';
 import { LeagueRankBadge } from '../components/league/LeagueRankBadge';
 import { timeLeftLabel } from '../lib/league';
 import { avatarId } from '../lib/profileAvatars';
@@ -117,7 +117,7 @@ const LeagueScreen = () => {
                 style={{ '--i': i } as React.CSSProperties}
               >
                 <LeagueRankBadge rank={r.rank} />
-                <ProfileAvatar name={r.is_me ? (user?.nickname ?? r.nickname) : r.nickname} size={56} avatar={avatarId(avatar) ? avatar : 'otter:basic'} />
+                <ProfileAvatar name={r.is_me ? (user?.nickname ?? r.nickname) : r.nickname} size={56} avatar={avatarId(avatar) ? avatar : 'otter:happy'} />
                 <span className="league-rank-name">
                   {r.is_me ? (user?.nickname ?? r.nickname) : r.nickname}
                 </span>
@@ -132,7 +132,7 @@ const LeagueScreen = () => {
                 className="league-ranking-row is-me is-own-separate"
               >
                 <LeagueRankBadge rank={mine.rank} />
-                <ProfileAvatar name={user?.nickname ?? '나'} size={56} avatar={avatarId(myEmoji) ? myEmoji : 'otter:basic'} />
+                <ProfileAvatar name={user?.nickname ?? '나'} size={56} avatar={avatarId(myEmoji) ? myEmoji : 'otter:happy'} />
                 <span className="league-rank-name">{user?.nickname ?? '나'}</span>
                 <span className="league-rank-xp"><span>{mine.points.toLocaleString()}</span><span className="league-rank-xp-unit">XP</span></span>
               </div>

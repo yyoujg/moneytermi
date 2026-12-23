@@ -7,6 +7,7 @@ import { logClick } from '../lib/analytics';
 import { useAppContext } from '../context/AppContext';
 import { ENERGY_ACTION_COST, ENERGY_STREAK_TARGET } from '../constants';
 import { ActionButton } from '../components/ui/ActionButton';
+import { ChoiceButton } from '../components/ui/ChoiceButton';
 import { LessonCheckFeedback } from '../components/learning/LessonCheckFeedback';
 import { LessonCheckSummary, type LessonCheckRoundResult } from '../components/learning/LessonCheckSummary';
 import { keepShortUnitsTogether } from '../lib/formatText';
@@ -55,8 +56,6 @@ const LessonCheckScreen = () => {
     return (
       <LessonCheckSummary
         results={[scenarioResult]}
-        reviewCount={0}
-        onRetry={() => {}}
         onBack={() => navigate(backPath, { replace: true, state: { openFocus: true } })}
       />
     );
@@ -79,8 +78,6 @@ const LessonCheckScreen = () => {
     return (
       <LessonCheckSummary
         results={roundResults}
-        reviewCount={mistakes.length}
-        onRetry={() => { setQuestions(mistakes.map(item => ({ ...item, options: shuffle(item.options) }))); setMistakes([]); setIndex(0); setSelected(null); setAttempt(value => value + 1); }}
         onBack={() => { void spendEnergy(ENERGY_ACTION_COST, 'lesson_check_complete'); navigate(backPath, { replace: true, state: { openFocus: true } }); }}
       />
     );
@@ -94,12 +91,20 @@ const LessonCheckScreen = () => {
       setRoundResults(previous => [...previous, { correct: questions.length - mistakes.length, total: questions.length }]);
       logClick('lesson_check_complete', { course_id: state?.courseId, node_id: state?.nodeId, total: questions.length, correct: questions.length - mistakes.length, attempt });
     }
-    setIndex(index + 1);
     setSelected(null);
+    // 틀린 문제가 남았으면 결과를 보여주거나 묻지 않고 바로 다시 푼다. 모두 맞히면 결과로 간다
+    if (index === questions.length - 1 && mistakes.length > 0) {
+      setQuestions(mistakes.map(item => ({ ...item, options: shuffle(item.options) })));
+      setMistakes([]);
+      setIndex(0);
+      setAttempt(value => value + 1);
+      return;
+    }
+    setIndex(index + 1);
   };
 
   if (selected !== null) {
-    return <LessonCheckFeedback question={question} selected={selected} number={index + 1} total={questions.length} onNext={goNext} />;
+    return <LessonCheckFeedback question={question} selected={selected} number={index + 1} total={questions.length} nextLabel={index === questions.length - 1 && mistakes.length > 0 ? '틀린 문제 다시 풀기' : undefined} onNext={goNext} />;
   }
 
   return (
@@ -120,9 +125,8 @@ const LessonCheckScreen = () => {
         </section>
         <div className="lesson-question-options" role="group" aria-label="답 고르기">
           {question.options.map((option, optionIndex) => (
-            <button
+            <ChoiceButton
               key={optionIndex}
-              type="button"
               data-own-sfx
               aria-label={option.label}
               onClick={() => {
@@ -138,11 +142,9 @@ const LessonCheckScreen = () => {
                   setMistakes(prev => [...prev, question]);
                 }
               }}
-              className="lesson-question-option"
             >
-              <span aria-hidden="true" className="lesson-question-option-number">{optionIndex + 1}</span>
-              <span data-lesson-check-label className="min-w-0 flex-1">{keepShortUnitsTogether(option.label)}</span>
-            </button>
+              {keepShortUnitsTogether(option.label)}
+            </ChoiceButton>
           ))}
         </div>
       </main>

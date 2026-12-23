@@ -1,7 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react';
-import { StreakCelebration } from '../StreakCelebration';
+import { StreakCelebration } from '../celebration/StreakCelebration';
 import { ActionButton } from '../ui/ActionButton';
-import '../AchievementScene.css';
+import '../celebration/AchievementScene.css';
 
 export const LearningCompletionScreen = ({
   title,
@@ -12,8 +12,9 @@ export const LearningCompletionScreen = ({
   actionPlacement = 'bottom',
   secondaryAction,
   showCharacter = true,
+  theme = 'quiz',
 }: {
-  title: string;
+  title: ReactNode;
   subtitle: ReactNode;
   children?: ReactNode;
   actionLabel: string;
@@ -22,13 +23,14 @@ export const LearningCompletionScreen = ({
   // 주 버튼 왼쪽에 같은 높이로 나란히 두는 보조 버튼(예: 공유)
   secondaryAction?: ReactNode;
   showCharacter?: boolean;
+  theme?: 'quiz' | 'lesson';
 }) => {
   const button = (
     <ActionButton fullWidth onClick={onAction} className={`learning-completion-action max-w-sm${secondaryAction ? ' flex-[1.6]' : ''}`}>{actionLabel}</ActionButton>
   );
 
   return (
-    <div className="learning-completion-screen achievement-scene app-soft-screen flex h-full flex-col" data-result-theme="quiz">
+    <div className="learning-completion-screen achievement-scene app-soft-screen flex h-full flex-col" data-result-theme={theme}>
       <div className="learning-completion-content flex-1 min-h-0 overflow-y-auto [&::-webkit-scrollbar]:hidden flex flex-col items-center justify-center-safe px-8 py-6 gap-5">
         <section className="learning-completion-card relative w-full max-w-sm flex flex-col items-center gap-5 px-5 py-8">
           {showCharacter && <picture className="learning-completion-character">

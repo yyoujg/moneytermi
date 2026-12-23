@@ -53,10 +53,10 @@ const play = (notes: Note[]) => {
 };
 // ── 효과음 파일 (public/sfx/<이름>.mp3) ───────────────────────
 // 파일이 있으면 그걸 틀고, 없으면(404·디코드 실패) 아래 합성음으로 돌아간다. 목록은 public/sfx/README.md.
-export type Sfx = 'tick' | 'node' | 'spend' | 'correct' | 'combo' | 'combo_max' | 'wrong' | 'learned' | 'lesson' | 'quiz' | 'perfect'
-  | 'tierup' | 'claim' | 'boost' | 'streak' | 'celebrate' | 'badge' | 'error';
-export const SFX_NAMES: Sfx[] = ['tick', 'node', 'spend', 'correct', 'combo', 'combo_max', 'wrong', 'learned', 'lesson', 'quiz', 'perfect',
-  'tierup', 'claim', 'boost', 'streak', 'celebrate', 'badge', 'error'];
+export type Sfx = 'tick' | 'node' | 'correct' | 'combo' | 'combo_max' | 'wrong' | 'learned' | 'lesson' | 'quiz' | 'perfect'
+  | 'tierup' | 'claim' | 'streak' | 'celebrate' | 'badge' | 'error';
+export const SFX_NAMES: Sfx[] = ['tick', 'node', 'correct', 'combo', 'combo_max', 'wrong', 'learned', 'lesson', 'quiz', 'perfect',
+  'tierup', 'claim', 'streak', 'celebrate', 'badge', 'error'];
 const buffers = new Map<Sfx, AudioBuffer | null>();   // null = 없음(합성음 사용)
 const loading = new Set<Sfx>();
 const lastPlayedAt = new Map<Sfx, number>();
@@ -281,12 +281,6 @@ export function feedbackNodeTap() {
   if (!playFile('node')) play([{ f: N.E5, to: N.B5, dur: 0.1, type: 'triangle', vol: 0.09 }, { f: N.E6, at: 0.09, dur: 0.16, vol: 0.085 }, { f: N.G6, at: 0.13, dur: 0.09, vol: 0.03 }]);
 }
 
-// 포인트 소모 (레슨 시작 -10P): 낮게 쓱
-export function feedbackSpend() {
-  haptic('tap');
-  if (!playFile('spend')) play([{ f: 560, to: 330, dur: 0.12, type: 'triangle', vol: 0.085 }, { f: 660, at: 0.035, dur: 0.06, vol: 0.04 }]);
-}
-
 // 정답은 밝은 세 음, 콤보는 상단 옥타브와 햅틱이 추가된다.
 export function feedbackCorrect(_sound?: boolean, _vib?: boolean, combo = 1) {
   const notes: Note[] = [{ f: N.E5, dur: 0.08, type: 'triangle', vol: 0.095 }, { f: N.G5, at: 0.07, dur: 0.09, type: 'triangle', vol: 0.1 }, { f: N.C6, at: 0.15, dur: 0.18, vol: 0.105 }];
@@ -334,12 +328,6 @@ export function feedbackTierUp() {
 export function feedbackClaim() {
   hapticSeq([['tap', 0], ['success', 130], ['confetti', 280]]);
   if (!playFile('claim')) play([{ f: N.B5, dur: 0.06, type: 'triangle', vol: 0.09 }, { f: N.E6, at: 0.09, dur: 0.07, type: 'triangle', vol: 0.09 }, { f: N.G6, at: 0.18, dur: 0.21, vol: 0.1 }]);
-}
-
-// 부스트 구매: 위로 쓸어 올라가는 파워업
-export function feedbackBoost() {
-  hapticSeq([['wiggle', 0], ['success', 250], ['confetti', 450]]);
-  if (!playFile('boost')) play([{ f: 320, to: 1200, dur: 0.34, type: 'triangle', vol: 0.1 }, { f: N.E6, at: 0.31, dur: 0.11, type: 'triangle', vol: 0.08 }, { f: N.G6, at: 0.41, dur: 0.22, vol: 0.09 }]);
 }
 
 // 연속 학습 축하 (평소): 차임

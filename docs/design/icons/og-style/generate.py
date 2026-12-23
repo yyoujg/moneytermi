@@ -80,17 +80,9 @@ for family, levels in [('word', [1, 10, 50, 100, 200, 500, 1000]), ('streak', [3
                 body += '<path d="m11 14 2-6 2 6 6 2-6 2-2 6-2-6-6-2ZM79 22l2-5 2 5 5 2-5 2-2 5-2-5-5-2Z" fill="FRONT"/>'
             write(f'public/badges/v3/badge-{family}{need}{variant}.svg', svg(body, f'{family} {need}', variant == '-locked'))
 
-for number in range(1, 5):
-    old = ET.parse(ROOT / f'public/icons/num/num-{number}.svg').getroot()
-    digit = old.find(f'{NS}path').attrib['d']
-    for selected in (False, True):
-        background, foreground = ('#D04A00', '#FFFFFF') if selected else ('#EDF2FB', '#142E52')
-        body = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><title>{number}번</title><circle cx="16" cy="17" r="14" fill="{background}"/><circle cx="16" cy="15.5" r="13.2" fill="{background}" stroke="{foreground}" stroke-opacity=".14"/><path d="{digit}" fill="{foreground}"/></svg>\n'
-        write(f'public/icons/num/num-{number}{"-selected" if selected else ""}.svg', body)
-
 write('public/icons/week/week-done-star.svg', svg(f'<path d="{STAR}" fill="url(#paper)" stroke="#FFBE7D" stroke-width="3"/>', '출석 완료'))
 
-assert len(OUTPUTS) == 105
+assert len(OUTPUTS) == 97
 for path in OUTPUTS:
     content = path.read_text()
     tree = ET.fromstring(content)

@@ -1,5 +1,4 @@
 import type { HTMLAttributes } from 'react';
-import { ProfileAvatar } from '../ProfileAvatar';
 import './StudyChatMessage.css';
 
 type Props = HTMLAttributes<HTMLDivElement> & {
@@ -13,7 +12,7 @@ export const StudyChatMessage = ({ sender = 'dally', className = '', children, .
 
   return (
     <div className="study-chat-turn">
-      <ProfileAvatar name="달리" avatar="otter:basic" size={36} />
+      <img src="/profile/profile-basic-small.svg" alt="" aria-hidden="true" width={36} height={36} className="profile-avatar shrink-0 bg-[var(--color-accent-soft)]" />
       <span className="study-chat-speaker">달리</span>
       <div {...props} className={`study-chat-message ${className}`.trim()}>{children}</div>
     </div>

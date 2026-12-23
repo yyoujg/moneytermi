@@ -51,11 +51,6 @@ export const getDistractors = (
   categoryOf?: CategoryOf,
 ): Word[] => selectDistractors(correctWord, knownWords, allWords, categoryOf);
 
-export const getOptions = (correctWord: Word, knownWords: Word[], allWords: Word[]): string[] => {
-  const wrong = getDistractors(correctWord, knownWords, allWords).map(w => w.word);
-  return shuffle([...wrong, correctWord.word]);
-};
-
 // ── 퀴즈 유형 ──────────────────────────────────────────────────
 // 채점은 서버가 mc 모드로 p_answer == word 비교 → 어떤 유형이든 제출값은 항상 정답 단어의 word.
 export type QuizType = 'meaning_to_word' | 'word_to_meaning' | 'scenario_to_word' | 'cloze' | 'custom';
@@ -201,11 +196,4 @@ export const buildQuizItem = (
     promptMain: maskTerm(correctWord.meaning, correctWord.word),
     options: opts,
   };
-};
-
-// 콤보 기반 포인트 계산
-export const calcEarned = (combo: number): number => {
-  if (combo >= 5) return 20;
-  if (combo >= 3) return 15;
-  return 10;
 };

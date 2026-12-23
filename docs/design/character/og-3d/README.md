@@ -34,7 +34,7 @@ Generated with the built-in image generation tool on 2026-11-24. The approved re
 | otter-defeat.png | og-image.png | Thinking again, sleepy profile |
 | otter-shock.png | og-quiz.png | Surprise, learning path, profile |
 
-Runtime assets keep the existing URLs in `public/otter/v5`, `public/profile`, `public/loading`, and `public/splash`. SVG files embed transparent WebP images so they also work when loaded through an HTML `img` element. Existing profile IDs and expression names remain unchanged.
+Runtime assets keep the existing URLs in `public/profile`, `public/loading`, and `public/splash`. SVG files embed transparent WebP images so they also work when loaded through an HTML `img` element. Existing profile IDs and expression names remain unchanged.
 
 WebP encoding uses quality 88 and alpha quality 100. Full poses are 600px high, small poses 220px high, profile crops 160px square, and small profiles 96px square. The loading artwork disables its motion when reduced motion is requested.
 
@@ -42,11 +42,13 @@ Profile crops from the source PNGs use `(x, y, width, height)`:
 
 | Profile | Pose | Crop |
 | --- | --- | --- |
-| basic | idle | 300, 50, 700, 700 |
-| happy | cheer | 275, 30, 720, 720 |
+| basic (small only, Dali in study chat) | idle | 300, 50, 700, 700 |
+| happy | page-poses/otter-welcome | 219, 32, 724, 724 |
 | confident | explain | 240, 20, 720, 720 |
-| surprised | shock | 230, 20, 760, 760 |
-| sleepy | defeat | 230, 40, 760, 760 |
+| surprised | shock | 187, 20, 680, 680 |
+| thinking | page-poses/otter-quiz | 212, 31, 736, 736 |
+| reading | page-poses/otter-home | 189, 47, 779, 779 |
+| star | page-poses/otter-reward | 212, 31, 736, 736 |
 
 ## Generation prompts
 

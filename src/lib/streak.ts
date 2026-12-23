@@ -44,10 +44,10 @@ const MILESTONES: Record<number, string> = {
 export const streakMilestone = (streak: number): string | null => MILESTONES[streak] ?? null;
 
 export const streakMessage = (streak: number): string => {
-  if (streak >= 30) return '한 달째 돈 공부. 꾸준함도 내 재능이지.';
-  if (streak >= 14) return '2주째 돈 공부. 내가 괜히 당당하겠어?';
-  if (streak >= 7) return '일주일 꽉 채웠다. 이게 내 꾸준함이지.';
-  if (streak >= 3) return '하루하루 쌓이는 기록. 내 페이스 좀 봐.';
-  if (streak >= 2) return '이틀 연속. 내일도 내가 와주지.';
-  return '오늘도 출석. 내 실력 쌓으러 왔지.';
+  if (streak >= 30) return '한 달을 꽉 채웠어. 이제 습관이라고 불러도 되겠지?';
+  if (streak >= 14) return '2주째 이어 가는 중이야. 꾸준함도 실력이지.';
+  if (streak >= 7) return '일주일을 꽉 채웠어. 다음 주도 문제없겠는데?';
+  if (streak >= 3) return '하루씩 쌓은 기록이 벌써 이만큼이야.';
+  if (streak >= 2) return '이틀째 이어졌어. 내일이면 사흘이야.';
+  return '첫날을 채웠어. 내일 오면 이틀 연속이야.';
 };

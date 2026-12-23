@@ -1,5 +1,5 @@
 import { ArrowRight } from '../ui/ControlIcons';
-import { CelebrationScreen } from '../CelebrationScreen';
+import { CelebrationScreen } from '../celebration/CelebrationScreen';
 import { useEffect, useState } from 'react';
 import { useAppContext } from '../../context/AppContext';
 import { useAuth } from '../../hooks/useAuth';
@@ -8,7 +8,7 @@ import { logClick } from '../../lib/analytics';
 import { weekStart } from '../../lib/league';
 import { Storage } from '../../lib/storage';
 import { getGuestClient, supabase } from '../../lib/supabase';
-import { leagueRankSeenKey } from './leagueRankStorage';
+import { leagueRankSeenKey } from '../../lib/leagueRankStorage';
 import { useModalTurn } from '../../lib/modalTurn';
 
 type MyRank = { rank: number | null; total: number; points: number };
@@ -80,21 +80,21 @@ export const LeagueRankCelebration = () => {
   return (
     <CelebrationScreen
       label="주간 순위 상승"
-      title="내 순위, 또 올라갔네?"
-      subtitle="주간 순위 상승"
+      title={<>순위가 <strong>{rankUp.fromRank - rankUp.toRank}계단</strong> 올랐어!</>}
+      subtitle="이번 주도 치고 올라가는 중이야"
       theme="league"
       art={(
         <img src="/league/icons/league-icon-07-investor.svg" alt="" aria-hidden="true" width={200} height={200} data-icon="rank-up" data-rank-up-icon />
       )}
       record={<div className="flex flex-col gap-4">
-        <div role="img" aria-label={`${rankUp.fromRank}위에서 ${rankUp.toRank}위로 상승`} className="celebration-record justify-center gap-4 tabular-nums">
+        <div role="img" aria-label={`${rankUp.fromRank}위에서 ${rankUp.toRank}위로 상승`} className="celebration-rank">
           <span className="text-[var(--color-ink-3)]">{rankUp.fromRank}위</span>
           <ArrowRight size={24} aria-hidden="true" className="text-[var(--color-ink-3)]" />
           <strong className="text-[length:var(--font-size-display)]">{rankUp.toRank}위</strong>
         </div>
         <p className="celebration-record">이번 주 {rankUp.points.toLocaleString()} XP</p>
       </div>}
-      description={`${rankUp.total.toLocaleString()}명 중 ${rankUp.toRank}위. 내 자리, 더 위로 봐뒀어.`}
+      description={`${rankUp.total.toLocaleString()}명 중 ${rankUp.toRank}위야. 더 위도 노려볼 만하지?`}
       onClose={close}
     />
   );

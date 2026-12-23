@@ -2,7 +2,7 @@ import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, expect, it, vi } from 'vitest';
 import type { ReactNode } from 'react';
-import { CharacterDialogue, SpeechBubble } from './SpeechBubble';
+import { SpeechBubble } from './SpeechBubble';
 
 Object.defineProperty(globalThis, 'IS_REACT_ACT_ENVIRONMENT', { value: true, configurable: true });
 let cleanup = () => {};
@@ -22,16 +22,4 @@ it('자료 제목과 연결된 영역 및 내부 버튼 동작을 유지한다',
   expect(container.querySelector('section')).toHaveAttribute('aria-labelledby', container.querySelector('h2')!.id);
   act(() => container.querySelector('button')!.click());
   expect(detail).toHaveBeenCalledOnce();
-});
-
-it.each(['row', 'stacked'] as const)('%s 배치에서도 캐릭터는 장식으로만 표시하고 학습 내용과 동작을 유지한다', layout => {
-  const next = vi.fn();
-  const container = mount(<CharacterDialogue pose="lesson" layout={layout}><SpeechBubble tail={layout === 'row' ? 'left' : 'bottom'}><h1>경기종합지수</h1><button onClick={next}>다음</button></SpeechBubble></CharacterDialogue>);
-  expect(container.querySelectorAll('img')).toHaveLength(1);
-  expect(container.querySelector('img')).toHaveAttribute('src', '/otter/poses/otter-lesson.svg');
-  expect(container.querySelector('img')).toHaveAttribute('alt', '');
-  expect(container.querySelector('img')).toHaveAttribute('aria-hidden', 'true');
-  expect(container.querySelector('h1')).toHaveTextContent('경기종합지수');
-  act(() => container.querySelector('button')!.click());
-  expect(next).toHaveBeenCalledOnce();
 });

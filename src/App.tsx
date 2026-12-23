@@ -1,6 +1,6 @@
 import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-dom';
-import { AlertModal } from './components/AlertModal';
+import { AlertModal } from './components/ui/AlertModal';
 import { Component, type ReactNode, type ErrorInfo } from 'react';
 import * as Sentry from '@sentry/react';
 import { closeView, graniteEvent, getSchemeUri } from '@apps-in-toss/web-framework';
@@ -10,15 +10,15 @@ import { isDefaultNickname } from './constants';
 import { NicknameSheet } from './components/mypage/NicknameSheet';
 import { parseLandingPath, parseReferrer } from './lib/landing';
 import { logScreen, logClick } from './lib/analytics';
-import { dismissRelatedWordPreview, dismissWordResources, resolveBackEventAction } from './lib/backEvent';
-import NavBar from './components/NavBar';
-import { TopBar } from './components/TopBar';
+import { resolveBackEventAction } from './lib/backEvent';
+import NavBar from './components/layout/NavBar';
+import { TopBar } from './components/layout/TopBar';
 import { BadgeCelebration } from './components/mypage/BadgeCelebration';
 import { LeaguePromotionCelebration } from './components/league/LeaguePromotionCelebration';
 import { LeagueRankCelebration } from './components/league/LeagueRankCelebration';
-import { PointCelebration } from './components/PointCelebration';
-import { SplashScreen } from './components/SplashScreen';
-import { LoadingScreen as StudyLoading } from './components/LoadingScreen';
+import { PointCelebration } from './components/celebration/PointCelebration';
+import { SplashScreen } from './components/layout/SplashScreen';
+import { LoadingScreen as StudyLoading } from './components/layout/LoadingScreen';
 import { useTapHaptics } from './hooks/useTapHaptics';
 import { ArrowRight } from './components/ui/OtterIcons';
 import { ChoiceButton } from './components/ui/ChoiceButton';
@@ -82,10 +82,10 @@ const MarkFirstScreen = ({ pathname }: { pathname: string }) => {
 const WELCOME_KEY = 'welcome_seen_v1';
 // 소개 문구 대신 첫 화면에서 바로 한 문제를 풀어 본다. 기록·XP와 무관한 체험용 문제다
 const WELCOME_QUIZ = {
-  question: '월급명세서에서 세금과 4대 보험료를 빼고 실제로 통장에 들어오는 돈을 무엇이라고 할까요?',
+  question: '월급명세서에서 세금과 4대 보험료를 빼고 실제로 통장에 들어오는 돈을 뭐라고 할까?',
   options: ['연봉', '실수령액', '통상임금'],
   answer: '실수령액',
-  explain: '연봉은 세금을 빼기 전 1년 치 금액이에요. 실제로 받는 돈은 실수령액이라고 해요.',
+  explain: '연봉은 세금을 빼기 전 1년 치 금액이야. 실제로 받는 돈은 실수령액이라고 해.',
 };
 
 const WelcomeScreen = () => {
@@ -102,7 +102,7 @@ const WelcomeScreen = () => {
     <div className="welcome-screen start-scene app-soft-screen flex h-full flex-col">
       <div className="welcome-content flex grow shrink-0 flex-col justify-center px-5 py-8">
         <div className="welcome-question-row flex shrink-0 flex-col gap-3">
-          <p className="type-supporting">간단한 문제로 시작해 볼까요?</p>
+          <p className="type-supporting">간단한 문제로 시작해 볼까?</p>
           <h1 className="text-xl font-bold leading-snug text-[var(--color-ink)] break-keep">{WELCOME_QUIZ.question}</h1>
         </div>
 
@@ -114,8 +114,6 @@ const WelcomeScreen = () => {
             return (
               <ChoiceButton key={opt} state={state} disabled={graded} aria-pressed={opt === picked} onClick={() => setPicked(opt)}>
                 {opt}
-                {graded && isAnswer && <span className="shrink-0 text-xs font-bold text-[var(--color-success-foreground)]">정답</span>}
-                {graded && !isAnswer && opt === picked && <span className="shrink-0 text-xs font-bold text-[var(--color-danger-foreground)]">내 답</span>}
               </ChoiceButton>
             );
           })}
@@ -123,7 +121,7 @@ const WelcomeScreen = () => {
 
         {picked && (
           <p role="status" className="mt-5 text-sm leading-relaxed text-[var(--color-ink-2)] break-keep">
-            <strong className="text-[var(--color-ink)]">{correct ? '정답이에요! ' : '아쉬워요. '}</strong>{WELCOME_QUIZ.explain}
+            <strong className="text-[var(--color-ink)]">{correct ? '정답이야! ' : '아쉬워. '}</strong>{WELCOME_QUIZ.explain}
           </p>
         )}
       </div>
@@ -140,7 +138,7 @@ const WelcomeScreen = () => {
             건너뛰고 시작하기
           </button>
         )}
-        <p className="mt-3! text-xs text-[var(--color-ink-4)]">가입 없이 바로 학습할 수 있어요.</p>
+        <p className="mt-3! text-xs text-[var(--color-ink-4)]">가입 없이 바로 학습할 수 있어.</p>
       </div>
     </div>
   );
@@ -195,7 +193,6 @@ const BackEventHandler = () => {
     try {
       unsubscription = graniteEvent.addEventListener('backEvent', {
         onEvent: () => {
-          if (dismissRelatedWordPreview() || dismissWordResources()) return;
           const action = resolveBackEventAction(typeof window !== 'undefined' ? window.history.state?.idx : 0);
           if (action === 'back') {
             navigate(-1);

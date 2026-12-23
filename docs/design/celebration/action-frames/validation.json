@@ -7,7 +7,7 @@
       "uniqueFrames": 16,
       "propTravelPx": 134.22,
       "maxSilhouetteMismatch": 0.0002,
-      "webpBytes": 220640,
+      "webpBytes": 562450,
       "gifBytes": 315100
     },
     "league": {
@@ -17,7 +17,7 @@
       "uniqueFrames": 16,
       "propTravelPx": 136.06,
       "maxSilhouetteMismatch": 0.0002,
-      "webpBytes": 248496,
+      "webpBytes": 625604,
       "gifBytes": 330201
     }
   },

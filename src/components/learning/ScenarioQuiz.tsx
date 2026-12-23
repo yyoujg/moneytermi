@@ -1,3 +1,4 @@
+import { ChoiceButton } from '../ui/ChoiceButton';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { ArrowRight } from '../ui/ControlIcons';
 import { ActionButton } from '../ui/ActionButton';
@@ -80,21 +81,18 @@ export const ScenarioQuiz = ({ scenario, onAnswer, onDone }: {
         {step.type === 'choice' && (
           <div className="lesson-question-options" role="group" aria-labelledby="scenario-answer-label">
             {(step.options ?? []).map((option, i) => {
-              const result = locked && i === step.answer ? 'correct' : chosen === i && !(locked && correct) ? 'wrong' : undefined;
+              const result = locked && i === step.answer ? 'correct' : chosen === i && !(locked && correct) ? 'wrong' : locked ? 'muted' : 'default';
               return (
-                <button
+                <ChoiceButton
                   key={option}
-                  type="button"
                   data-own-sfx
-                  data-scenario-result={result}
+                  state={result}
                   aria-pressed={chosen === i}
                   disabled={locked || (phase === 'retry' && chosen === i)}
                   onClick={() => { setChosen(i); grade(i === step.answer); }}
-                  className="lesson-question-option"
                 >
-                  <span aria-hidden="true" className="lesson-question-option-number">{i + 1}</span>
-                  <span className="min-w-0 flex-1">{keepShortUnitsTogether(option)}</span>
-                </button>
+                  {keepShortUnitsTogether(option)}
+                </ChoiceButton>
               );
             })}
           </div>

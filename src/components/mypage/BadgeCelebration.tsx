@@ -7,7 +7,7 @@ import { logClick } from '../../lib/analytics';
 import { feedbackBadge } from '../../lib/feedback';
 import { BadgeGlyph } from './BadgeGlyph';
 import { useModalTurn } from '../../lib/modalTurn';
-import { CelebrationScreen } from '../CelebrationScreen';
+import { CelebrationScreen } from '../celebration/CelebrationScreen';
 
 // 새로 획득한 배지 축하. 배지는 서버 기록 없이 통계에서 파생되므로, "이미 보여준 배지" 목록을 기기에 남겨 차이만 축하한다.
 // 여러 개를 한 번에 얻었으면 한 화면에 같이 보여준다. 유실돼도 축하가 한 번 더 뜰 뿐이다.
@@ -55,12 +55,12 @@ export const BadgeCelebration = () => {
     <CelebrationScreen
       key={badge.id}
       label="배지 획득"
-      title="배지? 나 또 받음."
-      subtitle={fresh.length > 1 ? `내 컬렉션, 또 늘었네. ${index + 1}/${fresh.length}` : '내 컬렉션, 또 늘었네.'}
+      title="새 배지, 내 컬렉션에 추가!"
+      subtitle={fresh.length > 1 ? `꾸준히 쌓은 기록이 배지가 됐어 ${index + 1}/${fresh.length}` : '꾸준히 쌓은 기록이 배지가 됐어'}
       art={<BadgeGlyph id={badge.id} size={160} />}
-      record={<p className="celebration-record">{badge.title}</p>}
-      description="쌓아 둔 기록이 티가 나네. 마이페이지에서 자랑해 봐."
-      shareCard={{ kind: 'badge', title: '배지? 나 또 받음.', value: '1', unit: '개의 새로운 배지', description: badge.title }}
+      record={<p className="celebration-record celebration-badge-name">{badge.title}</p>}
+      description="모은 배지는 마이에서 볼 수 있어."
+      shareCard={{ kind: 'badge', title: '새 배지, 내 컬렉션에 추가!', value: '1', unit: '개의 새로운 배지', description: badge.title }}
       onClose={next}
     />
   );

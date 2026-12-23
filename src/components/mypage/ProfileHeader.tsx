@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { ProfileEditIcon } from './ProfileEditIcon';
-import { ProfileAvatar } from '../ProfileAvatar';
+import { ProfileAvatar } from '../ui/ProfileAvatar';
 
 export const ProfileHeader = ({ nickname, avatar, subtitle, onEditAvatar, onEditNickname }: {
   nickname: string;

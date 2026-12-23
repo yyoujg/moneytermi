@@ -4,22 +4,20 @@ import { supabase, getGuestClient } from '../lib/supabase';
 import { loadStoredProfile } from '../hooks/useAuth';
 import { useDebouncedEffect } from '../hooks/useDebouncedEffect';
 import { Storage } from '../lib/storage';
-import { claimPromotion } from '../lib/promotion';
 import { logClick } from '../lib/analytics';
 import { missionSlot, msUntilNextSlot, toDateStr } from '../lib/date';
 import { nextSrs, gradeFromResult, addDays } from '../lib/srs';
-import { DAILY_REVIEW_CAP, ENERGY_AD_REWARD, ENERGY_MAX, ENERGY_REFILL_COST, MISSION_XP } from '../constants';
-import type { PointReward } from '../components/PointCelebration';
+import { DAILY_REVIEW_CAP, ENERGY_AD_REWARD, ENERGY_MAX, MISSION_XP } from '../constants';
+import type { PointReward } from '../components/celebration/PointCelebration';
 import { feedbackClaim } from '../lib/feedback';
 import { addEnergyState, fillEnergyState, nextEnergyAt as calcNextEnergyAt, normalizeEnergy, spendEnergyState, spendEnergyOnce, type EnergyState } from '../lib/energy';
-import { runEnergyRefill, type EnergyRefillResult } from '../lib/energyRefill';
+import { runEnergyRefill } from '../lib/energyRefill';
 import { nextReviewDateFromRows, selectDueReviewWords, selectRecallWords, type ReviewProgressRow } from '../lib/review';
 import { buildCourseContent } from '../lib/courseContent';
 import { monthStart, periodMissions, weekStart } from '../lib/periodMissions';
 import { createQuizRequestId, parseQuizAnswerResult, withStudyRequestTimeout, type QuizAnswerResult } from '../lib/quizSubmission';
 
 type WpRow = ReviewProgressRow & { ease: number; interval_d: number; reps: number; due_date: string };
-type ShopReason = 'lesson' | 'energy';
 
 type AppContextValue = {
   ready: boolean;
@@ -27,44 +25,32 @@ type AppContextValue = {
   contentStatus: 'loading' | 'ready' | 'error';
   retryContent: () => void;
   points: number;
-  setPoints: React.Dispatch<React.SetStateAction<number>>;
   xp: number;
   leagueStage: number | null;   // null = 서버 등급을 아직 못 읽음(화면은 1단계로 보여 준다)
-  boostUntil: number | null;
-  buyBoost: () => Promise<'ok' | 'active' | 'points' | 'pending' | 'fail'>;
   energy: number;
   energyMax: number;
   nextEnergyAt: number | null;
   spendEnergy: (amount: number, reason: string, accessKey?: string) => Promise<boolean>;
   claimEnergyAd: (amount?: number) => Promise<number | null>;
   earnEnergy: (amount: number, reason: string) => void;
-  buyEnergyRefill: () => Promise<EnergyRefillResult | 'full'>;
-  spendPoints: (amount: number, reason: string) => Promise<boolean>;
-  claimFirstLesson: (courseId: string) => Promise<'free' | 'ineligible' | 'error'>;
   refreshWallet: () => Promise<void>;
-  shopReason: ShopReason | null;
   shopOpen: boolean;
-  openShop: (reason?: ShopReason) => void;
+  openShop: () => void;
   closeShop: () => void;
   knownWords: Word[];
   knownIds: Set<number>;
   viewedIds: Set<number>;
   setKnownWords: React.Dispatch<React.SetStateAction<Word[]>>;
   unknownWords: Word[];
-  setUnknownWords: React.Dispatch<React.SetStateAction<Word[]>>;
   missions: Missions;
-  setMissions: React.Dispatch<React.SetStateAction<Missions>>;
   claimReward: (missionId: keyof Missions) => Promise<{ xpGained: number } | 'pending' | null>;
   claimingMissionIds: Set<string>;
-  claimAdReward: (amount: number, unit: string) => Promise<number | null>;
   claimPromotionReward: (amount: number) => Promise<number | null>;
   submitQuizAnswer: (
     wordId: number, answer: string, mode: 'mc' | 'typed',
     usedHint: boolean, sessionStart: boolean, requestId?: string,
   ) => Promise<QuizAnswerResult | null>;
-  toggleKnown: (word: Word) => void;
   attendanceDates: string[];
-  checkIn: () => Promise<void>;
   courses: Course[];
   allWords: Word[];
   dueQueue: Word[];
@@ -94,12 +80,10 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
   const [points, setPoints]               = useState(0);
   const [xp, setXp]                       = useState(0);
   const [leagueStage, setLeagueStage]     = useState<number | null>(null);
-  const [boostUntil, setBoostUntil]       = useState<number | null>(null);
   const [energyState, setEnergyState]     = useState<EnergyState>(() => ({ current: ENERGY_MAX, updatedAt: Date.now() }));
   const energyStateRef                    = useRef(energyState);
   const energyKeyRef                      = useRef(energyKeyFor(null));
   const [shopOpen, setShopOpen]           = useState(false);
-  const [shopReason, setShopReason]       = useState<ShopReason | null>(null);
   const [knownWords, setKnownWords]       = useState<Word[]>([]);
   const [unknownWords, setUnknownWords]   = useState<Word[]>([]);
   const [missions, setMissions]           = useState<Missions>(DEFAULT_MISSIONS);
@@ -171,8 +155,6 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
   const missionRowsRef  = useRef<{ mission_id: string; current: number; is_rewarded: boolean }[]>([]);
   const claimingRef     = useRef<Set<string>>(new Set());
   const [claimingMissionIds, setClaimingMissionIds] = useState<Set<string>>(new Set());
-  const boostingRef     = useRef(false);
-  const energyRefillingRef = useRef(false);
 
   const persistFilledEnergy = useCallback(async () => {
     const next = fillEnergyState(energyStateRef.current);
@@ -181,9 +163,9 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
     return persistEnergy(next);
   }, [persistEnergy]);
 
-  const recoverEnergyRefill = useCallback(async (profileId: string, pendingOnly = false) => runEnergyRefill({
+  const recoverEnergyRefill = useCallback(async (profileId: string) => runEnergyRefill({
     profileId,
-    pendingOnly,
+    pendingOnly: true,
     storage: Storage,
     rpc: async idempotencyKey => {
       const { data, error } = await dbRef.current.rpc('buy_energy_refill_once', { p_idempotency_key: idempotencyKey });
@@ -315,13 +297,13 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
       const db = dbRef.current;
       await loadEnergyForProfile(profileId);
       // 실행 시엔 결제가 끝나지 않은 충전만 마무리한다(대기 키가 없으면 새 충전을 시작하지 않는다)
-      await recoverEnergyRefill(profileId, true);
+      await recoverEnergyRefill(profileId);
 
       try {
       // 1. points — DB값과 로컬값 중 큰 값 유지 (로딩 중 적립 포인트 보존)
       const { data: profile, error: profileErr } = await db
         .from('profiles')
-        .select('points, xp, boost_until')
+        .select('points, xp')
         .eq('id', profileId)
         .single();
 
@@ -346,9 +328,8 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
       if (profile) {
         setPoints(profile.points);  // 서버 단일 진실원
         setXp(profile.xp ?? 0);
-        setBoostUntil(profile.boost_until ? new Date(profile.boost_until).getTime() : null);
       } else if (profileErr) {
-        // migration_xp 적용 전에는 xp/boost_until 컬럼이 없어 위 조회가 통째로 실패한다.
+        // migration_xp 적용 전에는 xp 컬럼이 없어 위 조회가 통째로 실패한다.
         // 포인트만이라도 읽어 앱이 멈추지 않게 한다.
         const { data: basic } = await db.from('profiles').select('points').eq('id', profileId).single();
         if (basic) setPoints(basic.points);
@@ -522,22 +503,6 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
     return () => { stopped = true; if (timer !== undefined) clearTimeout(timer); document.removeEventListener('visibilitychange', onVisible); };
   }, [ready]);
 
-  // ── toggleKnown ───────────────────────────────────────────────
-  const toggleKnown = (word: Word) => {
-    const isKnown = knownWords.some(w => w.id === word.id);
-    if (isKnown) {
-      setKnownWords(prev => prev.filter(w => w.id !== word.id));
-      setUnknownWords(prev => prev.some(w => w.id === word.id) ? prev : [...prev, word]);
-    } else {
-      if (knownWords.length === 0) {
-        logClick('activation_first_card');
-        claimPromotion().then(amount => { if (amount) claimPromotionReward(amount); });
-      }
-      setKnownWords(prev => prev.some(w => w.id === word.id) ? prev : [...prev, word]);
-      setUnknownWords(prev => prev.filter(w => w.id !== word.id));
-    }
-  };
-
   // ── updateMyEmoji ─────────────────────────────────────────────
   const updateMyEmoji = async (emoji: string): Promise<boolean> => {
     const profileId = profileIdRef.current;
@@ -649,17 +614,6 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
     return data.credited as number;
   };
 
-  // ── claimAdReward — 리워드 광고(loadFullScreenAd/showFullScreenAd), 서버가 상한 적용 후 적립 ──
-  const claimAdReward = async (amount: number, unit: string) => {
-    const { data, error } = await dbRef.current.rpc('claim_ad_reward', {
-      p_reward_amount: amount, p_reward_unit: unit,
-    });
-    if (error || !data) { console.error('[claimAdReward] 실패:', error); return null; }
-    setPoints(data.points);
-    logClick('ad_reward_claim', { amount: data.credited });
-    return data.credited as number;
-  };
-
   // ── earnEnergy — 연속 정답 같은 학습 보상으로 이 기기 에너지를 채운다(최대치까지) ──
   const earnEnergy = (amount: number, reason: string) => {
     const normalized = normalizeEnergy(energyStateRef.current);
@@ -683,25 +637,7 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
     return credited > 0 ? credited : null;
   };
 
-  // ── buyEnergyRefill — 서버가 고정 600P를 한 번만 차감하고 이 기기 에너지를 완충한다 ──
-  const buyEnergyRefill = async (): Promise<EnergyRefillResult | 'full'> => {
-    if (energyRefillingRef.current) return 'fail';
-    if (normalizeEnergy(energyStateRef.current).current >= ENERGY_MAX) return 'full';
-    if (points < ENERGY_REFILL_COST) return 'points';
-    const profileId = profileIdRef.current;
-    if (!profileId) return 'fail';
-
-    energyRefillingRef.current = true;
-    try {
-      const result = await recoverEnergyRefill(profileId);
-      if (result === 'ok' || result === 'pending') logClick('energy_refill_buy', { result });
-      return result;
-    } finally {
-      energyRefillingRef.current = false;
-    }
-  };
-
-  // ── spendEnergy — 학습/퀴즈/복습 시작 1회당 에너지를 쓴다 ───────
+  // ── spendEnergy — 코스 단계를 하나 끝낼 때 에너지를 쓴다 ───────
   const spendEnergy = async (amount: number, reason: string, accessKey?: string) => {
     const prev = energyStateRef.current;
     if (accessKey && prev.startedNodeKeys?.includes(accessKey)) return true;
@@ -746,62 +682,19 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
     }
   };
 
-  // ── 상점 — 부스트 구매 (서버가 차감·검증) ──────────────────────
-  const buyBoost = async (): Promise<'ok' | 'active' | 'points' | 'pending' | 'fail'> => {
-    if (boostingRef.current) return 'pending';
-    boostingRef.current = true;
-    try {
-      const { data, error } = await dbRef.current.rpc('buy_boost');
-      if (error || !data) {
-        console.error('[buyBoost] 실패:', error);
-        if (error?.message?.includes('boost already active')) return 'active';
-        if (error?.message?.includes('insufficient points')) return 'points';
-        return 'fail';
-      }
-      const until = typeof data.boost_until === 'string' ? Date.parse(data.boost_until) : NaN;
-      if (!Number.isSafeInteger(data.points) || data.points < 0 || !Number.isFinite(until)) return 'fail';
-      setPoints(data.points);
-      setBoostUntil(until);
-      logClick('boost_buy');
-      return 'ok';
-    } catch (error) {
-      console.error('[buyBoost] 저장 확인 실패:', error);
-      return 'fail';
-    } finally { boostingRef.current = false; }
-  };
-
-  // ── 포인트 소모 (레슨 시작) — 서버가 잔고를 검증한다 ─────────────
-  const spendPoints = async (amount: number, reason: string): Promise<boolean> => {
-    if (!profileIdRef.current) { setPoints(p => p - amount); return true; }   // 오프라인 폴백: 로컬만
-    const { data, error } = await dbRef.current.rpc('spend_points', { p_amount: amount, p_reason: reason });
-    if (error || !data) { console.error('[spendPoints] 실패:', error); return false; }
-    setPoints(data.points);
-    logClick('points_spend', { reason, amount });
-    return true;
-  };
-
-  const claimFirstLesson = async (courseId: string): Promise<'free' | 'ineligible' | 'error'> => {
-    if (!profileIdRef.current) return 'error';
-    const { data, error } = await dbRef.current.rpc('claim_first_lesson', { p_course_id: courseId });
-    if (error) { console.error('[claimFirstLesson] 실패:', error); return 'error'; }
-    if (data) logClick('first_lesson_free_start', { course_id: courseId });
-    return data === true ? 'free' : 'ineligible';
-  };
-
   // 서버에서만 생기는 변화(새 단어 XP, 50XP 보너스, 출석 XP, 미션 진행도)를 한 번에 다시 읽는다.
   const refreshWallet = async () => {
     const profileId = profileIdRef.current;
     if (!profileId) return;
-    const { data } = await dbRef.current.from('profiles').select('points, xp, boost_until').eq('id', profileId).single();
+    const { data } = await dbRef.current.from('profiles').select('points, xp').eq('id', profileId).single();
     if (data) {
       setPoints(data.points);
       setXp(data.xp ?? 0);
-      setBoostUntil(data.boost_until ? new Date(data.boost_until).getTime() : null);
     }
     await refreshMissions();
   };
 
-  const openShop = (reason?: ShopReason) => { setShopReason(reason ?? null); setShopOpen(true); };
+  const openShop = () => setShopOpen(true);
   const closeShop = () => setShopOpen(false);
 
   // ── 오늘 복습 큐 (due_date <= 오늘) ────────────────────────────
@@ -856,19 +749,16 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
       ready,
       hydrated,
       contentStatus, retryContent: () => { setContentStatus('loading'); setContentRetryKey(key => key + 1); },
-      points, setPoints,
+      points,
       knownWords, knownIds, viewedIds, setKnownWords,
-      unknownWords, setUnknownWords,
-      xp, leagueStage, boostUntil, buyBoost,
-      energy, energyMax: ENERGY_MAX, nextEnergyAt, spendEnergy, claimEnergyAd, earnEnergy, buyEnergyRefill,
-      spendPoints, claimFirstLesson, refreshWallet, shopReason, shopOpen, openShop, closeShop,
-      missions, setMissions,
+      unknownWords,
+      xp, leagueStage,
+      energy, energyMax: ENERGY_MAX, nextEnergyAt, spendEnergy, claimEnergyAd, earnEnergy,
+      refreshWallet, shopOpen, openShop, closeShop,
+      missions,
       claimReward, claimingMissionIds,
-      claimAdReward,
       claimPromotionReward,
       submitQuizAnswer,
-      toggleKnown,
-      checkIn,
       attendanceDates,
       courses,
       allWords,

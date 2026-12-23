@@ -48,6 +48,14 @@
 주요 폴더의 역할은 다음과 같다.
 
 - `src/`: React 앱 소스, 페이지, 컴포넌트, 상태와 도메인 유틸리티
+  - `src/components/`: 용도별 폴더로 나누고 바로 아래에는 파일을 두지 않는다
+    - `celebration/`: 축하 화면과 기록 공유
+    - `home/`: 홈 화면 부품
+    - `layout/`: 상단바, 하단 탭, 에너지 창, 시작과 로딩 화면
+    - `league/`: 리그 순위와 승급
+    - `learning/`: 용어 카드, 퀴즈, 학습 대화
+    - `mypage/`: 프로필, 배지, 설정
+    - `ui/`: 여러 화면이 함께 쓰는 공통 부품
 - `public/`: 앱이 직접 사용하는 런타임 이미지와 음원
 - `docs/`: 현재 디자인·출시 문서와 디자인 자산 (`docs/README.md` 참고)
 - `supabase/`: 마이그레이션, 콘텐츠 변경, Edge Functions, 테스트 (`supabase/README.md` 참고)

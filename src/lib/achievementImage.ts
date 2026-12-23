@@ -1,4 +1,3 @@
-import { File as TossFile } from '@apps-in-toss/web-framework';
 import { toDateStr } from './date';
 import { weekDays, type WeekDay } from './streak';
 
@@ -20,7 +19,7 @@ export const streakShareCard = (streak: number, attendanceDates: string[]): Achi
 });
 
 export const questShareCard = (title: string, xp?: number): AchievementCard => ({
-  kind: 'quest', title: '미션? 내가 또 끝냈지.', value: xp === undefined ? '완료' : `+${xp.toLocaleString()}`,
+  kind: 'quest', title: '미션 완료, 역시 나야!', value: xp === undefined ? '완료' : `+${xp.toLocaleString()}`,
   unit: xp === undefined ? '오늘도 내가 해낸 일' : 'XP 획득', description: title,
 });
 
@@ -77,34 +76,6 @@ export const createAchievementImage = async (card: AchievementCard): Promise<Ach
     dataUrl: canvas.toDataURL('image/png'),
     file: new File([blob], `moneytermi-${card.kind}-${toDateStr()}-${Date.now()}.png`, { type: 'image/png' }),
   };
-};
-
-// 'toss': 토스 기기 저장 가능, 'old-toss': 토스 앱이지만 버전이 낮아 저장 불가, 'browser': 토스 밖.
-// 일반 브라우저에는 토스 환경 상수가 없어 SDK의 지원 여부 조회가 예외를 낸다(그래서 예외 = 토스 밖).
-const tossSaveSupport = (): 'toss' | 'old-toss' | 'browser' => {
-  try { return TossFile.saveBase64.isSupported() ? 'toss' : 'old-toss'; } catch { return 'browser'; }
-};
-
-const downloadAchievementImage = (image: AchievementImage): void => {
-  const link = document.createElement('a');
-  link.href = image.dataUrl;
-  link.download = image.file.name;
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-};
-
-// 토스에서는 기기에 저장하고, 토스 밖에서는 PNG를 내려받는다.
-// 낮은 버전 토스 앱은 다운로드 링크가 iOS 웹뷰에서 조용히 무시돼 성공처럼 보이므로, 내려받기 대신 미지원을 돌려준다.
-export const saveAchievementImage = async (image: AchievementImage): Promise<'saved' | 'downloaded' | 'unsupported'> => {
-  const support = tossSaveSupport();
-  if (support === 'old-toss') return 'unsupported';
-  if (support === 'toss') {
-    await TossFile.saveBase64({ data: image.dataUrl.split(',')[1], fileName: image.file.name, mimeType: 'image/png' });
-    return 'saved';
-  }
-  downloadAchievementImage(image);
-  return 'downloaded';
 };
 
 // 이미지 파일 공유(Web Share)가 되면 이미지와 메시지를 함께 보낸다. 안 되면 'unsupported'(호출 쪽이 링크 공유로 대신한다).

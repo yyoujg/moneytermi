@@ -69,7 +69,7 @@ describe('ScenarioQuiz', () => {
     click('한 번에');
     expect(container).toHaveTextContent('아깝다! 쓰는 기간을 생각해 봐.');
     click('5년에 나눠');
-    expect(container.querySelector('[data-scenario-result="correct"]')).toHaveTextContent('5년에 나눠');
+    expect(container.querySelector('.choice-button[data-state="correct"]')).toHaveTextContent('5년에 나눠');
     click('결과 보기');
     expect(onDone).toHaveBeenCalledWith(2, 3);
   });

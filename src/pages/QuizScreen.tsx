@@ -1,6 +1,6 @@
 import { useState, useMemo, useEffect, useRef } from 'react';
-import { Check, X } from '../components/ui/OtterIcons';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { ChoiceButton } from '../components/ui/ChoiceButton';
+import { Navigate, useNavigate, useLocation } from 'react-router-dom';
 import type { Word } from '../types';
 import { useAppContext } from '../context/AppContext';
 import { useAuth } from '../hooks/useAuth';
@@ -8,9 +8,9 @@ import { useSettings } from '../hooks/useSettings';
 import { markNodeDone } from '../lib/pathProgress';
 import { feedbackCorrect, feedbackWrong, feedbackQuizComplete } from '../lib/feedback';
 import { logClick } from '../lib/analytics';
-import { AchievementShareButton } from '../components/AchievementShareButton';
+import { AchievementShareButton } from '../components/celebration/AchievementShareButton';
 import { ActionButton } from '../components/ui/ActionButton';
-import { XpIcon } from '../components/StatIcons';
+import { XpIcon } from '../components/ui/StatIcons';
 import { buildQuizItem, pickQuizType, type QuizOption, type QuizItem } from '../lib/quiz';
 import { shouldScheduleRetry } from '../lib/review';
 import { takeShuffled } from '../lib/random';
@@ -18,7 +18,6 @@ import { LearningCompletionScreen } from '../components/learning/LearningComplet
 import { EnergyAdPrompt } from '../components/learning/EnergyAdPrompt';
 import { ENERGY_ACTION_COST, ENERGY_STREAK_TARGET } from '../constants';
 import { navigateAfterLearning } from '../lib/dailyAlarmPrompt';
-import { LearningEmptyState } from '../components/learning/LearningEmptyState';
 import { QuizProgressHeader } from '../components/learning/QuizProgressHeader';
 import { praiseForAnswer } from '../lib/praise';
 import { keepShortUnitsTogether } from '../lib/formatText';
@@ -39,7 +38,7 @@ const quizShareMessage = (modeLabel: string, total: number, accuracy: number, ma
 const QuizScreen = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const { xp, allWords, knownWords, courses, submitQuizAnswer, recordReview, refreshWallet, spendEnergy, earnEnergy } = useAppContext();
+  const { hydrated, xp, allWords, knownWords, courses, submitQuizAnswer, recordReview, refreshWallet, spendEnergy, earnEnergy } = useAppContext();
   const { user } = useAuth();
 
   // 단어 id → 코스 카테고리 (오답 보기를 같은 주제로 뽑기 위함)
@@ -142,29 +141,19 @@ const QuizScreen = () => {
     questionContentRef.current?.querySelector<HTMLButtonElement>('.quiz-option[aria-pressed="true"]')?.scrollIntoView?.({ block: 'nearest' });
   }, [status, answerPending, submissionMessage]);
 
-  // 풀 문제가 없을 때(아는 단어 0개로 딥링크 진입 등). 완료 화면으로 보내면 "0문제 완료 🎉"가 뜬다.
-  if (quizQueue.length === 0) {
-    return (
-      <LearningEmptyState
-        title="퀴즈 전엔 용어부터 접수하지"
-        description="용어 하나 배우면 퀴즈도 열려. 아는 척할 준비 좀 해볼까?"
-        actionLabel="용어 배우러 가기"
-        onAction={() => navigate('/course', { replace: true })}
-      />
-    );
-  }
+  // 풀 문제가 없으면(아는 용어 없이 링크로 바로 들어온 경우) 안내 화면 없이 코스로 보낸다
+  if (quizQueue.length === 0) return hydrated && knownWords.length === 0 ? <Navigate to="/course" replace /> : null;
 
   // 완료 화면
   if (currentQuizIndex >= quizQueue.length) {
     if (!completesNode) return null;
     const accuracy = baseQueue.length > 0 ? Math.round((firstCorrect / baseQueue.length) * 100) : 0;
-    const completionTitle = mode === 'course_review' ? '유닛 총복습 완료!' : '퀴즈 한 판, 내가 접수!';
+    const completionTitle = mode === 'course_review' ? '유닛 총복습, 전부 끝냈어!' : '퀴즈 한 판, 깔끔하게 끝!';
 
     return (
       <LearningCompletionScreen
-        showCharacter={false}
         title={completionTitle}
-        subtitle={`${baseQueue.length}문제 중 ${firstCorrect}문제를 한 번에 맞혔어!`}
+        subtitle={<>첫 도전에 {baseQueue.length}문제 중 <strong>{firstCorrect}문제</strong>를 맞혔어</>}
         actionLabel={navState?.nextRoute?.label ?? (backPath.startsWith('/course') ? '주제로 돌아가기' : '퀘스트로')}
         onAction={() => {
           // 결과 화면을 넘어갈 때 1을 쓴다. 레슨 앞 워밍업은 결과 화면 없이 레슨으로 넘어가 여기 오지 않는다
@@ -182,11 +171,6 @@ const QuizScreen = () => {
         <section className="quiz-result-stats anim-fade-up" role="group" aria-label="퀴즈 결과 요약" style={{ '--i': 2 } as React.CSSProperties}>
           <p className="quiz-result-xp"><XpIcon size={20} className="quiz-result-icon" /><span>획득 XP</span><m.strong initial={{ scale: 0.5, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 500, damping: 12, delay: 0.2 }}>+{Math.max(0, xp - xpAtStart.current)}</m.strong></p>
         </section>
-        <AchievementShareButton className="w-full anim-fade-up" card={{
-          kind: 'quiz', title: completionTitle, value: `${accuracy}%`, unit: '첫 도전 정답률',
-          description: `${sessionLabel} ${baseQueue.length}문제 중 ${firstCorrect}문제 정답`,
-          stats: [{ label: '획득 XP', value: `+${Math.max(0, xp - xpAtStart.current)}` }, { label: '최대 연속 정답', value: `${maxCombo}회` }],
-        }} linkMessage={quizShareMessage(sessionLabel, baseQueue.length, accuracy, maxCombo, baseQueue)} />
         <EnergyAdPrompt from="quiz_complete" />
       </LearningCompletionScreen>
     );
@@ -307,46 +291,19 @@ const QuizScreen = () => {
           {(quizItem?.options ?? []).map((opt, i) => {
             const isSelected = selected === opt.answer;
             const isCorrectOption = opt.isCorrect;
-            let optionStyle = 'bg-[var(--color-card)] border-[var(--color-line)] text-[var(--color-ink)] active:opacity-80';
-            if (!showGrading && isSelected) optionStyle = 'bg-[var(--color-accent-soft)] border-[var(--color-brand-line)] text-[var(--color-ink)]';
-            if (showGrading) {
-              // 채점 뒤: 정답은 연한 초록, 내가 고른 오답은 연한 빨강(이해 확인 피드백과 같은 색)
-              optionStyle = isCorrectOption ? 'bg-[var(--accent-green-soft)] border-[var(--accent-green-ink)] text-[var(--accent-green-ink)]'
-                : isSelected ? 'bg-[var(--color-danger-soft)] border-[var(--color-danger-line)] text-[var(--color-danger-foreground)]'
-                : 'bg-[var(--color-card)] border-[var(--color-line)] text-[var(--color-ink-3)]';
-            }
-            const tag = !showGrading ? (isSelected && status !== 'idle' ? '내 답' : null) : isCorrectOption ? '정답' : isSelected ? '내 답' : null;
-            const markerClass = !showGrading
-              ? isSelected ? 'quiz-option-radio' : 'border-2 border-[var(--color-line-strong)] bg-[var(--color-card)]'
-              : isCorrectOption
-                ? 'text-[var(--accent-green-ink)]'
-                : isSelected
-                  ? 'text-[var(--color-danger-foreground)]'
-                  : 'border border-[var(--color-line)] bg-[var(--color-surface)] text-[var(--color-ink-4)]';
-
+            // 채점 중 답안을 기다리거나 서버 채점과 어긋나면 고른 표시만 남긴다
+            const state = showGrading ? isCorrectOption ? 'correct' : isSelected ? 'wrong' : 'muted' : isSelected ? 'selected' : 'default';
             return (
-              <m.button
+              <ChoiceButton
                 key={`${i}-${opt.answer}`}
-                initial={{ opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ opacity: { delay: (i + 1) * 0.03, duration: 0.24 }, y: { delay: (i + 1) * 0.03, duration: 0.24 } }}
+                state={state}
                 onClick={() => { if (status === 'idle' && !answerPending && !submissionMessage) setSelected(opt.answer); }}
                 aria-pressed={isSelected}
-                data-option-state={showGrading ? isCorrectOption ? 'correct' : isSelected ? 'wrong' : undefined : isSelected ? 'selected' : undefined}
                 disabled={status !== 'idle' || answerPending || submissionMessage !== null}
-                className={`quiz-option flex items-center gap-3 min-h-[64px] py-4 px-4 border-2 text-left break-keep transition-colors duration-150 ${optionStyle}`}
-                style={{ borderRadius: 'var(--space-4)' }}
+                className="quiz-option"
               >
-                <span className={`quiz-option-marker w-7 h-7 shrink-0 flex items-center justify-center text-xs font-semibold ${markerClass}`} aria-hidden="true">
-                  {showGrading && isCorrectOption ? <Check size={16} strokeWidth={3} /> : showGrading && isSelected ? <X size={16} strokeWidth={3} /> : null}
-                </span>
-                <span className="quiz-option-label min-w-0 flex-1">{keepShortUnitsTogether(opt.label)}</span>
-                {tag && (
-                  <span className={`shrink-0 text-xs font-bold ${showGrading && isCorrectOption ? 'text-[var(--accent-green-ink)]' : showGrading && isSelected ? 'text-[var(--color-danger-foreground)]' : 'text-[var(--color-brand-text)]'}`}>
-                    {tag}
-                  </span>
-                )}
-              </m.button>
+                {keepShortUnitsTogether(opt.label)}
+              </ChoiceButton>
             );
           })}
         </div>

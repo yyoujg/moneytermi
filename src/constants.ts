@@ -26,10 +26,6 @@ export type GrowthStage = {
 export const LEAGUE_PROMOTE_TOP = 3;
 export const LEAGUE_DEMOTE_BOTTOM = 3;
 export const LEAGUE_DEMOTE_MIN_PLAYERS = 7;
-// 포인트 경제 (migration_points_economy.sql). 레슨 시작 비용 / XP 마일스톤 보너스.
-export const LESSON_COST = 10;
-export const XP_BONUS_STEP = 50;
-export const XP_BONUS_POINTS = 50;
 export const ENERGY_MAX = 25;
 // 1시간에 1칸 회복이면 아무도 바닥나지 않아 충전 시트·광고가 열리지 않았다(2026-11 콘솔 energy_blocked 0건). 회복은 하루 한 번 풀충전(src/lib/energy.ts).
 export const ENERGY_ACTION_COST = 1;
@@ -59,6 +55,3 @@ export const getGrowthStage = (stageId: number): GrowthStage => GROWTH_STAGES.fi
 
 // 하루 복습 큐 상한 (홈 "오늘 복습할 단어 N개")
 export const DAILY_REVIEW_CAP = 10;
-
-// 프로필 아바타 값(서버 저장값). 현재 화면에서는 쓰지 않는다.
-export const AVATAR_OPTIONS = ['🍊','🐼','🥰','🦉'];

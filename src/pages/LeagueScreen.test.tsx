@@ -92,8 +92,8 @@ describe('리그 화면 순위', () => {
   });
 
   it.each([
-    ['', 'basic', 'sage'],
-    ['otter:unknown', 'basic', 'sage'],
+    ['', 'happy', 'sage'],
+    ['otter:unknown', 'happy', 'sage'],
     ['otter:confident:mint', 'confident', 'mint'],
   ])('10위 밖 내 순위도 %s 프로필을 수달로 표시한다', async (avatar, id, bg) => {
     state.myEmoji = avatar;
@@ -120,7 +120,7 @@ describe('리그 화면 순위', () => {
     ], error: null });
     const container = await mount();
     const avatars = [...container.querySelectorAll('.league-ranking-row [data-avatar-otter]')];
-    expect(avatars.map(avatar => avatar.getAttribute('data-avatar-otter'))).toEqual(['basic', 'basic', 'basic', 'happy', 'sleepy', 'happy']);
+    expect(avatars.map(avatar => avatar.getAttribute('data-avatar-otter'))).toEqual(['happy', 'happy', 'happy', 'happy', 'happy', 'happy']);
     expect(avatars[4]).toHaveAttribute('data-avatar-bg', 'lavender');
     expect(avatars[5]).toHaveAttribute('data-avatar-bg', 'pink');
     expect(container.querySelector('.is-me')).toHaveTextContent('나');
@@ -132,7 +132,7 @@ describe('리그 화면 순위', () => {
     state.myEmoji = avatar;
     state.top.mockResolvedValue({ data: [{ rank: 1, nickname: '나', emoji: 'otter:sleepy', points: 120, is_me: true }], error: null });
     const container = await mount();
-    expect(container.querySelector('.is-me [data-avatar-otter]')).toHaveAttribute('data-avatar-otter', 'basic');
+    expect(container.querySelector('.is-me [data-avatar-otter]')).toHaveAttribute('data-avatar-otter', 'happy');
     expect(container.querySelector('[data-avatar-initial]')).toBeNull();
   });
 

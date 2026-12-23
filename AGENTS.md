@@ -7,6 +7,14 @@
 
 ## Folder Structure
 - `src/`: React app source, pages, components, context, hooks and domain utilities
+  - `src/components/`: grouped by feature, no files directly under it
+    - `celebration/`: celebration screens and achievement sharing
+    - `home/`: home screen parts
+    - `layout/`: top bar, tab bar, energy sheet, splash and loading
+    - `league/`: league ranks and promotion
+    - `learning/`: word cards, quizzes, study chat
+    - `mypage/`: profile, badges, settings
+    - `ui/`: shared building blocks
 - `public/`: runtime images and audio used by the app
 - `scripts/`: build-time content sync automation
 - `docs/`: current design/release docs and design source assets

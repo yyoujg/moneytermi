@@ -155,8 +155,6 @@ describe('색상 정의의 단일 원본', () => {
       }
     }
     expect(indexCss).toContain('--color-brand-ink: var(--color-brand-decoration)');
-    expect(indexCss).toContain('.text-brand-ink { color: var(--color-brand-text) !important; }');
-    expect(indexCss).toContain('svg:is(.text-brand-300, .text-brand-400, .text-brand-500, .text-brand-600, .text-brand-ink) { color: var(--color-brand-decoration) !important; }');
   });
   it('밝은 보조 버튼은 활성·비활성·눌림의 색상 역할을 분리한다', () => {
     const normal = indexCss.match(/button\.action-button\[data-tone='soft'\]\s*\{([^}]+)\}/)?.[1] ?? '';
@@ -172,7 +170,7 @@ describe('색상 정의의 단일 원본', () => {
     expect(pressed).toContain('background-color: var(--color-action-soft-pressed) !important');
   });
   it('채운 버튼의 눌림에 투명도나 필터를 겹치지 않는다', () => {
-    const pressed = indexCss.match(/button\.action-button:not\(:disabled\):active,\s*button\.action-secondary:not\(:disabled\):active,\s*button\.bg-brand-500:not\(:disabled\):active\s*\{([^}]+)\}/)?.[1] ?? '';
+    const pressed = indexCss.match(/button\.action-button:not\(:disabled\):active,\s*button\.bg-brand-500:not\(:disabled\):active\s*\{([^}]+)\}/)?.[1] ?? '';
     expect(pressed).toContain('opacity: 1 !important');
     expect(pressed).toContain('filter: none !important');
     expect(indexCss).toContain('-webkit-tap-highlight-color: transparent');
@@ -270,8 +268,6 @@ describe('다른 그림과 통일한 원형 파스텔 순위 표시', () => {
       expect(contrast(resolve('--color-league-symbol-ink', values), '#fffbf3')).toBeGreaterThanOrEqual(4.5);
       expect(resolve('--color-league-symbol-ink', values)).toBe('#344e70');
       expect(indexCss).toContain('.league-rank-badge[data-podium] { color: var(--color-neutral-strong); font-weight: var(--font-weight-bold); }');
-      expect(indexCss).toContain('.league-rank-value { position: absolute; inset-inline: 0; top: 7px;');
-      expect(indexCss).not.toContain(".league-rank-badge[data-podium='3'] .league-rank-value");
       // 1~3위는 금·은·동 원형 바탕 + 같은 계열 진한 숫자로 강조한다
       for (const [rank, tone] of [['1', 'gold'], ['2', 'silver'], ['3', 'bronze']]) {
         expect(indexCss).toMatch(new RegExp(`\\.league-rank-badge\\[data-podium='${rank}'\\] \\{ background: var\\(--color-league-[a-z]+-emphasis\\); color: var\\(--${tone}-800\\); \\}`));

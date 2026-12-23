@@ -48,7 +48,7 @@ button.quest-go:active { background: var(--color-action-soft); }
 .quest-reward-progress { display: flex; align-items: center; gap: var(--space-3); margin-top: var(--space-3); }
 .quest-reward-progress > span { color: var(--color-ink-3); font-size: var(--font-size-caption); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .quest-reward-action { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-1) var(--space-3); margin-top: var(--space-2); }
-.quest-reward-delivery, .quest-reward-auto { color: var(--color-ink-3); font-size: var(--font-size-caption); line-height: var(--line-height-body); }
+.quest-reward-delivery { color: var(--color-ink-3); font-size: var(--font-size-caption); line-height: var(--line-height-body); }
 .quest-reward-delivery { display: inline-flex; align-items: center; gap: var(--space-1); }
 .quest-reward-delivery[data-state='claimed'] { color: var(--color-success-foreground); }
 .quest-reward-delivery[data-state='pending'] { color: var(--color-brand-text); }

@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { weekStart } from '../../lib/league';
 import { LeagueRankCelebration } from './LeagueRankCelebration';
-import { leagueRankSeenKey } from './leagueRankStorage';
+import { leagueRankSeenKey } from '../../lib/leagueRankStorage';
 
 const state = vi.hoisted(() => ({
   ctx: {} as Record<string, unknown>,
@@ -98,7 +98,7 @@ describe('LeagueRankCelebration', () => {
     state.rpc.mockResolvedValue({ data: { rank: 3, total: 10, points: 70 }, error: null });
     const { container } = await mount();
 
-    expect(container.querySelector('[role="dialog"]')?.textContent).toContain('내 순위, 또 올라갔네?');
+    expect(container.querySelector('[role="dialog"]')?.textContent).toContain('순위가 2계단 올랐어!');
     expect(container.querySelector('[role="dialog"]')?.textContent).toContain('5위');
     expect(container.querySelector('[role="dialog"]')?.textContent).toContain('3위');
     expect(container.querySelector('[role="dialog"]')?.textContent).toContain('70 XP');

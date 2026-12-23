@@ -25,6 +25,76 @@ def verify(path, codec, duration):
     assert abs(float(info['format']['duration']) - duration) < 0.15, path
 
 
+def pixels(path):
+    width, height = map(int, subprocess.check_output([
+        'ffprobe', '-v', 'error', '-show_entries', 'stream=width,height', '-of', 'csv=p=0', str(path),
+    ], text=True).strip().split(','))
+    data = subprocess.check_output(['ffmpeg', '-v', 'error', '-i', str(path), '-f', 'rawvideo', '-pix_fmt', 'rgba', '-'])
+    return width, height, data
+
+
+def alpha_box(path):
+    width, height, data = pixels(path)
+    alpha = data[3::4]
+    rows = [y for y in range(height) if max(alpha[y * width:(y + 1) * width]) > 127]
+    columns = [x for x in range(width) if max(alpha[x::width]) > 127]
+    return columns[0], rows[0], columns[-1] + 1, rows[-1] + 1
+
+
+def extract(sheet, bounds, pad=4):
+    # Keep the largest connected character plus its antialiased edge; drop neighboring cells.
+    width, height, data = sheet
+    x0, y0, x1, y1 = max(0, bounds[0] - pad), max(0, bounds[1] - pad), min(width, bounds[2] + pad), min(height, bounds[3] + pad)
+    w, h = x1 - x0, y1 - y0
+    crop = bytearray(b''.join(data[((y0 + y) * width + x0) * 4:((y0 + y) * width + x1) * 4] for y in range(h)))
+    solid = [crop[i * 4 + 3] > 127 for i in range(w * h)]
+    seen, body = set(), []
+    for start in range(w * h):
+        if not solid[start] or start in seen:
+            continue
+        seen.add(start)
+        group = [start]
+        for i in group:
+            x = i % w
+            for n in (i - w, i + w, i - 1 if x else -1, i + 1 if x < w - 1 else -1):
+                if 0 <= n < w * h and solid[n] and n not in seen:
+                    seen.add(n)
+                    group.append(n)
+        if len(group) > len(body):
+            body = group
+    keep = set()
+    for i in body:
+        x, y = i % w, i // w
+        for dy in range(-3, 4):
+            for dx in range(-3, 4):
+                if 0 <= x + dx < w and 0 <= y + dy < h:
+                    keep.add((y + dy) * w + x + dx)
+    for i in range(w * h):
+        if i not in keep:
+            crop[i * 4:i * 4 + 4] = b'\0\0\0\0'
+    # Spread body color outward so scaling and lossy compression do not mix black into the edge.
+    # Pixels inside the character keep their original color.
+    known = set(body)
+    for _ in range(8):
+        ring = {}
+        for i in known:
+            x = i % w
+            for n in (i - w, i + w, i - 1 if x else -1, i + 1 if x < w - 1 else -1):
+                if 0 <= n < w * h and n not in known:
+                    ring.setdefault(n, []).append(i)
+        for n, near in ring.items():
+            for channel in range(3):
+                crop[n * 4 + channel] = sum(crop[i * 4 + channel] for i in near) // len(near)
+        known |= ring.keys()
+    xs, ys = [i % w for i in body], [i // w for i in body]
+    return w, h, bytes(crop), (min(xs), min(ys), max(xs) + 1, max(ys) + 1)
+
+
+# Runtime frames come straight from the generated sheet. The 512px normalized frames only fix the position.
+CANVAS = (640, 720)
+FRAME = 2.5 * 252 / 512
+manifest = json.loads((ROOT / 'docs/design/celebration/action-frames/manifest.json').read_text())
+
 with tempfile.TemporaryDirectory() as temp:
     temp = Path(temp)
     for pose in ['reward', 'league']:
@@ -42,8 +112,20 @@ with tempfile.TemporaryDirectory() as temp:
             '[b][p]paletteuse=dither=bayer:bayer_scale=3:alpha_threshold=128',
             '-loop', '0', str(target))
         verify(target, 'gif', 2)
-        run('ffmpeg', '-v', 'error', '-y', '-i', str(movie), str(frames / '%03d.png'))
-        run('img2webp', '-loop', '0', '-lossy', '-q', '82', '-m', '4', '-d', '125',
+        sheet = pixels(ROOT / f'docs/design/celebration/action-frames/{pose}-sheet.png')
+        for index, bounds in enumerate(manifest[pose]['sourceBounds'], 1):
+            w, h, crop, body = extract(sheet, bounds)
+            left, top, right, bottom = alpha_box(source / f'{index:02d}.png')
+            scale = (bottom - top) / (body[3] - body[1]) * FRAME
+            x = round(5 + (left + right) / 2 * FRAME - (body[0] + body[2]) / 2 * scale)
+            y = round(45 + bottom * FRAME - body[3] * scale)
+            raw = temp / 'crop.rgba'
+            raw.write_bytes(crop)
+            run('ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', f'{w}x{h}', '-i', str(raw),
+                '-vf', f'scale={round(w * scale)}:{round(h * scale)}:flags=lanczos,'
+                f'pad={CANVAS[0]}:{CANVAS[1]}:{x}:{y}:color=black@0,format=rgba',
+                '-frames:v', '1', str(frames / f'{index:03d}.png'))
+        run('img2webp', '-loop', '0', '-lossy', '-q', '78', '-m', '4', '-d', '125',
             *[str(frame) for frame in sorted(frames.glob('*.png'))], '-o', str(OUT / f'otter-{pose}.webp'))
         assert len(list(frames.glob('*.png'))) == 16
         assert (OUT / f'otter-{pose}.webp').stat().st_size < 800_000

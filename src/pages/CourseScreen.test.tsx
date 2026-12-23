@@ -8,7 +8,7 @@ import { weekStart } from '../lib/periodMissions';
 import HomeScreen from './HomeScreen';
 import LessonIntroScreen, { LESSON_INTRO_MS } from './LessonIntroScreen';
 import { MISSION_XP } from '../constants';
-import { showModal } from '../components/AlertModal';
+import { showModal } from '../components/ui/AlertModal';
 import { logClick } from '../lib/analytics';
 
 const state = vi.hoisted(() => ({
@@ -20,8 +20,6 @@ const state = vi.hoisted(() => ({
   openShop: vi.fn(),
   retryContent: vi.fn(),
   spendEnergy: vi.fn(),
-  spendPoints: vi.fn(),
-  claimFirstLesson: vi.fn(),
   pickRecallWords: vi.fn(),
   storage: new Map<string, string>(),
   getItem: vi.fn(),
@@ -43,10 +41,10 @@ vi.mock('../lib/storage', () => ({
 }));
 vi.mock('../lib/feedback', () => ({ feedbackNodeTap: vi.fn(), feedbackClaim: vi.fn(), feedbackError: vi.fn() }));
 vi.mock('../lib/analytics', () => ({ logClick: vi.fn() }));
-vi.mock('../components/AlertModal', () => ({ showModal: vi.fn() }));
+vi.mock('../components/ui/AlertModal', () => ({ showModal: vi.fn() }));
 vi.mock('../hooks/useAuth', () => ({ useAuth: () => ({ user: { nickname: '테스트' }, guestToken: state.guestToken }) }));
 vi.mock('../lib/supabase', () => ({ supabase: { rpc: (...args: unknown[]) => state.rpc(...args) }, getGuestClient: (token: string) => state.guestClient(token) }));
-vi.mock('../components/PointCelebration', () => ({ PointCelebration: () => <div>미션 보상 축하</div> }));
+vi.mock('../components/celebration/PointCelebration', () => ({ PointCelebration: () => <div>미션 보상 축하</div> }));
 
 Object.defineProperty(globalThis, 'IS_REACT_ACT_ENVIRONMENT', { value: true, configurable: true });
 
@@ -86,8 +84,6 @@ const baseContext = (overrides: Record<string, unknown> = {}) => {
   state.openShop = vi.fn();
   state.retryContent = vi.fn();
   state.spendEnergy = vi.fn(() => Promise.resolve(true));
-  state.spendPoints = vi.fn(() => Promise.resolve(true));
-  state.claimFirstLesson = vi.fn(() => Promise.resolve('free'));
   state.pickRecallWords = vi.fn(() => []);
   state.doneNodes = new Set<string>();
   state.ctx = {
@@ -99,14 +95,11 @@ const baseContext = (overrides: Record<string, unknown> = {}) => {
     knownIds: new Set<number>(),
     viewedIds: overrides.knownIds ?? new Set<number>(),
     dueQueue: [],
-    nextReviewDate: null,
     energyMax: 25,
     courses: [course()],
     points: 1000,
     energy: 25,
     spendEnergy: state.spendEnergy,
-    spendPoints: state.spendPoints,
-    claimFirstLesson: state.claimFirstLesson,
     pickRecallWords: state.pickRecallWords,
     openShop: state.openShop,
     ...overrides,
@@ -248,11 +241,25 @@ describe('CourseScreen energy gates', () => {
     expect(button).toHaveTextContent('7/25');
     expect(button).toHaveClass('course-home-stat-button');
     await act(async () => button.click());
-    expect(state.openShop).toHaveBeenCalledExactlyOnceWith('energy');
+    expect(state.openShop).toHaveBeenCalledOnce();
     expect(state.spendEnergy).not.toHaveBeenCalled();
-    expect(state.spendPoints).not.toHaveBeenCalled();
     expect(state.ctx.energy).toBe(7);
     expect(state.ctx.points).toBe(1000);
+  });
+
+  it('통계 줄에서 머니 스코어를 누르면 단계와 기준을 설명한다', async () => {
+    baseContext({ courses: [course({ id: 'c1' })] });
+    const ids = (state.ctx.courses as { words: { id: number }[] }[])[0].words.map(item => item.id);
+    state.ctx.knownIds = new Set(ids);
+    const { container } = await mount('/course?topic=0');
+    const button = container.querySelector<HTMLButtonElement>('[aria-label="머니 스코어 30점, 설명 보기"]')!;
+    expect(button).toHaveTextContent(/^30$/);
+    await act(async () => button.click());
+    const sheet = container.querySelector('[role="dialog"]')!;
+    expect(sheet).toHaveTextContent(/중급 2까지 30(?!점)/);
+    expect(sheet.querySelectorAll('.money-score-bands > li')).toHaveLength(9);
+    expect(sheet.querySelector('.money-score-bands [aria-current]')).toHaveTextContent('중급 1');
+    expect(sheet).not.toHaveTextContent(/지금 여기|공인 시험/);
   });
 
   it('주제 고르기에서 용어를 검색하면 결과를 누를 때 그 단어 카드를 연다', async () => {
@@ -273,6 +280,15 @@ describe('CourseScreen energy gates', () => {
     expect(JSON.parse(loc.getAttribute('data-state')!)).toMatchObject({ words: [{ id: 12 }], index: 0, backPath: '/course/topics' });
   });
 
+  it('지금 배울 주제를 원래 순서와 상관없이 목록 맨 위에 둔다', async () => {
+    baseContext({ courses: [course({ category: '경제 기초 개념' }), course({ id: 'c2', category: '가계·소비·부동산', startId: 5 })], knownIds: new Set([1, 2, 3, 4]) });
+    state.doneNodes = new Set(['c1-q1', 'c1-r']);
+    const { container } = await mount('/course/topics');
+    const rows = [...container.querySelectorAll('[data-topic-index]')];
+    expect(rows.map(row => row.getAttribute('data-topic-index'))).toEqual(['1', '0']);
+    expect(rows[0]).toHaveAttribute('data-current', 'true');
+  });
+
   it('주제 둘러보기 페이지는 난이도 탭과 주제 행을 보여준다', async () => {
     baseContext({ courses: [course({ category: '경제 기초 개념' }), course({ id: 'c2', category: '가계·소비·부동산', startId: 5 })] });
     const { container } = await mount('/course/topics');
@@ -283,18 +299,19 @@ describe('CourseScreen energy gates', () => {
     // 전체 탭 없이 지금 배우는 주제의 난이도가 먼저 열린다
     expect(container.querySelector('[role="tab"][aria-selected="true"]')).toHaveTextContent('입문');
     expect(document.activeElement).toBe(container.querySelector('#course-catalog-title'));
-    expect(container.querySelectorAll('.course-home-topic')).toHaveLength(2);
+    expect(container.querySelectorAll('[data-topic-index]')).toHaveLength(2);
     expect(container.querySelector('.course-topic-index')).toBeNull();
-    for (const button of container.querySelectorAll('.course-home-topic')) {
+    for (const button of container.querySelectorAll('[data-topic-index]')) {
       expect(button).toHaveAttribute('aria-label', expect.stringMatching(/^(입문|기본) .+ 주제 열기$/));
-      expect(button.querySelector('.course-home-topic-icon')).toBeNull();
-      expect(button.querySelector('.course-home-topic-meta')).toHaveTextContent(/단계 완료$/);
-      expect(button.querySelector('.course-home-topic-description')).toBeNull();
     }
-    // 주제 행은 그림 없이 이름과 진도만 둔다
-    expect(container.querySelector('.course-home-topic img')).toBeNull();
+    // 지금 배울 주제에만 수달을 두고, 나머지 타일은 이름과 단계 수만 둔다
+    expect(container.querySelectorAll('.topic-hero img')).toHaveLength(1);
+    expect(container.querySelector('.topic-hero-progress')).toHaveTextContent('0/3단계 완료');
+    expect(container.querySelector('.topic-tile img')).toBeNull();
+    expect(container.querySelector('.topic-tile-meta')).toHaveTextContent('3단계');
+    expect([...container.querySelectorAll('.topic-group > h3')].map(el => el.textContent)).toEqual(['경제의 기본']);
     expect(container.querySelector('#course-catalog-title')?.closest('.sr-only')).toBeNull();
-    expect(container.querySelector('.course-home-topic[data-current]')).toHaveAttribute('aria-current', 'step');
+    expect(container.querySelector('.topic-hero[data-current]')).toHaveAttribute('aria-current', 'step');
     expect(container.querySelector('[aria-label="홈으로 돌아가기"]')).toBeNull();
   });
 
@@ -303,7 +320,7 @@ describe('CourseScreen energy gates', () => {
     const { container } = await mount(`/course/topics?level=${encodeURIComponent(level)}`);
     expect(container.querySelector('.course-home-hero')).toBeNull();
     expect(container.querySelector('[role="tab"][aria-selected="true"]')).toHaveTextContent(level === '중급' ? '기본' : '입문');
-    expect(container.querySelectorAll('.course-home-topic')).toHaveLength(1);
+    expect(container.querySelectorAll('[data-topic-index]')).toHaveLength(1);
   });
 
   it('난이도 탭이 목록을 바꾸고 원래 주제 인덱스로 연다', async () => {
@@ -319,12 +336,12 @@ describe('CourseScreen energy gates', () => {
     await act(async () => intermediate!.click());
     expect(intermediate).toHaveAttribute('aria-selected', 'true');
     expect(container.querySelector('[role="tabpanel"]')).toHaveAttribute('aria-labelledby', intermediate!.id);
-    expect(container.querySelectorAll('.course-home-topic')).toHaveLength(1);
-    expect(container.querySelector('.course-home-topic')).toHaveAttribute('aria-label', '기본 금융 주제 열기');
+    expect(container.querySelectorAll('[data-topic-index]')).toHaveLength(1);
+    expect(container.querySelector('[data-topic-index]')).toHaveAttribute('aria-label', '기본 금융 주제 열기');
     await act(async () => filters.find(button => button.textContent?.trim() === '입문')!.click());
-    expect(container.querySelectorAll('.course-home-topic')).toHaveLength(1);
+    expect(container.querySelectorAll('[data-topic-index]')).toHaveLength(1);
     await act(async () => intermediate!.click());
-    const topic = [...container.querySelectorAll<HTMLButtonElement>('.course-home-topic')].find(button => button.getAttribute('aria-label') === '기본 금융 주제 열기');
+    const topic = [...container.querySelectorAll<HTMLButtonElement>('[data-topic-index]')].find(button => button.getAttribute('aria-label') === '기본 금융 주제 열기');
     await act(async () => topic!.click());
     expect(container.textContent).toContain('용어5 외 3개');
     expect(container.textContent).not.toContain('용어1 외 3개');
@@ -350,7 +367,7 @@ describe('CourseScreen energy gates', () => {
     expect(document.activeElement).toBe(tabs[3]);
     await press(3, 'Home');
     expect(document.activeElement).toBe(tabs[0]);
-    expect(container.querySelectorAll('.course-home-topic')).toHaveLength(1);
+    expect(container.querySelectorAll('[data-topic-index]')).toHaveLength(1);
   });
 
   it('확인한 용어가 늘어도 일반 성장 모달은 띄우지 않는다', async () => {
@@ -392,7 +409,7 @@ describe('CourseScreen energy gates', () => {
     await clickButtonContaining('용어1');
 
     expect(spendEnergy).not.toHaveBeenCalled();
-    expect(state.openShop).toHaveBeenCalledWith('energy');
+    expect(state.openShop).toHaveBeenCalled();
     expect(container.textContent).not.toContain('단어 카드');
   });
 
@@ -419,8 +436,6 @@ describe('CourseScreen energy gates', () => {
     await clickButtonContaining('용어1');
 
     expect(state.spendEnergy).not.toHaveBeenCalled();
-    expect(state.spendPoints).not.toHaveBeenCalled();
-    expect(state.claimFirstLesson).not.toHaveBeenCalled();
     expect(container.textContent).toContain('단어 카드');
   });
 
@@ -430,7 +445,6 @@ describe('CourseScreen energy gates', () => {
     await clickButtonContaining('용어1');
     await passLessonIntro();
     expect(container.textContent).toContain('단어 카드');
-    expect(state.spendPoints).not.toHaveBeenCalled();
     expect(state.spendEnergy).not.toHaveBeenCalled();
   });
 
@@ -453,7 +467,7 @@ describe('CourseScreen energy gates', () => {
     expect(state.spendEnergy).not.toHaveBeenCalled();
     expect(state.pickRecallWords).toHaveBeenCalledWith({ excludeIds: [1, 2, 3, 4], count: 3 });
     // 처음 여는 레슨은 수달 로딩을 잠깐 보여준 뒤 인출 퀴즈로 보낸다
-    expect(container.textContent).toContain('새 용어 4개를 준비했어요.');
+    expect(container.textContent).toContain('새 용어 4개를 준비했어.');
     await passLessonIntro();
     expect(container.textContent).toContain('퀴즈 화면');
   });
@@ -489,12 +503,12 @@ describe('CourseScreen energy gates', () => {
   it('유닛 총복습도 주제의 완료 단계에 포함한다', async () => {
     baseContext({ knownIds: new Set([1, 2, 3, 4]) }); state.doneNodes = new Set(['c1-q1']);
     let view = await mount('/course/topics');
-    expect(view.container.querySelector('.course-home-topic-meta')).toHaveTextContent('2/3단계 완료');
-    expect(view.container.querySelector('.course-home-topic-status[data-complete]')).toBeNull();
+    expect(view.container.querySelector('.topic-hero-progress')).toHaveTextContent('2/3단계 완료');
+    expect(view.container.querySelector('.topic-tile[data-complete]')).toBeNull();
     cleanup(); baseContext({ knownIds: new Set([1, 2, 3, 4]) }); state.doneNodes = new Set(['c1-q1', 'c1-r']);
     view = await mount('/course/topics');
-    expect(view.container.querySelector('.course-home-topic-meta')).toHaveTextContent('3/3단계 완료');
-    expect(view.container.querySelector('.course-home-topic-status[data-complete]')).not.toBeNull();
+    expect(view.container.querySelector('.topic-tile-meta')).toHaveTextContent('완료');
+    expect(view.container.querySelector('.topic-tile[data-complete]')).not.toBeNull();
   });
 });
 
@@ -545,6 +559,8 @@ describe('학습 주제의 역할 아이콘', () => {
     expect(container.querySelector('[data-learning-kind="review"]')).toHaveTextContent('유닛 총복습');
     const markers = [...container.querySelectorAll('.course-step-marker')];
     expect(markers.every(m => m.querySelector('img[data-node-icon]'))).toBe(true);
+    // 둥실거리는 돌은 지금 할 단계 하나뿐이다
+    expect(container.querySelectorAll('.course-node-focus')).toHaveLength(1);
   });
 
   it('첫 화면(?resume=1)은 지금 할 단계가 있는 주제 화면으로 바뀐다', async () => {

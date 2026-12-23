@@ -1,58 +1,29 @@
-.word-complete-progress { flex-shrink: 0; padding: var(--space-6) var(--space-5) 0; }
-.word-complete-progress > .type-supporting { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); }
-.word-complete-progress-track { height: var(--space-1); margin-top: var(--space-3); overflow: hidden; border-radius: var(--shape-full); background: var(--color-surface); }
-.word-complete-progress-track > span { display: block; height: 100%; border-radius: inherit; background: var(--color-ink); }
-
-.word-complete-content {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  padding: var(--space-6) var(--space-5);
-  scrollbar-width: none;
+/* 학습 화면의 글자는 용어 이름 20px, 읽는 글과 버튼 16px, 보조 글 13px 세 가지만 쓴다. */
+.word-study-screen {
+  --font-size-body: var(--font-size-reading);
+  --font-size-item-title: var(--font-size-reading);
+  --font-size-section-title: var(--font-size-reading);
+  --font-size-caption: var(--font-size-label);
+  --text-3xs: var(--font-size-label);
 }
-
-.word-complete-copy { display: flex; flex-direction: column; gap: var(--space-2); }
-.word-complete-summary h1 { margin: 0; overflow-wrap: anywhere; }
-
-
-.word-complete-footer {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: var(--space-2);
-  flex-shrink: 0;
-  padding: var(--space-3) var(--space-5) max(var(--space-4), env(safe-area-inset-bottom));
-}
-
-.word-complete-back {
-  min-height: var(--size-touch-min);
-  padding: var(--space-2) 0;
-  color: var(--color-ink-3);
-  font-size: var(--font-size-body);
-  font-weight: var(--font-weight-semibold);
-  line-height: var(--line-height-body);
-  cursor: pointer;
-}
-
-.word-complete-back:active { opacity: 0.6; }
-.word-complete-back:only-child { width: 100%; }
-.word-complete-next-label { padding-bottom: var(--space-1); text-align: center; }
-.word-complete-next { width: 100%; min-width: 0; }
-
-.study-chat-header { display: grid; flex-shrink: 0; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; min-height: 60px; padding: var(--space-2) var(--space-3); border-bottom: var(--card-border); background: var(--color-card); }
-.study-chat-header h1 { grid-column: 2; min-width: 0; color: var(--color-ink); font-size: var(--font-size-title-3); font-weight: var(--font-weight-bold); line-height: var(--line-height-title); text-align: center; overflow-wrap: anywhere; }
-button.study-chat-header-back { display: grid; width: 44px; height: 44px; place-items: center; border: 0; border-radius: 12px; background: transparent; color: var(--color-ink); cursor: pointer; }
-button.study-chat-header-back:active { background: var(--color-surface); }
-.word-study-screen .word-study-layout { padding-top: var(--space-2); }
-.word-study-chat { display: flex; flex-direction: column; gap: var(--space-5); padding: var(--space-2) var(--space-5) var(--space-6); }
+.study-chat-header { display: grid; flex-shrink: 0; align-items: center; padding: var(--space-3) var(--space-5); border-bottom: var(--card-border); background: var(--color-card); }
+.study-chat-header h1 { color: var(--color-ink); font-size: var(--font-size-title-3); font-weight: var(--font-weight-bold); line-height: var(--line-height-title); text-align: center; overflow-wrap: anywhere; }
+.word-study-screen .word-study-layout { padding-top: 0; }
+.word-study-chat { display: flex; flex-direction: column; gap: var(--space-5); padding: var(--space-5) var(--space-5) var(--space-6); }
 .study-chat-history { display: flex; flex-direction: column; gap: var(--space-2); }
-.study-chat-resources { display: flex; flex: 0 0 auto; min-width: 0; flex-direction: column; gap: var(--space-5); }
+.study-chat-resources { display: flex; flex: 0 0 auto; min-width: 0; flex-direction: column; gap: var(--space-3); }
+.study-chat-resources > .study-chat-answer { margin-bottom: var(--space-2); }
 .study-chat-resources:focus { outline: none; }
+.study-chat-suggestions { display: flex; flex-wrap: wrap; flex-shrink: 0; gap: var(--space-3) var(--space-2); margin-top: calc(var(--space-2) * -1); }
+.study-chat-suggestions > button { position: relative; max-width: 100%; min-height: 32px; padding: var(--space-1) var(--space-3); border: 1px solid var(--color-line-strong); border-radius: 16px; background: var(--color-card); color: var(--color-ink); font-size: var(--font-size-label); line-height: var(--line-height-body); text-align: left; word-break: keep-all; overflow-wrap: anywhere; cursor: pointer; }
+/* 보이는 높이는 32px, 누르는 영역은 위아래로 넓혀 44px을 지킨다. */
+.study-chat-suggestions > button::after { content: ''; position: absolute; inset: -7px 0; }
+.study-chat-suggestions > button:active { background: var(--color-surface); }
+.study-chat-suggestions > button:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; }
 .study-chat-resource { width: 100%; display: flex; flex-direction: column; gap: var(--space-3); }
 .study-chat-message:is([data-study-unit='concept'], [data-study-history='concept'], [data-study-unit='check']) { width: 100%; max-width: 100%; }
 .study-chat-current[data-study-unit='check'] { padding: 0; border: 0; background: transparent; }
-.study-chat-current .word-check-question { width: fit-content; max-width: 88%; padding: var(--space-3) var(--space-4); border: var(--card-border); border-radius: 4px 18px 18px 18px; background: var(--color-card); }
-.study-chat-current .word-check-options { max-width: 94%; margin-left: auto; }
+.study-chat-current .word-check-question { width: fit-content; max-width: 100%; margin-bottom: var(--space-3); padding: var(--space-3) var(--space-4); border: var(--card-border); border-radius: 4px 18px 18px 18px; background: var(--color-card); }
 .word-study-screen .word-concept-content {
   padding: 0;
   border: 0;
@@ -60,14 +31,15 @@ button.study-chat-header-back:active { background: var(--color-surface); }
   background: transparent;
 }
 .word-study-dialogue .word-study-definition { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
-.word-study-screen .word-concept-content h3 {
+.word-study-screen :is(.word-concept-content, [data-study-history='concept']) h3 {
   font-family: var(--font-family-sans) !important;
-  font-size: var(--font-size-title-2);
+  font-size: var(--font-size-reading);
   font-weight: var(--font-weight-bold);
   line-height: var(--line-height-title);
 }
 .word-study-dialogue .word-meaning-definition { margin-top: 0; }
-.word-study-dialogue .study-definition { font-weight: var(--font-weight-regular); }
+.study-chat-message .study-key-definition { font-weight: var(--font-weight-regular); word-break: keep-all; }
+.word-study-dialogue :is(.word-meaning-definition, .word-meaning-example) > p { margin-top: 0; }
 .word-study-dialogue .study-figure { text-decoration: none; }
 .word-study-dialogue .word-meaning-card[data-study-section='meaning'] .word-meaning-example {
   padding: var(--space-4);
@@ -75,40 +47,11 @@ button.study-chat-header-back:active { background: var(--color-surface); }
   background: var(--color-surface);
 }
 .word-study-dialogue .word-example-intro { font-weight: var(--font-weight-semibold); }
-.word-study-explanation > .word-visual-section + .word-visual-section {
-  margin-top: var(--space-4);
-  padding-top: var(--space-5);
-  border-top: var(--card-border);
-}
 
 /* 한 화면에는 하나의 학습 단위만 두고, 이동 버튼은 같은 위치에 둔다. */
 .word-study-screen .word-study-content { flex: 1; }
-.word-resource-entry {
-  display: inline-flex;
-  align-items: center;
-  align-self: flex-start;
-  width: fit-content;
-  max-width: 100%;
-  gap: var(--space-2);
-  min-height: var(--size-touch-min);
-  margin: 0;
-  padding: var(--space-2) 0;
-  border: 0;
-  border-radius: var(--shape-sm);
-  background: transparent;
-  color: var(--color-ink-2);
-  font-size: var(--font-size-reading);
-  font-weight: var(--font-weight-semibold);
-  line-height: var(--line-height-body);
-  cursor: pointer;
-}
 .word-study-dialogue .word-meaning-footer { margin-top: 0; padding-top: 0; border-top: 0; }
-.word-study-dialogue .word-resource-entry { min-height: 36px; padding: 0; font-size: var(--font-size-label); }
-.word-concept-body > .word-resource-entry { margin-top: var(--space-4); }
-.word-resource-entry > svg { flex-shrink: 0; }
-.word-resource-entry:hover { color: var(--color-ink); }
-.word-resource-entry:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 3px; }
-.word-concept-body > .app-card { padding: 0; gap: var(--space-4); }
+:is(.word-concept-body, [data-study-history='concept']) > .app-card { padding: 0; gap: var(--space-4); }
 .word-resource-content .app-card { padding: 0; }
 .word-resource-explanation { display: flex; flex-direction: column; gap: var(--space-5); }
 .word-study-dialogue .word-meaning-card[data-study-section='example'] .word-meaning-example {
@@ -118,25 +61,9 @@ button.study-chat-header-back:active { background: var(--color-surface); }
   margin-top: 0;
 }
 .word-study-dialogue .word-meaning-card[data-study-section='example'] .word-example-intro { margin-bottom: var(--space-3); }
-.word-complete-content { display: flex; align-items: safe center; justify-content: center; }
 .word-quick-check { padding: 0; }
 .word-check-question { display: flex; flex-direction: column; gap: var(--space-3); margin-bottom: var(--space-6); }
-.word-check-options { display: flex; flex-direction: column; gap: var(--space-2); }
-.word-check-options > button.choice-button {
-  font-size: var(--font-size-reading);
-  line-height: var(--line-height-reading);
-  font-weight: var(--font-weight-semibold);
-  word-break: keep-all;
-  overflow-wrap: anywhere;
-}
-.word-check-number { display: grid; place-items: center; flex-shrink: 0; width: var(--space-7); height: var(--space-7); border-radius: 50%; background: var(--color-surface); color: var(--color-ink-3); font-size: var(--font-size-label); font-weight: var(--font-weight-semibold); }
-.word-check-option-label { flex: 1; min-width: 0; }
-.word-check-options > button[data-state='selected'] .word-check-number,
-.word-check-options > button[data-state='correct'] .word-check-number { background: var(--color-brand-action); color: var(--color-on-brand); }
-.word-check-options > button[data-state='wrong'] .word-check-number { background: var(--color-ink-3); }
-.word-check-options > button[aria-pressed='true'] .word-check-option-label,
-.word-check-options > button[data-state='correct'] .word-check-option-label { font-weight: var(--font-weight-semibold); }
-.word-check-result-label { flex-shrink: 0; margin-left: auto; font-size: var(--font-size-caption); font-weight: var(--font-weight-semibold); }
+.word-check-options { display: flex; flex-direction: column; gap: var(--space-3); }
 .word-check-feedback {
   display: flex;
   flex-direction: column;
@@ -157,7 +84,14 @@ button.study-chat-header-back:active { background: var(--color-surface); }
 .word-study-screen .word-study-controls { padding: var(--space-3) var(--space-5) max(var(--space-4), env(safe-area-inset-bottom)); border-top: var(--card-border); background: var(--color-card); }
 .study-chat-composer { display: flex; align-items: center; gap: var(--space-2); }
 button.study-chat-back { display: grid; place-items: center; flex: 0 0 44px; min-height: 44px; border: 0; border-radius: 50%; background: var(--color-surface); color: var(--color-ink-2); cursor: pointer; }
-button.study-chat-send { display: flex; flex: 1; min-width: 0; min-height: 52px; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-1) var(--space-1) var(--space-1) var(--space-4); border: 1px solid var(--color-line); border-radius: 28px; background: var(--color-surface); color: var(--color-ink); text-align: left; font-size: var(--font-size-body); font-weight: var(--font-weight-semibold); cursor: pointer; }
+button.study-chat-send { display: flex; flex: 1; min-width: 0; min-height: 52px; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-1) var(--space-1) var(--space-1) var(--space-4); border: 1px solid var(--color-line); border-radius: 28px; background: var(--color-surface); color: var(--color-ink); text-align: left; font-size: var(--font-size-label); font-weight: var(--font-weight-regular); cursor: pointer; }
 .study-chat-send-icon { display: grid; flex: 0 0 40px; height: 40px; place-items: center; border-radius: 50%; background: var(--color-brand-action); color: var(--color-on-brand); }
 button.study-chat-send:disabled { color: var(--color-ink-4); cursor: default; }
-button.study-chat-send:disabled .study-chat-send-icon { background: var(--color-line-strong); }
+button.study-chat-send:disabled .study-chat-send-icon { background: var(--color-line); color: var(--color-ink-3); }
+.word-related-terms > details + details { border-top: 1px solid var(--color-line); }
+.word-related-terms summary { display: flex; min-height: var(--size-touch-min); align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-2) 0; cursor: pointer; list-style: none; word-break: keep-all; }
+.word-related-terms summary::-webkit-details-marker { display: none; }
+.word-related-terms summary > svg { flex-shrink: 0; color: var(--color-ink-4); transform: rotate(90deg); transition: transform var(--dur-fast) ease-out; }
+.word-related-terms details[open] > summary > svg { transform: rotate(-90deg); }
+.word-related-terms details > p { padding-bottom: var(--space-3); word-break: keep-all; overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: reduce) { .word-related-terms summary > svg { transition: none; } }

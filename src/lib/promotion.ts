@@ -5,8 +5,6 @@ import { grantPromotionReward } from '@apps-in-toss/web-framework';
 const PROMOTION_CODE = import.meta.env.VITE_PROMOTION_CODE as string | undefined;
 const PROMOTION_AMOUNT = 30;
 
-export const isPromotionEnabled = () => Boolean(PROMOTION_CODE);
-
 // 첫 학습 카드 완료 시 1회 호출. 성공하면 지급된 amount를, 아니면 null을 반환한다.
 // 실제 points 적립은 별도로 claim_promotion_reward RPC(서버 상한 적용)가 담당한다.
 export const claimPromotion = async (): Promise<number | null> => {

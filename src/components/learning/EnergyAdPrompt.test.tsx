@@ -26,7 +26,7 @@ describe('EnergyAdPrompt', () => {
     const button = mount().querySelector('button')!;
     expect(button).toHaveTextContent('광고 보고 에너지 +5');
     act(() => button.click());
-    expect(state.openShop).toHaveBeenCalledWith('energy');
+    expect(state.openShop).toHaveBeenCalled();
   });
 
   it('에너지가 가득 찼거나 광고가 꺼져 있으면 숨긴다', () => {

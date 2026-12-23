@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { STAT_COLOR } from '../components/StatIcons';
+import { STAT_COLOR } from '../components/ui/StatIcons';
 import { ChevronRight } from '../components/ui/OtterIcons';
 import { useAppContext } from '../context/AppContext';
 import { DEFAULT_NICKNAME, getGrowthStage } from '../constants';
-import { StageIcon } from '../components/StageGlyph';
+import { StageIcon } from '../components/league/StageGlyph';
 import { calcStreak } from '../lib/streak';
 import { buildBadges } from '../lib/badges';
 import { BadgeGlyph } from '../components/mypage/BadgeGlyph';
