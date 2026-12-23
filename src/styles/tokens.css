@@ -99,6 +99,7 @@
   --font-size-caption: 12px;
   --font-size-label: 13px;
   --font-size-chat: 14px;  /* 학습 말풍선 전용 */
+  --font-size-chat-question: 16px;  /* 학습 대화의 문제 말풍선 */
   --font-size-body: 15px;
   --font-size-headline: 17px;
   --font-size-title-3: 20px;

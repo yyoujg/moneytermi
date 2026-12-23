@@ -1,4 +1,4 @@
-/* 학습 화면의 글자는 용어 이름 20px, 말풍선과 보기 14px, 보조 글 13px 세 가지만 쓴다. */
+/* 학습 화면의 글자는 용어 이름 20px, 말풍선과 보기 14px, 문제 16px, 보조 글 13px 네 가지만 쓴다. */
 .word-study-screen {
   --font-size-reading: var(--font-size-chat);
   --font-size-body: var(--font-size-reading);
@@ -24,7 +24,7 @@
 .study-chat-resource { width: 100%; display: flex; flex-direction: column; gap: var(--space-3); }
 .study-chat-message:is([data-study-unit='concept'], [data-study-history='concept'], [data-study-unit='check']) { width: 100%; max-width: 100%; }
 .study-chat-current[data-study-unit='check'] { padding: 0; border: 0; background: transparent; }
-.study-chat-current .word-check-question { width: fit-content; max-width: 100%; margin-bottom: var(--space-3); padding: var(--space-3) var(--space-4); border: var(--card-border); border-radius: 4px 18px 18px 18px; background: var(--color-card); }
+.study-chat-current .word-check-question { width: fit-content; max-width: 100%; margin-bottom: var(--space-4); padding: var(--space-3) var(--space-4); border: var(--card-border); border-radius: 4px 18px 18px 18px; background: var(--color-card); }
 .word-study-screen .word-concept-content {
   padding: 0;
   border: 0;
@@ -62,7 +62,12 @@
 }
 .word-quick-check { padding: 0; }
 .word-check-question { display: flex; flex-direction: column; gap: var(--space-3); margin-bottom: var(--space-6); }
-.word-check-options { display: flex; flex-direction: column; gap: var(--space-3); }
+.word-check-options { display: flex; flex-direction: column; gap: var(--space-2); }
+/* 학습 대화에서는 문제 말풍선이 먼저 보이게 보기의 테두리와 굵기를 낮춘다. 고른 보기만 진하게 */
+.word-check-question .type-reading { font-size: var(--font-size-chat-question); font-weight: var(--font-weight-bold); }
+.word-check-options button.choice-button { min-height: 48px; padding-block: var(--space-3); border-width: 1px; font-weight: var(--font-weight-regular); }
+.word-check-options button.choice-button[data-state='default'] { border-color: var(--color-line); }
+.word-check-options button.choice-button[data-state='selected'] { font-weight: var(--font-weight-semibold); }
 .word-check-feedback {
   display: flex;
   flex-direction: column;

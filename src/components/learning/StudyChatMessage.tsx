@@ -12,7 +12,7 @@ export const StudyChatMessage = ({ sender = 'dally', className = '', children, .
 
   return (
     <div className="study-chat-turn">
-      <img src="/profile/profile-basic-small.svg" alt="" aria-hidden="true" width={36} height={36} className="profile-avatar shrink-0 bg-[var(--color-accent-soft)]" />
+      <img src="/profile/profile-happy-small.svg" alt="" aria-hidden="true" width={36} height={36} className="profile-avatar shrink-0 bg-[var(--color-accent-soft)]" />
       <span className="study-chat-speaker">달리</span>
       <div {...props} className={`study-chat-message ${className}`.trim()}>{children}</div>
     </div>
